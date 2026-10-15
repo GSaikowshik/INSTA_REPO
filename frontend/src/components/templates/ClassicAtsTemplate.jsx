@@ -2,7 +2,7 @@ import React from 'react';
 
 const ClassicAtsTemplate = ({ data = {} }) => {
   const personal = data.personal_info || data.basics || {};
-  const expList = data.experience || data.work_experience || data.workExperience || data.technical_experience || data.experiences || [];
+  const expList = data.experiences || data.experience || data.work_experience || data.workExperience || data.technical_experience || [];
   const eduList = data.education || [];
   const projList = data.projects || [];
   const certList = data.certifications || [];
@@ -145,13 +145,19 @@ const ClassicAtsTemplate = ({ data = {} }) => {
                   ));
                 })()}
               </ul>
-              {techList && Array.isArray(techList) && (
-                <div className="flex flex-wrap gap-1.5 mt-1">
-                  {techList.map((tech, j) => (
-                    <span key={j} className="px-2 py-0.5 bg-gray-50 text-gray-600 rounded-md text-[9px] font-medium border border-gray-200 shadow-sm">{tech}</span>
-                  ))}
-                </div>
-              )}
+              {(() => {
+                const techArray = Array.isArray(techList)
+                  ? techList
+                  : (typeof techList === 'string' ? techList.split(',').map(s => s.trim()).filter(Boolean) : []);
+                if (techArray.length === 0) return null;
+                return (
+                  <div className="flex flex-wrap gap-1.5 mt-1">
+                    {techArray.map((tech, j) => (
+                      <span key={j} className="px-2 py-0.5 bg-gray-50 text-gray-600 rounded-md text-[9px] font-medium border border-gray-200 shadow-sm">{tech}</span>
+                    ))}
+                  </div>
+                );
+              })()}
             </div>
           );
         })}

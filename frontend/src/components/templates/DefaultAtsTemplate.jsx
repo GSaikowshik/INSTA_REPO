@@ -3,7 +3,7 @@ import React from 'react';
 const DefaultAtsTemplate = ({ data = {} }) => {
   // Aggressive fallbacks to ensure absolutely no data is ever missed
   const personal = data.personal_info || data.basics || {};
-  const expList = data.experience || data.work_experience || data.workExperience || data.technical_experience || [];
+  const expList = data.experience || data.experiences || data.work_experience || data.workExperience || data.technical_experience || [];
   const projList = data.projects || [];
   const eduList = data.education || [];
   const certList = data.certifications || [];
@@ -12,25 +12,6 @@ const DefaultAtsTemplate = ({ data = {} }) => {
   const achievementsList = data.achievements || [];
   const leadershipList = data.leadership || data.leadership_activities || [];
   const additionalInfoList = data.additional_info || data.additionalInfo || [];
-
-  return (
-    <div className="w-[210mm] min-h-[297mm] bg-white text-black p-8 box-border mx-auto overflow-hidden text-[10.5px] leading-snug font-sans">
-      
-      {/* HEADER (Strict Left/Right Flexbox to prevent overlap) */}
-      <div className="flex justify-between items-start mb-4">
-        <div className="max-w-[60%]">
-          <h1 className="text-2xl font-bold uppercase text-black">{personal.full_name || personal.name || 'Your Name'}</h1>
-          <div className="mt-1 text-black">
-            {personal.linkedin_url && <div>LinkedIn: {personal.linkedin_url.replace('https://', '')}</div>}
-            {personal.github_url && <div>GitHub: {personal.github_url.replace('https://', '')}</div>}
-          </div>
-        </div>
-        <div className="text-right text-black">
-          {personal.email && <div>Email: {personal.email}</div>}
-          {personal.phone && <div>Mobile: {personal.phone}</div>}
-          {personal.portfolio_url && <div>Portfolio: {personal.portfolio_url.replace('https://', '')}</div>}
-        </div>
-      </div>
 
   const sectionOrder = data.sectionOrder || [
     'summary',

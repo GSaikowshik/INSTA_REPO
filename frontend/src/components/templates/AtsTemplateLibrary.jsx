@@ -21,7 +21,7 @@ const AtsTemplateLibrary = ({ data = {}, templateId = 'template1' }) => {
 
   const activeTheme = themes[templateId] || themes['template1'];
   const personal = data.personal_info || data.basics || {};
-  const expList = data.experience || data.work_experience || data.workExperience || data.technical_experience || data.experiences || data.work || [];
+  const expList = data.experiences || data.experience || data.work_experience || data.workExperience || data.technical_experience || data.work || [];
   const projList = data.projects || [];
   const eduList = data.education || [];
   const certList = data.certifications || [];
@@ -148,9 +148,9 @@ const AtsTemplateLibrary = ({ data = {}, templateId = 'template1' }) => {
                   ));
                 })()}
               </ul>
-              {techList && Array.isArray(techList) && (
+              {techList && (
                 <div className="text-[9.5px] opacity-80">
-                  <span className="font-semibold">Technologies:</span> {techList.join(', ')}
+                  <span className="font-semibold">Technologies:</span> {Array.isArray(techList) ? techList.filter(Boolean).join(', ') : techList}
                 </div>
               )}
             </div>

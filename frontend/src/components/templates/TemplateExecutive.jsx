@@ -179,9 +179,9 @@ const TemplateExecutive = ({ data = {} }) => {
                     </ul>
                   );
                 })()}
-                {Array.isArray(proj.technologies) && proj.technologies.length > 0 && (
+                {Boolean(proj.technologies && (Array.isArray(proj.technologies) ? proj.technologies.length > 0 : String(proj.technologies).trim())) && (
                   <div className="flex flex-wrap gap-1 mt-1 text-[9.5px] font-sans italic text-slate-600">
-                    Technologies: {proj.technologies.filter(Boolean).join(', ')}
+                    Technologies: {Array.isArray(proj.technologies) ? proj.technologies.filter(Boolean).join(', ') : proj.technologies}
                   </div>
                 )}
               </div>

@@ -53,26 +53,37 @@ const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', on
   const personal = data?.personal_info || data?.basics || {};
   const baseFileName = personal.full_name || 'Resume';
 
-  // Dynamic Auto-Scaler & Height Measurer to fit full template inside viewport pane
+  // 1. Container auto-scaling observer (runs once and updates scale only on pane/window resize)
   useEffect(() => {
-    const updateLayout = () => {
+    const updateScale = () => {
       if (containerRef.current) {
         const containerWidth = containerRef.current.clientWidth;
-        // Dynamically compute scale factor so 794px (210mm A4) fits inside container width with padding
         const calculatedScale = Math.min(1, Math.max(0.3, (containerWidth - 28) / 794));
-        setScale(calculatedScale);
-      }
-      if (resumeRef.current) {
-        setContentHeight(resumeRef.current.scrollHeight || 1122);
+        setScale((prev) => (Math.abs(prev - calculatedScale) > 0.005 ? calculatedScale : prev));
       }
     };
 
-    updateLayout();
-    const observer = new ResizeObserver(updateLayout);
+    updateScale();
+    const observer = new ResizeObserver(updateScale);
     if (containerRef.current) observer.observe(containerRef.current);
-    if (resumeRef.current) observer.observe(resumeRef.current);
+    window.addEventListener('resize', updateScale);
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updateScale);
+    };
+  }, []);
+
+  // 2. Measure content height when template or content changes without rebuilding ResizeObserver
+  useEffect(() => {
+    const measureHeight = () => {
+      if (resumeRef.current) {
+        const h = resumeRef.current.scrollHeight || 1122;
+        setContentHeight((prev) => (prev !== h ? h : prev));
+      }
+    };
+    const rafId = requestAnimationFrame(measureHeight);
+    return () => cancelAnimationFrame(rafId);
   }, [data, selectedTemplate]);
 
   // Native Vector PDF Export (Strict Single-Page Scaling)

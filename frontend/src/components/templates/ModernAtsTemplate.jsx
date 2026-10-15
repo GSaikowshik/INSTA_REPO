@@ -2,7 +2,7 @@ import React from 'react';
 
 const ModernAtsTemplate = ({ data = {} }) => {
   const personal = data.personal_info || data.basics || {};
-  const expList = data.experience || data.work_experience || data.technical_experience || [];
+  const expList = data.experiences || data.experience || data.work_experience || data.technical_experience || [];
   const projList = data.projects || [];
   const eduList = data.education || [];
   const certList = data.certifications || [];

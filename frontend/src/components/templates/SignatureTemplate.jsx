@@ -2,7 +2,7 @@ import React from 'react';
 
 const SignatureTemplate = ({ data = {} }) => {
   const personal = data.personal_info || data.basics || {};
-  const expList = data.experience || data.work_experience || data.workExperience || data.technical_experience || data.experiences || [];
+  const expList = data.experiences || data.experience || data.work_experience || data.workExperience || data.technical_experience || [];
   const eduList = data.education || [];
   const projList = data.projects || [];
   const certList = data.certifications || [];

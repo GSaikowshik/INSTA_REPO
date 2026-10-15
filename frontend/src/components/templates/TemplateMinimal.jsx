@@ -195,18 +195,21 @@ const TemplateMinimal = ({ data = {} }) => {
                     </ul>
                   );
                 })()}
-                {Array.isArray(proj.technologies) && proj.technologies.length > 0 && (
-                  <div className="flex flex-wrap gap-1 mt-0.5">
-                    {proj.technologies.map(
-                      (tech, tIdx) =>
-                        tech && (
-                          <span key={tIdx} className="px-1.5 py-0.2 bg-slate-100 border border-slate-200 text-slate-700 rounded text-[9.5px] font-medium">
-                            {tech}
-                          </span>
-                        )
-                    )}
-                  </div>
-                )}
+                {(() => {
+                  const techList = Array.isArray(proj.technologies)
+                    ? proj.technologies
+                    : (typeof proj.technologies === 'string' ? proj.technologies.split(',').map(s => s.trim()).filter(Boolean) : []);
+                  if (techList.length === 0) return null;
+                  return (
+                    <div className="flex flex-wrap gap-1 mt-0.5">
+                      {techList.map((tech, tIdx) => (
+                        <span key={tIdx} className="px-1.5 py-0.2 bg-slate-100 border border-slate-200 text-slate-700 rounded text-[9.5px] font-medium">
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  );
+                })()}
               </div>
             ))}
           </div>

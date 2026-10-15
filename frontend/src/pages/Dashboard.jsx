@@ -44,6 +44,7 @@ const defaultParsedData = {
     website_url: '',
   },
   experiences: [],
+  experience: [],
   education: [],
   skills: [],
   projects: [],
@@ -51,6 +52,7 @@ const defaultParsedData = {
   achievements: [],
   leadership: [],
   additional_info: [],
+  additionalInfo: [],
 };
 
 const Dashboard = () => {
@@ -457,7 +459,28 @@ const Dashboard = () => {
     setMessage({ type: '', text: '' });
 
     try {
-      const payloadData = cleanNullPayload(profileData);
+      // Normalize skills and technologies to clean string arrays before sending to backend
+      const normalizedData = {
+        ...profileData,
+        skills: (profileData.skills || []).map(sk => ({
+          ...sk,
+          items: Array.isArray(sk.items)
+            ? sk.items
+            : (typeof sk.items === 'string'
+                ? sk.items.split(/[\n,]/).map(s => s.trim()).filter(Boolean)
+                : [])
+        })),
+        projects: (profileData.projects || []).map(p => ({
+          ...p,
+          technologies: Array.isArray(p.technologies)
+            ? p.technologies
+            : (typeof p.technologies === 'string'
+                ? p.technologies.split(',').map(s => s.trim()).filter(Boolean)
+                : [])
+        }))
+      };
+
+      const payloadData = cleanNullPayload(normalizedData);
       const headers = await getAuthHeaders(getToken);
       
       // 1. Sync to central user profile
@@ -500,6 +523,9 @@ const Dashboard = () => {
       if (field === 'summary') {
         personal.bio = value;
       }
+      if (field === 'full_name') {
+        personal.name = value;
+      }
       return {
         ...prev,
         personal_info: personal,
@@ -509,28 +535,73 @@ const Dashboard = () => {
 
   // Array Card Helpers
   const addItem = (section, template) => {
-    setProfileData((prev) => ({
-      ...prev,
-      [section]: [...(prev[section] || []), template],
-    }));
+    setProfileData((prev) => {
+      const currentList = prev[section] || (section === 'experiences' ? prev.experience : (section === 'additional_info' ? prev.additionalInfo : [])) || [];
+      const list = [...currentList, template];
+      const next = { ...prev, [section]: list };
+      if (section === 'experiences' || section === 'experience') {
+        next.experiences = list;
+        next.experience = list;
+      }
+      if (section === 'additional_info' || section === 'additionalInfo') {
+        next.additional_info = list;
+        next.additionalInfo = list;
+      }
+      return next;
+    });
   };
 
   const updateItem = (section, index, field, value) => {
     setProfileData((prev) => {
-      const list = [...(prev[section] || [])];
+      const currentList = prev[section] || (section === 'experiences' ? prev.experience : (section === 'additional_info' ? prev.additionalInfo : [])) || [];
+      const list = [...currentList];
       const current = (typeof list[index] === 'object' && list[index] !== null)
         ? list[index]
         : { title: String(list[index] || ''), description: '' };
-      list[index] = { ...current, [field]: value };
-      return { ...prev, [section]: list };
+      
+      const updatedItem = { ...current, [field]: value };
+      if (field === 'start_date') updatedItem.startDate = value;
+      if (field === 'startDate') updatedItem.start_date = value;
+      if (field === 'end_date') updatedItem.endDate = value;
+      if (field === 'endDate') updatedItem.end_date = value;
+      if (field === 'githubUrl') updatedItem.repo_url = value;
+      if (field === 'repo_url') updatedItem.githubUrl = value;
+      if (field === 'liveUrl') updatedItem.live_url = value;
+      if (field === 'live_url') updatedItem.liveUrl = value;
+      if (field === 'technologies') updatedItem.techStack = value;
+      if (field === 'techStack') updatedItem.technologies = value;
+      if (field === 'title' && updatedItem.name !== undefined) updatedItem.name = value;
+      if (field === 'name' && updatedItem.title !== undefined) updatedItem.title = value;
+
+      list[index] = updatedItem;
+      const next = { ...prev, [section]: list };
+      if (section === 'experiences' || section === 'experience') {
+        next.experiences = list;
+        next.experience = list;
+      }
+      if (section === 'additional_info' || section === 'additionalInfo') {
+        next.additional_info = list;
+        next.additionalInfo = list;
+      }
+      return next;
     });
   };
 
   const removeItem = (section, index) => {
     setProfileData((prev) => {
-      const list = [...(prev[section] || [])];
+      const currentList = prev[section] || (section === 'experiences' ? prev.experience : (section === 'additional_info' ? prev.additionalInfo : [])) || [];
+      const list = [...currentList];
       list.splice(index, 1);
-      return { ...prev, [section]: list };
+      const next = { ...prev, [section]: list };
+      if (section === 'experiences' || section === 'experience') {
+        next.experiences = list;
+        next.experience = list;
+      }
+      if (section === 'additional_info' || section === 'additionalInfo') {
+        next.additional_info = list;
+        next.additionalInfo = list;
+      }
+      return next;
     });
   };
 
@@ -775,13 +846,13 @@ const Dashboard = () => {
       item.details = bullets;
       item.description = bullets;
       list[infoIndex] = item;
-      return { ...prev, additional_info: list };
+      return { ...prev, additional_info: list, additionalInfo: list };
     });
   };
 
   const updateAdditionalInfoBullet = (infoIndex, bulletIndex, value) => {
     setProfileData((prev) => {
-      const list = [...(prev.additional_info || [])];
+      const list = [...(prev.additional_info || prev.additionalInfo || [])];
       const item = { ...list[infoIndex] };
       const rawBullets = (Array.isArray(item.bulletPoints) && item.bulletPoints.length > 0)
         ? item.bulletPoints
@@ -794,13 +865,13 @@ const Dashboard = () => {
       item.details = bullets;
       item.description = bullets;
       list[infoIndex] = item;
-      return { ...prev, additional_info: list };
+      return { ...prev, additional_info: list, additionalInfo: list };
     });
   };
 
   const removeAdditionalInfoBullet = (infoIndex, bulletIndex) => {
     setProfileData((prev) => {
-      const list = [...(prev.additional_info || [])];
+      const list = [...(prev.additional_info || prev.additionalInfo || [])];
       const item = { ...list[infoIndex] };
       const rawBullets = (Array.isArray(item.bulletPoints) && item.bulletPoints.length > 0)
         ? item.bulletPoints
@@ -813,7 +884,7 @@ const Dashboard = () => {
       item.details = bullets;
       item.description = bullets;
       list[infoIndex] = item;
-      return { ...prev, additional_info: list };
+      return { ...prev, additional_info: list, additionalInfo: list };
     });
   };
 
@@ -1176,14 +1247,7 @@ const Dashboard = () => {
                     rows={2}
                     placeholder="Enter skills separated by commas or newlines (e.g. Python, React, FastAPI)..."
                     value={Array.isArray(sk.items) ? sk.items.join(', ') : (sk.items || '')}
-                    onChange={(e) => {
-                      const rawInput = e.target.value;
-                      const parsedSkills = rawInput
-                        .split(/[\n,]/)
-                        .map(s => s.trim())
-                        .filter(s => s.length > 0);
-                      updateItem('skills', idx, 'items', parsedSkills);
-                    }}
+                    onChange={(e) => updateItem('skills', idx, 'items', e.target.value)}
                     className="w-full bg-white border border-gray-200 focus:border-blue-700 rounded p-2 text-xs text-gray-900 outline-none resize-none font-sans"
                   />
                 </div>
@@ -1386,6 +1450,20 @@ const Dashboard = () => {
                       onChange={(e) => updateItem('education', idx, 'gpa', e.target.value)}
                       className="bg-gray-50 border border-gray-200 focus:bg-white focus:border-blue-700 rounded px-2.5 py-1 text-xs text-gray-900 outline-none"
                     />
+                    <input
+                      type="text"
+                      placeholder="Start Date (e.g., 2019)"
+                      value={edu.start_date || edu.startDate || ''}
+                      onChange={(e) => updateItem('education', idx, 'start_date', e.target.value)}
+                      className="bg-gray-50 border border-gray-200 focus:bg-white focus:border-blue-700 rounded px-2.5 py-1 text-xs text-gray-900 outline-none"
+                    />
+                    <input
+                      type="text"
+                      placeholder="End Date (e.g., 2023 or Present)"
+                      value={edu.end_date || edu.endDate || ''}
+                      onChange={(e) => updateItem('education', idx, 'end_date', e.target.value)}
+                      className="bg-gray-50 border border-gray-200 focus:bg-white focus:border-blue-700 rounded px-2.5 py-1 text-xs text-gray-900 outline-none"
+                    />
                   </div>
                 </div>
               ))}
@@ -1443,7 +1521,7 @@ const Dashboard = () => {
                       type="text"
                       placeholder="Technologies (comma separated)"
                       value={Array.isArray(proj.technologies) ? proj.technologies.join(', ') : (proj.technologies || '')}
-                      onChange={(e) => updateItem('projects', idx, 'technologies', e.target.value.split(',').map(s => s.trim()).filter(Boolean))}
+                      onChange={(e) => updateItem('projects', idx, 'technologies', e.target.value)}
                       className="bg-gray-50 border border-gray-200 focus:bg-white focus:border-blue-700 rounded px-2.5 py-1 text-xs text-gray-900 outline-none"
                     />
                   </div>
