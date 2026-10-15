@@ -27,6 +27,13 @@ def get_api_keys() -> list[str]:
     return keys
 
 
+AVAILABLE_MODELS = [
+    "gemini-2.5-flash",
+    "gemini-3.5-flash",
+    "gemini-3.5-flash-lite",
+]
+
+
 PROMPT_TEXT = """
 Parse this resume into a strict JSON object with the following keys:
 - 'personal_info' (dict with fields: full_name, title, email, phone, location, summary, github_url, linkedin_url, website_url)
@@ -130,57 +137,64 @@ async def parse_resume_bytes(file_bytes: bytes, mime_type: str) -> dict[str, Any
     )
 
     raw_response_text = ""
+    last_error = None
 
-    for key_idx, current_key in enumerate(keys):
-        active_client = genai.Client(api_key=current_key)
-        max_retries = 3
-        key_succeeded = False
+    for model_name in AVAILABLE_MODELS:
+        model_succeeded = False
+        for key_idx, current_key in enumerate(keys):
+            active_client = genai.Client(api_key=current_key)
+            max_retries = 2
 
-        for attempt in range(max_retries):
-            try:
-                response = active_client.models.generate_content(
-                    model="gemini-3.6-flash",
-                    contents=contents,
-                    config=config
-                )
-                raw_response_text = response.text or ""
-                key_succeeded = True
-                break
-            except Exception as e:
-                is_429 = getattr(e, 'code', None) == 429 or '429' in str(e) or 'RESOURCE_EXHAUSTED' in str(e)
-                if is_429:
-                    if key_idx < len(keys) - 1:
-                        print(f"Primary API Key quota reached (429). Switching to backup key...")
-                        logger.warning("Primary API Key quota reached (429). Switching to backup key...")
-                        break
-                    else:
-                        logger.error(f"All API Keys exhausted quota (429): {e}")
-                        raise HTTPException(
-                            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                            detail="All AI API keys have reached their daily quota. Please try again later."
-                        )
-
-                is_503 = getattr(e, 'code', None) == 503 or '503' in str(e) or 'UNAVAILABLE' in str(e) or 'overloaded' in str(e).lower()
-                if is_503 and attempt < max_retries - 1:
-                    wait_time = 3 + (attempt * 2)
-                    print(f"503 Server overloaded. Retrying in {wait_time} seconds...")
-                    logger.warning(f"503 Server overloaded. Retrying attempt {attempt + 1}/{max_retries} in {wait_time} seconds...")
-                    await asyncio.sleep(wait_time)
-                    continue
-
-                if attempt == max_retries - 1 and key_idx < len(keys) - 1:
-                    print(f"Key {key_idx + 1} failed after {max_retries} attempts. Switching to backup key...")
-                    logger.warning(f"Key {key_idx + 1} failed after {max_retries} attempts. Switching to backup key...")
-                    break
-                elif attempt == max_retries - 1:
-                    logger.error(f"Resume Parsing API failed after retries across all keys: {str(e)}")
-                    raise HTTPException(
-                        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                        detail="The AI parsing servers are currently experiencing extreme demand. Please try uploading your resume again in a few minutes."
+            for attempt in range(max_retries):
+                try:
+                    response = active_client.models.generate_content(
+                        model=model_name,
+                        contents=contents,
+                        config=config
                     )
+                    raw_response_text = response.text or ""
+                    if raw_response_text:
+                        model_succeeded = True
+                        break
+                except Exception as e:
+                    last_error = e
+                    is_429 = getattr(e, 'code', None) == 429 or '429' in str(e) or 'RESOURCE_EXHAUSTED' in str(e)
+                    if is_429:
+                        if key_idx < len(keys) - 1:
+                            logger.warning(f"Key {key_idx + 1} quota reached (429) for {model_name}. Switching to backup key...")
+                            break
+                        else:
+                            logger.warning(f"All keys reached quota (429) for {model_name}. Trying fallback model...")
+                            break
 
-        if key_succeeded:
+                    is_503 = getattr(e, 'code', None) == 503 or '503' in str(e) or 'UNAVAILABLE' in str(e) or 'overloaded' in str(e).lower()
+                    if is_503 and attempt < max_retries - 1:
+                        wait_time = 2 + (attempt * 2)
+                        logger.warning(f"503 Model {model_name} overloaded. Retrying in {wait_time}s...")
+                        await asyncio.sleep(wait_time)
+                        continue
+
+                    if attempt == max_retries - 1:
+                        logger.warning(f"Model {model_name} on key {key_idx + 1} failed: {e}")
+                        break
+
+            if model_succeeded:
+                break
+
+        if model_succeeded and raw_response_text:
             break
+
+    if not raw_response_text:
+        logger.error(f"Resume Parsing API failed across all models and keys: {last_error}")
+        if last_error and (getattr(last_error, 'code', None) == 429 or '429' in str(last_error)):
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="All AI API keys have reached their daily quota. Please try again later."
+            )
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The AI parsing servers are currently experiencing extreme demand. Please try uploading your resume again in a few minutes."
+        )
 
     print("RAW AI OUTPUT:", raw_response_text)
 
@@ -527,57 +541,64 @@ YOU MUST USE THE EXACT JSX STRUCTURE BELOW. DO NOT INVENT FIELDS. MAP THE DATA E
     )
 
     raw_response_text = ""
+    last_error = None
 
-    for key_idx, current_key in enumerate(keys):
-        active_client = genai.Client(api_key=current_key)
-        max_retries = 3
-        key_succeeded = False
+    for model_name in AVAILABLE_MODELS:
+        model_succeeded = False
+        for key_idx, current_key in enumerate(keys):
+            active_client = genai.Client(api_key=current_key)
+            max_retries = 2
 
-        for attempt in range(max_retries):
-            try:
-                response = active_client.models.generate_content(
-                    model="gemini-3.6-flash",
-                    contents=[part, prompt],
-                    config=config
-                )
-                raw_response_text = response.text or ""
-                key_succeeded = True
-                break
-            except Exception as e:
-                is_429 = getattr(e, 'code', None) == 429 or '429' in str(e) or 'RESOURCE_EXHAUSTED' in str(e)
-                if is_429:
-                    if key_idx < len(keys) - 1:
-                        print(f"Primary API Key quota reached (429). Switching to backup key...")
-                        logger.warning("Primary API Key quota reached (429). Switching to backup key...")
-                        break
-                    else:
-                        logger.error(f"All API Keys exhausted quota (429): {e}")
-                        raise HTTPException(
-                            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                            detail="All AI Vision API keys have reached their daily quota. Please try again later or provide a new key."
-                        )
-
-                is_503 = getattr(e, 'code', None) == 503 or '503' in str(e) or 'UNAVAILABLE' in str(e) or 'overloaded' in str(e).lower()
-                if is_503 and attempt < max_retries - 1:
-                    wait_time = 3 + (attempt * 2)
-                    print(f"503 Server overloaded. Retrying in {wait_time} seconds...")
-                    logger.warning(f"503 Server overloaded. Retrying attempt {attempt + 1}/{max_retries} in {wait_time} seconds...")
-                    await asyncio.sleep(wait_time)
-                    continue
-
-                if attempt == max_retries - 1 and key_idx < len(keys) - 1:
-                    print(f"Key {key_idx + 1} failed after {max_retries} attempts. Switching to backup key...")
-                    logger.warning(f"Key {key_idx + 1} failed after {max_retries} attempts. Switching to backup key...")
-                    break
-                elif attempt == max_retries - 1:
-                    logger.error(f"Vision API failed after retries across all keys: {str(e)}")
-                    raise HTTPException(
-                        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                        detail="The AI Vision servers are currently experiencing extreme demand. Please try uploading your template again in a few minutes."
+            for attempt in range(max_retries):
+                try:
+                    response = active_client.models.generate_content(
+                        model=model_name,
+                        contents=[part, prompt],
+                        config=config
                     )
+                    raw_response_text = response.text or ""
+                    if raw_response_text:
+                        model_succeeded = True
+                        break
+                except Exception as e:
+                    last_error = e
+                    is_429 = getattr(e, 'code', None) == 429 or '429' in str(e) or 'RESOURCE_EXHAUSTED' in str(e)
+                    if is_429:
+                        if key_idx < len(keys) - 1:
+                            logger.warning(f"Key {key_idx + 1} quota reached (429) for vision on {model_name}. Switching to backup key...")
+                            break
+                        else:
+                            logger.warning(f"All keys reached quota (429) for vision on {model_name}. Trying fallback model...")
+                            break
 
-        if key_succeeded:
+                    is_503 = getattr(e, 'code', None) == 503 or '503' in str(e) or 'UNAVAILABLE' in str(e) or 'overloaded' in str(e).lower()
+                    if is_503 and attempt < max_retries - 1:
+                        wait_time = 2 + (attempt * 2)
+                        logger.warning(f"503 Vision model {model_name} overloaded. Retrying in {wait_time}s...")
+                        await asyncio.sleep(wait_time)
+                        continue
+
+                    if attempt == max_retries - 1:
+                        logger.warning(f"Vision model {model_name} on key {key_idx + 1} failed: {e}")
+                        break
+
+            if model_succeeded:
+                break
+
+        if model_succeeded and raw_response_text:
             break
+
+    if not raw_response_text:
+        logger.error(f"Vision API failed across all models and keys: {last_error}")
+        if last_error and (getattr(last_error, 'code', None) == 429 or '429' in str(last_error)):
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="All AI Vision API keys have reached their daily quota. Please try again later or provide a new key."
+            )
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The AI Vision servers are currently experiencing extreme demand. Please try uploading your template again in a few minutes."
+        )
 
     print("RAW VISION AI OUTPUT:", raw_response_text)
 

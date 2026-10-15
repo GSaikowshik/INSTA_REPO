@@ -249,13 +249,20 @@ Resume Data:
                     temperature=0.1
                 )
 
-                response = client.models.generate_content(
-                    model="gemini-3.6-flash",
-                    contents=[system_prompt, user_prompt],
-                    config=config
-                )
-                
-                raw_text = (response.text or "").strip()
+                raw_text = ""
+                for model_name in ["gemini-2.5-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"]:
+                    try:
+                        response = client.models.generate_content(
+                            model=model_name,
+                            contents=[system_prompt, user_prompt],
+                            config=config
+                        )
+                        raw_text = (response.text or "").strip()
+                        if raw_text:
+                            break
+                    except Exception as model_err:
+                        logger.warning(f"Gemini ATS Audit call failed on {model_name}: {model_err}")
+                        continue
                 if raw_text.startswith("```json"):
                     raw_text = raw_text[7:]
                 elif raw_text.startswith("```"):
