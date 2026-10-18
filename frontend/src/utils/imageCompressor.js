@@ -77,3 +77,4 @@ export const compressImageToWebP = (imageSource, maxDimension = 400, quality = 0
     }
   });
 };
+

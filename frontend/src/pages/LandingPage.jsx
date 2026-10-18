@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from '@clerk/clerk-react';
+import { SignedIn, SignedOut, UserButton } from '@clerk/clerk-react';
 import { FileText, Globe, CheckCircle2, Code2, Terminal, Menu, X } from 'lucide-react';
 
 const supportedStacks = [
@@ -17,6 +17,7 @@ const supportedStacks = [
 
 const LandingPage = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const hasLocalToken = typeof window !== 'undefined' && Boolean(localStorage.getItem('token'));
 
   return (
     <div className="bg-white text-slate-900 min-h-screen flex flex-col font-sans">
@@ -49,18 +50,38 @@ const LandingPage = () => {
                 </div>
               </SignedIn>
               <SignedOut>
-                <div className="flex items-center gap-3 ml-2">
-                  <SignInButton mode="modal">
-                    <button className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors px-3 py-2 cursor-pointer">
+                {hasLocalToken ? (
+                  <div className="flex items-center gap-3 ml-2">
+                    <Link 
+                      to="/dashboard"
+                      className="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors inline-block"
+                    >
+                      Go to Dashboard
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => { localStorage.removeItem('token'); window.location.reload(); }}
+                      className="text-xs text-slate-500 hover:text-slate-800 underline cursor-pointer"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-3 ml-2">
+                    <Link
+                      to="/auth"
+                      className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors px-3 py-2 cursor-pointer"
+                    >
                       Sign In
-                    </button>
-                  </SignInButton>
-                  <SignUpButton mode="modal">
-                    <button className="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors cursor-pointer">
+                    </Link>
+                    <Link
+                      to="/auth"
+                      className="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors cursor-pointer"
+                    >
                       Get Started
-                    </button>
-                  </SignUpButton>
-                </div>
+                    </Link>
+                  </div>
+                )}
               </SignedOut>
             </div>
 
@@ -112,24 +133,41 @@ const LandingPage = () => {
                 </Link>
               </SignedIn>
               <SignedOut>
-                <div className="flex flex-col gap-2">
-                  <SignInButton mode="modal">
-                    <button 
+                {hasLocalToken ? (
+                  <div className="flex flex-col gap-2">
+                    <Link
+                      to="/dashboard"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="w-full text-center text-sm font-medium text-slate-700 border border-slate-300 hover:bg-slate-50 py-2.5 rounded-md transition-colors cursor-pointer"
+                      className="w-full text-center bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-md text-sm font-medium transition-colors block"
+                    >
+                      Go to Dashboard
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => { localStorage.removeItem('token'); window.location.reload(); }}
+                      className="w-full text-center text-xs text-slate-500 hover:text-slate-800 py-1.5 underline cursor-pointer"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-2">
+                    <Link
+                      to="/auth"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="w-full text-center text-sm font-medium text-slate-700 border border-slate-300 hover:bg-slate-50 py-2.5 rounded-md transition-colors block"
                     >
                       Sign In
-                    </button>
-                  </SignInButton>
-                  <SignUpButton mode="modal">
-                    <button 
+                    </Link>
+                    <Link
+                      to="/auth"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="w-full text-center bg-slate-900 hover:bg-slate-800 text-white py-2.5 rounded-md text-sm font-medium transition-colors cursor-pointer"
+                      className="w-full text-center bg-slate-900 hover:bg-slate-800 text-white py-2.5 rounded-md text-sm font-medium transition-colors block"
                     >
                       Get Started Free
-                    </button>
-                  </SignUpButton>
-                </div>
+                    </Link>
+                  </div>
+                )}
               </SignedOut>
             </div>
           </div>
@@ -171,11 +209,21 @@ const LandingPage = () => {
               </Link>
             </SignedIn>
             <SignedOut>
-              <SignUpButton mode="modal">
-                <button className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-8 py-3.5 rounded-md text-base sm:text-lg font-medium transition-colors cursor-pointer shadow-xs">
+              {hasLocalToken ? (
+                <Link 
+                  to="/dashboard"
+                  className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white px-8 py-3.5 rounded-md text-base sm:text-lg font-medium transition-colors cursor-pointer shadow-xs inline-block text-center"
+                >
+                  Go to Dashboard
+                </Link>
+              ) : (
+                <Link
+                  to="/auth"
+                  className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-8 py-3.5 rounded-md text-base sm:text-lg font-medium transition-colors cursor-pointer shadow-xs inline-block text-center"
+                >
                   Get Started Free
-                </button>
-              </SignUpButton>
+                </Link>
+              )}
             </SignedOut>
           </div>
         </div>
@@ -314,11 +362,21 @@ const LandingPage = () => {
                 </Link>
               </SignedIn>
               <SignedOut>
-                <SignUpButton mode="modal">
-                  <button className="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 px-8 rounded-md transition-colors cursor-pointer inline-block text-base">
+                {hasLocalToken ? (
+                  <Link
+                    to="/dashboard"
+                    className="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white font-semibold py-3 px-8 rounded-md transition-colors cursor-pointer inline-block text-base text-center"
+                  >
+                    Go to Dashboard
+                  </Link>
+                ) : (
+                  <Link
+                    to="/auth"
+                    className="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 px-8 rounded-md transition-colors cursor-pointer inline-block text-base text-center"
+                  >
                     Get Started Free
-                  </button>
-                </SignUpButton>
+                  </Link>
+                )}
               </SignedOut>
             </div>
           </div>

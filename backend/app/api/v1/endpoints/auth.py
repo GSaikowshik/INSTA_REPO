@@ -70,6 +70,32 @@ async def login(
     access_token = create_access_token(subject=user.id)
     return Token(access_token=access_token, token_type="bearer")
 
+@router.post("/dev-login", response_model=Token)
+async def dev_login(
+    db: AsyncSession = Depends(get_db)
+) -> Any:
+    """Fast 1-click test login for local development and testing."""
+    result = await db.execute(select(User).where(User.email == "test@instarepo.me"))
+    user = result.scalar_one_or_none()
+    if not user:
+        user = User(
+            email="test@instarepo.me",
+            hashed_password=hash_password("test123456"),
+            is_active=True
+        )
+        db.add(user)
+        await db.flush()
+        profile = Profile(
+            user_id=user.id,
+            parsed_data=default_parsed_data()
+        )
+        db.add(profile)
+        await db.commit()
+        await db.refresh(user)
+
+    access_token = create_access_token(subject=str(user.id))
+    return Token(access_token=access_token, token_type="bearer")
+
 @router.get("/me", response_model=UserResponse)
 async def get_me(
     current_user: User = Depends(get_current_user)

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api';
-import { LogIn, UserPlus, Mail, Lock, Sparkles, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { LogIn, UserPlus, Mail, Lock, Sparkles, AlertCircle, CheckCircle2, Loader2, Zap } from 'lucide-react';
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -11,6 +11,27 @@ const Auth = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const navigate = useNavigate();
+
+  const handleDevLogin = async () => {
+    setError('');
+    setSuccess('');
+    setLoading(true);
+    try {
+      const response = await api.post('/auth/dev-login');
+      if (response.data && response.data.access_token) {
+        localStorage.setItem('token', response.data.access_token);
+        setSuccess('Authenticated with Test Developer Account! Redirecting...');
+        setTimeout(() => {
+          navigate('/dashboard');
+        }, 500);
+      }
+    } catch (err) {
+      console.error('Dev login error:', err);
+      setError('Failed to log in with dev account.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -202,6 +223,25 @@ const Auth = () => {
             )}
           </button>
         </form>
+
+        <div className="relative my-5">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-gray-200" />
+          </div>
+          <div className="relative flex justify-center text-xs">
+            <span className="bg-white px-2 text-slate-400 font-medium">Or for local testing</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleDevLogin}
+          disabled={loading}
+          className="w-full py-2 px-3 rounded-md bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-2xs disabled:opacity-50"
+        >
+          <Zap className="w-3.5 h-3.5 text-amber-600 fill-amber-500" />
+          Continue with Test Developer Account (1-Click)
+        </button>
       </div>
     </div>
   );
