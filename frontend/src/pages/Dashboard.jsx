@@ -120,8 +120,16 @@ const Dashboard = () => {
                 };
               });
 
+              const loadedPersonal = {
+                ...defaultParsedData.personal_info,
+                ...(content.personal_info || {}),
+              };
+              const loadedSummary = loadedPersonal.summary || content.summary || loadedPersonal.bio || '';
+              loadedPersonal.summary = loadedSummary;
+
               setProfileData({
-                personal_info: content.personal_info || defaultParsedData.personal_info,
+                personal_info: loadedPersonal,
+                summary: loadedSummary,
                 experience: mappedExperience,
                 experiences: mappedExperience,
                 education: content.education || [],
@@ -216,8 +224,16 @@ const Dashboard = () => {
           };
         });
 
+        const loadedPersonal = {
+          ...defaultParsedData.personal_info,
+          ...(parsedData.personal_info || {}),
+        };
+        const loadedSummary = loadedPersonal.summary || parsedData.summary || loadedPersonal.bio || '';
+        loadedPersonal.summary = loadedSummary;
+
         setProfileData({
-          personal_info: parsedData.personal_info || defaultParsedData.personal_info,
+          personal_info: loadedPersonal,
+          summary: loadedSummary,
           experience: mappedExperience,
           experiences: mappedExperience,
           education: parsedData.education || [],
@@ -521,13 +537,17 @@ const Dashboard = () => {
       const personal = { ...(prev.personal_info || {}), [field]: value };
       if (field === 'summary') {
         personal.bio = value;
+        personal.summary = value;
       }
       if (field === 'full_name') {
         personal.name = value;
+        personal.full_name = value;
       }
       return {
         ...prev,
         personal_info: personal,
+        ...(field === 'summary' ? { summary: value } : {}),
+        ...(field === 'full_name' ? { full_name: value, name: value } : {}),
       };
     });
   };
@@ -1194,7 +1214,7 @@ const Dashboard = () => {
                 <label className="block text-[11px] font-semibold text-gray-700 mb-1">Professional Summary</label>
                 <textarea
                   rows={4}
-                  value={profileData.personal_info?.summary || ''}
+                  value={profileData.personal_info?.summary ?? profileData.summary ?? ''}
                   onChange={(e) => updatePersonalInfo('summary', e.target.value)}
                   placeholder="Craft a concise professional summary highlighting key technical competencies and career achievements..."
                   className="w-full bg-gray-50 border border-gray-200 focus:bg-white focus:border-blue-700 rounded p-2.5 text-xs text-gray-900 outline-none resize-y font-sans"

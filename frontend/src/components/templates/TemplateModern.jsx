@@ -2,7 +2,7 @@ import React from 'react';
 
 const TemplateModern = ({ data = {} }) => {
   const personal = data?.personal_info || data?.basics || {};
-  const summaryText = data?.summary || personal.summary || personal.bio || '';
+  const summaryText = personal.summary || personal.bio || data?.summary || '';
   const experiences = data?.experiences || data?.experience || data?.work || [];
   const education = data?.education || [];
   const skills = data?.skills || [];

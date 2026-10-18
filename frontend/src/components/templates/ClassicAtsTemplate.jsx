@@ -7,7 +7,7 @@ const ClassicAtsTemplate = ({ data = {} }) => {
   const projList = data.projects || [];
   const certList = data.certifications || [];
   const skillList = data.skills || [];
-  const summaryText = data.summary || personal.summary || personal.bio || '';
+  const summaryText = personal.summary || personal.bio || data.summary || '';
   const leadershipList = data.leadership || data.leadership_activities || [];
   const additionalInfoList = data.additional_info || data.additionalInfo || [];
 
