@@ -59,3 +59,4 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_resumes_user_id'), table_name='resumes')
     op.drop_index(op.f('ix_resumes_id'), table_name='resumes')
     op.drop_table('resumes')
+

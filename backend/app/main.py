@@ -1,4 +1,5 @@
 import os
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -8,11 +9,24 @@ from app.core.config import settings
 from app.core.database import engine, Base
 import app.models
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup: Safely create tables if they don't exist
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    yield
+    # Shutdown: Cleanly close DB connection pool
+    await engine.dispose()
+
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
-    description="Insta Repo API - Centralized professional identity repository parsing resumes and generating portfolios, cover letters, and GitHub profiles."
+    description="Insta Repo API - Centralized professional identity repository parsing resumes and generating portfolios, cover letters, and GitHub profiles.",
+    lifespan=lifespan,
 )
+
 
 @app.get("/")
 async def root():
@@ -21,12 +35,6 @@ async def root():
         "service": "InstaRepo API",
         "message": "Welcome to the InstaRepo Backend."
     }
-
-@app.on_event("startup")
-async def startup_event():
-    async with engine.begin() as conn:
-        # Safely create tables if they don't exist on startup
-        await conn.run_sync(Base.metadata.create_all)
 
 # CORS Middleware setup
 frontend_url = os.getenv("FRONTEND_URL", "http://localhost:5173")
