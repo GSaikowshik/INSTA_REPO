@@ -1,6 +1,6 @@
 import os
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -55,6 +55,29 @@ raw_origins = [
 ]
 origins = list(set([o.rstrip("/") for o in raw_origins if o and o.strip()]))
 
+import time
+import uuid
+import logging
+
+logger = logging.getLogger("instarepo.api")
+
+@app.middleware("http")
+async def correlation_id_middleware(request: Request, call_next):
+    request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+    request.state.request_id = request_id
+    start_time = time.time()
+
+    response = await call_next(request)
+
+    duration = time.time() - start_time
+    response.headers["X-Request-ID"] = request_id
+    response.headers["X-Process-Time"] = f"{duration:.4f}s"
+
+    logger.info(
+        f"[{request_id}] {request.method} {request.url.path} -> {response.status_code} ({duration * 1000:.1f}ms)"
+    )
+    return response
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
@@ -62,6 +85,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Request-ID", "X-Process-Time"],
 )
 
 # 1. Standardize the Path in main.py:

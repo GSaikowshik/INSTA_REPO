@@ -66,30 +66,51 @@ const getCroppedImg = async (imageSrc, pixelCrop) => {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
 
-  if (!pixelCrop || !pixelCrop.width || !pixelCrop.height) {
-    canvas.width = image.width;
-    canvas.height = image.height;
-    ctx.drawImage(image, 0, 0);
-  } else {
-    canvas.width = pixelCrop.width;
-    canvas.height = pixelCrop.height;
-    ctx.drawImage(
-      image,
-      pixelCrop.x,
-      pixelCrop.y,
-      pixelCrop.width,
-      pixelCrop.height,
-      0,
-      0,
-      pixelCrop.width,
-      pixelCrop.height
-    );
+  const sourceWidth = pixelCrop?.width || image.width;
+  const sourceHeight = pixelCrop?.height || image.height;
+  const sourceX = pixelCrop?.x || 0;
+  const sourceY = pixelCrop?.y || 0;
+
+  // Cap avatar dimensions to max 400x400 to prevent multi-megabyte database payloads
+  const maxDim = 400;
+  let targetWidth = sourceWidth;
+  let targetHeight = sourceHeight;
+
+  if (targetWidth > maxDim || targetHeight > maxDim) {
+    if (targetWidth > targetHeight) {
+      targetHeight = Math.round((targetHeight * maxDim) / targetWidth);
+      targetWidth = maxDim;
+    } else {
+      targetWidth = Math.round((targetWidth * maxDim) / targetHeight);
+      targetHeight = maxDim;
+    }
   }
+
+  canvas.width = targetWidth;
+  canvas.height = targetHeight;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  ctx.drawImage(
+    image,
+    sourceX,
+    sourceY,
+    sourceWidth,
+    sourceHeight,
+    0,
+    0,
+    targetWidth,
+    targetHeight
+  );
 
   return new Promise((resolve) => {
     canvas.toBlob((blob) => {
-      resolve(blob);
-    }, 'image/jpeg', 0.95);
+      if (blob) {
+        resolve(blob);
+      } else {
+        canvas.toBlob((jpegBlob) => resolve(jpegBlob), 'image/jpeg', 0.85);
+      }
+    }, 'image/webp', 0.85);
   });
 };
 
@@ -364,7 +385,7 @@ const PortfolioGenerator = () => {
     try {
       const croppedBlob = await getCroppedImg(imageSrc, croppedAreaPixels);
       const formData = new FormData();
-      formData.append('file', croppedBlob, 'avatar_cropped.jpg');
+      formData.append('file', croppedBlob, 'avatar_cropped.webp');
 
       const authHeaders = await getAuthHeaders(getToken);
       const response = await api.post('/portfolios/upload-photo', formData, {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@clerk/clerk-react';
 import api, { getAuthHeaders } from '../api';
 import ResumeLivePreview, { templateOptions } from '../components/ResumeLivePreview';
@@ -26,6 +26,8 @@ import {
   ChevronDown,
   Layers,
 } from 'lucide-react';
+import GitHubRepoImporterModal, { GithubIcon } from '../components/dashboard/GitHubRepoImporterModal';
+import AtsKeywordTracker from '../components/dashboard/AtsKeywordTracker';
 
 const defaultParsedData = {
   personal_info: {
@@ -73,7 +75,6 @@ const Dashboard = () => {
     'achievements',
     'additionalInfo'
   ]);
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const resumeIdParam = searchParams.get('id');
 
@@ -100,6 +101,44 @@ const Dashboard = () => {
       localStorage.removeItem(draftKey);
     } catch (_) {}
     setPendingDraft(null);
+  };
+
+  const [isGithubModalOpen, setIsGithubModalOpen] = useState(false);
+
+  const handleImportGithubProjects = (newProjects) => {
+    if (!newProjects || newProjects.length === 0) return;
+    setProfileData((prev) => ({
+      ...prev,
+      projects: [...(prev.projects || []), ...newProjects],
+    }));
+    setMessage({
+      type: 'success',
+      text: `Imported ${newProjects.length} project${newProjects.length !== 1 ? 's' : ''} from GitHub!`,
+    });
+  };
+
+  const handleAddKeywordSkill = (keyword) => {
+    setProfileData((prev) => {
+      const existingSkills = [...(prev.skills || [])];
+      if (existingSkills.length === 0) {
+        existingSkills.push({ category: 'Technical Skills', items: [keyword] });
+      } else {
+        const firstCat = { ...existingSkills[0] };
+        const rawItems = Array.isArray(firstCat.items)
+          ? [...firstCat.items]
+          : (typeof firstCat.items === 'string' ? firstCat.items.split(',').map((s) => s.trim()) : []);
+        if (!rawItems.includes(keyword)) {
+          rawItems.push(keyword);
+          firstCat.items = rawItems;
+          existingSkills[0] = firstCat;
+        }
+      }
+      return { ...prev, skills: existingSkills };
+    });
+    setMessage({
+      type: 'success',
+      text: `Added "${keyword}" to your Skills!`,
+    });
   };
 
   const moveSection = (target, direction) => {
@@ -1087,6 +1126,9 @@ const Dashboard = () => {
       <div className="flex flex-col lg:flex-row gap-6 relative items-start">
         {/* LEFT COLUMN: Upload Area & Modular Editor (Order 2 on mobile, Order 1 on LG) */}
         <div className="w-full lg:w-1/2 h-[calc(100vh-120px)] overflow-y-auto pr-2 pb-10 custom-scrollbar space-y-5 order-2 lg:order-1">
+          {/* Real-Time ATS Keyword Tracker Tray */}
+          <AtsKeywordTracker profileData={profileData} onAddSkill={handleAddKeywordSkill} />
+
           {/* Resume Upload Area */}
           <section className="bg-white rounded p-4 border border-gray-200 shadow-sm relative">
             <div className="flex flex-col gap-3">
@@ -1613,24 +1655,35 @@ const Dashboard = () => {
                   <Code2 className="w-4 h-4" />
                   <span>Projects ({profileData.projects?.length || 0})</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    addItem('projects', {
-                      title: 'Project Title',
-                      bulletPoints: [''],
-                      highlights: [''],
-                      bullet_points: [''],
-                      description: [''],
-                      technologies: [],
-                      repo_url: '',
-                      live_url: '',
-                    })
-                  }
-                  className="px-2.5 py-1 bg-white border border-gray-200 hover:bg-gray-50 rounded text-xs font-medium text-gray-700 flex items-center gap-1 transition-colors cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5 text-blue-700" /> Add Project
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setIsGithubModalOpen(true)}
+                    className="px-2.5 py-1 bg-white border border-gray-200 hover:bg-gray-50 rounded text-xs font-medium text-gray-700 flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                    title="Import repositories directly from GitHub"
+                  >
+                    <GithubIcon className="w-3.5 h-3.5 text-gray-800" />
+                    <span>Import GitHub</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addItem('projects', {
+                        title: 'Project Title',
+                        bulletPoints: [''],
+                        highlights: [''],
+                        bullet_points: [''],
+                        description: [''],
+                        technologies: [],
+                        repo_url: '',
+                        live_url: '',
+                      })
+                    }
+                    className="px-2.5 py-1 bg-white border border-gray-200 hover:bg-gray-50 rounded text-xs font-medium text-gray-700 flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
+                  >
+                    <Plus className="w-3.5 h-3.5 text-blue-700" /> Add Project
+                  </button>
+                </div>
               </div>
 
               {profileData.projects?.map((proj, idx) => (
@@ -2208,6 +2261,14 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+
+      {/* GitHub Repository Importer Modal */}
+      <GitHubRepoImporterModal
+        isOpen={isGithubModalOpen}
+        onClose={() => setIsGithubModalOpen(false)}
+        onImport={handleImportGithubProjects}
+        defaultUsername={profileData.personal_info?.github_url || ''}
+      />
     </div>
   );
 };

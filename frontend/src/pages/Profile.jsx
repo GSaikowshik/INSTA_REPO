@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth, useUser } from '@clerk/clerk-react';
 import api, { getAuthHeaders } from '../api';
+import { compressImageToWebP } from '../utils/imageCompressor';
 import { 
   User as UserIcon, 
   Mail, 
@@ -98,19 +99,26 @@ const Profile = () => {
     return Object.keys(errors).length === 0;
   };
 
-  const handlePhotoUpload = (e) => {
+  const handlePhotoUpload = async (e) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.size > 2 * 1024 * 1024) {
-        alert('File size exceeds 2MB limit.');
+      if (file.size > 10 * 1024 * 1024) {
+        alert('File size exceeds 10MB limit.');
         return;
       }
-      const reader = new FileReader();
-      reader.onloadend = () => {
+      try {
+        const { dataUrl } = await compressImageToWebP(file, 400, 0.82);
         setImgError(false);
-        setPhotoUrl(reader.result);
-      };
-      reader.readAsDataURL(file);
+        setPhotoUrl(dataUrl);
+      } catch (err) {
+        console.warn('WebP compression fallback:', err);
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setImgError(false);
+          setPhotoUrl(reader.result);
+        };
+        reader.readAsDataURL(file);
+      }
     }
   };
 
