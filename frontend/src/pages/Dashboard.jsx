@@ -596,6 +596,12 @@ const Dashboard = () => {
       if (field === 'live_url') updatedItem.liveUrl = value;
       if (field === 'technologies') updatedItem.techStack = value;
       if (field === 'techStack') updatedItem.technologies = value;
+      if (field === 'credential_url' || field === 'link' || field === 'url' || field === 'credentialUrl') {
+        updatedItem.credential_url = value;
+        updatedItem.link = value;
+        updatedItem.url = value;
+        updatedItem.credentialUrl = value;
+      }
       if (field === 'title' && updatedItem.name !== undefined) updatedItem.name = value;
       if (field === 'name' && updatedItem.title !== undefined) updatedItem.title = value;
 
@@ -1558,22 +1564,14 @@ const Dashboard = () => {
                       type="url" 
                       placeholder="GitHub URL (optional)" 
                       value={proj.githubUrl || proj.repo_url || ''}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        updateItem('projects', idx, 'githubUrl', val);
-                        updateItem('projects', idx, 'repo_url', val);
-                      }}
+                      onChange={(e) => updateItem('projects', idx, 'repo_url', e.target.value)}
                       className="bg-gray-50 border border-gray-200 focus:bg-white focus:border-blue-700 rounded px-2.5 py-1 text-xs text-gray-900 outline-none"
                     />
                     <input 
                       type="url" 
                       placeholder="Live Demo URL (optional)" 
                       value={proj.liveUrl || proj.live_url || ''}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        updateItem('projects', idx, 'liveUrl', val);
-                        updateItem('projects', idx, 'live_url', val);
-                      }}
+                      onChange={(e) => updateItem('projects', idx, 'live_url', e.target.value)}
                       className="bg-gray-50 border border-gray-200 focus:bg-white focus:border-blue-700 rounded px-2.5 py-1 text-xs text-gray-900 outline-none"
                     />
                   </div>
@@ -1710,13 +1708,7 @@ const Dashboard = () => {
                     type="text"
                     placeholder="Credential URL (for verification)"
                     value={cert.credential_url || cert.link || cert.url || cert.credentialUrl || ''}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      updateItem('certifications', idx, 'credential_url', val);
-                      updateItem('certifications', idx, 'link', val);
-                      updateItem('certifications', idx, 'url', val);
-                      updateItem('certifications', idx, 'credentialUrl', val);
-                    }}
+                    onChange={(e) => updateItem('certifications', idx, 'credential_url', e.target.value)}
                     className="w-full bg-gray-50 border border-gray-200 focus:bg-white focus:border-blue-700 rounded px-2.5 py-1 text-xs text-gray-900 outline-none"
                   />
                 </div>
@@ -1890,20 +1882,14 @@ const Dashboard = () => {
                       type="text"
                       placeholder="Start Date (e.g., Sep 2025)"
                       value={lead.startDate || lead.start_date || ''}
-                      onChange={(e) => {
-                        updateItem('leadership', idx, 'startDate', e.target.value);
-                        updateItem('leadership', idx, 'start_date', e.target.value);
-                      }}
+                      onChange={(e) => updateItem('leadership', idx, 'start_date', e.target.value)}
                       className="bg-gray-50 border border-gray-200 focus:bg-white focus:border-blue-700 rounded px-2.5 py-1 text-xs text-gray-900 outline-none"
                     />
                     <input
                       type="text"
                       placeholder="End Date (e.g., May 2026)"
                       value={lead.endDate || lead.end_date || ''}
-                      onChange={(e) => {
-                        updateItem('leadership', idx, 'endDate', e.target.value);
-                        updateItem('leadership', idx, 'end_date', e.target.value);
-                      }}
+                      onChange={(e) => updateItem('leadership', idx, 'end_date', e.target.value)}
                       className="bg-gray-50 border border-gray-200 focus:bg-white focus:border-blue-700 rounded px-2.5 py-1 text-xs text-gray-900 outline-none"
                     />
                   </div>
