@@ -17,15 +17,13 @@ import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
   useEffect(() => {
-    if ('Notification' in window) {
-      Notification.requestPermission();
+    // Only schedule reminder if browser notifications were previously granted by user
+    if ('Notification' in window && Notification.permission === 'granted') {
       const timer = setInterval(() => {
-        if (Notification.permission === 'granted') {
-          new Notification('InstaRepo', {
-            body: 'Don\'t forget to save your latest profile changes!',
-            icon: '/favicon.png'
-          });
-        }
+        new Notification('InstaRepo', {
+          body: "Don't forget to save your latest profile changes!",
+          icon: '/favicon.png'
+        });
       }, 600000);
       return () => clearInterval(timer);
     }
