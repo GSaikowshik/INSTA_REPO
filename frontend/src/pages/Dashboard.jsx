@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@clerk/clerk-react';
 import api, { getAuthHeaders } from '../api';
-import ResumePreview from '../components/ResumePreview';
 import ResumeLivePreview, { templateOptions } from '../components/ResumeLivePreview';
 import {
   Upload,
