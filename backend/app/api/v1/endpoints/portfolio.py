@@ -1,3 +1,4 @@
+import base64
 import json
 import logging
 import os
@@ -12,7 +13,7 @@ from pydantic import BaseModel
 
 from app.api.deps import get_current_user
 from app.core.database import get_db
-from app.models.profile import Profile
+from app.models.profile import Profile, default_parsed_data
 from app.models.user import User
 
 logger = logging.getLogger(__name__)
@@ -132,8 +133,8 @@ async def upload_portfolio_photo(
     db: AsyncSession = Depends(get_db)
 ) -> Any:
     """
-    Uploads candidate portfolio photo directly to standardized UPLOAD_DIR,
-    returns relative URL /uploads/filename.jpg, and updates PostgreSQL profile.
+    Uploads candidate portfolio photo, validates file size (max 5MB),
+    writes local file to UPLOAD_DIR, and persists a resilient Data URL in PostgreSQL profile.
     """
     content_type = (file.content_type or "").lower()
     ext = ALLOWED_IMAGE_TYPES.get(content_type)
@@ -149,30 +150,61 @@ async def upload_portfolio_photo(
                 detail="Unsupported image format. Please upload a JPEG, PNG, or WEBP photo."
             )
 
+    file_bytes = await file.read()
+    if not file_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded image file is empty."
+        )
+
+    # Enforce 5MB maximum file size limit
+    if len(file_bytes) > 5 * 1024 * 1024:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Image size exceeds maximum allowed limit of 5MB."
+        )
+
+    # 1. Save local copy for static serving if disk is persistent
     os.makedirs(UPLOAD_DIR, exist_ok=True)
     filename = f"photo_{uuid.uuid4().hex[:12]}{ext}"
     file_path = os.path.join(UPLOAD_DIR, filename)
 
-    with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
+    try:
+        with open(file_path, "wb") as buffer:
+            buffer.write(file_bytes)
+    except Exception as io_err:
+        logger.warning(f"Failed to write local avatar file to {file_path}: {io_err}")
 
-    photo_url = f"/uploads/{filename}"
+    # 2. Build persistent Data URL so avatars survive ephemeral container restarts on Render
+    mime_type_str = content_type if content_type in ALLOWED_IMAGE_TYPES else f"image/{ext.lstrip('.')}"
+    if ext == ".jpg":
+        mime_type_str = "image/jpeg"
+    b64_str = base64.b64encode(file_bytes).decode("utf-8")
+    persistent_photo_url = f"data:{mime_type_str};base64,{b64_str}"
 
+    # 3. Synchronize with user profile in PostgreSQL
     result = await db.execute(select(Profile).where(Profile.user_id == current_user.id))
     profile = result.scalar_one_or_none()
 
-    if profile and profile.parsed_data:
-        parsed = dict(profile.parsed_data)
-        personal_info = dict(parsed.get("personal_info") or {})
-        personal_info["photo_url"] = photo_url
-        parsed["personal_info"] = personal_info
-        profile.parsed_data = parsed
-        await db.commit()
-        await db.refresh(profile)
+    if not profile:
+        profile = Profile(
+            user_id=current_user.id,
+            parsed_data=default_parsed_data()
+        )
+        db.add(profile)
+
+    parsed = dict(profile.parsed_data or {})
+    personal_info = dict(parsed.get("personal_info") or {})
+    personal_info["photo_url"] = persistent_photo_url
+    parsed["personal_info"] = personal_info
+    profile.parsed_data = parsed
+    await db.commit()
+    await db.refresh(profile)
 
     return {
-        "photo_url": photo_url,
-        "photoUrl": photo_url,
+        "photo_url": persistent_photo_url,
+        "photoUrl": persistent_photo_url,
+        "local_path": f"/uploads/{filename}",
         "message": "Portfolio photo uploaded successfully."
     }
 
