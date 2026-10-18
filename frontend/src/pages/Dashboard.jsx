@@ -201,6 +201,9 @@ const Dashboard = () => {
                   };
                 }),
               });
+              if (content.sectionOrder && Array.isArray(content.sectionOrder) && content.sectionOrder.length > 0) {
+                setSectionOrder(content.sectionOrder);
+              }
               setLoading(false);
               return;
             }
@@ -305,6 +308,9 @@ const Dashboard = () => {
             };
           }),
         });
+        if (parsedData.sectionOrder && Array.isArray(parsedData.sectionOrder) && parsedData.sectionOrder.length > 0) {
+          setSectionOrder(parsedData.sectionOrder);
+        }
       }
     } catch (err) {
       console.error('Error fetching profile:', err);
@@ -477,6 +483,7 @@ const Dashboard = () => {
       // Normalize skills and technologies to clean string arrays before sending to backend
       const normalizedData = {
         ...profileData,
+        sectionOrder,
         skills: (profileData.skills || []).map(sk => ({
           ...sk,
           items: Array.isArray(sk.items)
