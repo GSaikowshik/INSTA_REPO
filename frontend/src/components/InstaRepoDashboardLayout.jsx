@@ -1,7 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom';
 import { useUser, useAuth } from '@clerk/clerk-react';
-import { Menu, X, LayoutDashboard, FileText, Code2, Mail, CheckCircle2, User, Settings, HelpCircle } from 'lucide-react';
+import {
+  Menu,
+  X,
+  LayoutDashboard,
+  FileText,
+  Code2,
+  Mail,
+  CheckCircle2,
+  User,
+  Settings,
+  HelpCircle,
+  PanelLeftClose,
+  PanelLeft,
+} from 'lucide-react';
 import api, { getAuthHeaders } from '../api';
 
 const getInitials = (name) => {
@@ -25,7 +38,22 @@ const InstaRepoDashboardLayout = () => {
   const { getToken } = useAuth();
   const [dbUser, setDbUser] = useState(null);
   const [personalInfo, setPersonalInfo] = useState(null);
-  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+
+  // Unified sidebar toggle state (persisted across sessions)
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('instarepo_sidebar_open');
+      if (saved !== null) return saved === 'true';
+      return window.innerWidth >= 768;
+    }
+    return true;
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('instarepo_sidebar_open', String(isSidebarOpen));
+    } catch (_) {}
+  }, [isSidebarOpen]);
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -59,18 +87,23 @@ const InstaRepoDashboardLayout = () => {
   const userEmail = user?.primaryEmailAddress?.emailAddress || dbUser?.email || personalInfo?.email || 'No Email';
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
-      {/* Header */}
-      <header className="h-14 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-40">
-        <div className="flex items-center gap-3">
-          {/* Mobile Sidebar Toggle Button */}
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans pt-14">
+      {/* Fixed Top Navigation Bar */}
+      <header className="fixed top-0 left-0 right-0 h-14 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between z-40">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          {/* Universal Sidebar Toggle Button (See / Unsee) */}
           <button
             type="button"
-            onClick={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
-            className="p-1.5 text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-md md:hidden transition-colors cursor-pointer"
-            aria-label="Toggle Workspace Menu"
+            onClick={() => setIsSidebarOpen((prev) => !prev)}
+            className="p-1.5 text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+            aria-label={isSidebarOpen ? "Hide sidebar menu" : "Show sidebar menu"}
+            title={isSidebarOpen ? "Hide sidebar menu (Unsee)" : "Show sidebar menu (See)"}
           >
-            {isMobileSidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {isSidebarOpen ? (
+              <PanelLeftClose className="w-5 h-5 text-slate-700" />
+            ) : (
+              <PanelLeft className="w-5 h-5 text-slate-700" />
+            )}
           </button>
 
           <Link to="/dashboard" className="flex items-center gap-2.5">
@@ -106,14 +139,27 @@ const InstaRepoDashboardLayout = () => {
         </div>
       </header>
 
-      {/* Main Container */}
+      {/* Main Container Area */}
       <div className="flex-1 flex relative">
-        
-        {/* Desktop Sidebar */}
-        <aside className="w-60 bg-slate-50 border-r border-slate-200 p-3 shrink-0 hidden md:flex md:flex-col justify-between sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto">
+        {/* Desktop Fixed Stationary Sidebar (Stays fixed, never moves with scroll) */}
+        <aside
+          className={`fixed top-14 left-0 bottom-0 w-60 bg-slate-50 border-r border-slate-200 p-3 z-30 hidden md:flex md:flex-col justify-between overflow-y-auto transition-transform duration-200 ease-in-out ${
+            isSidebarOpen ? 'translate-x-0' : '-translate-x-full pointer-events-none'
+          }`}
+          aria-label="Workspace Navigation"
+        >
           <div className="space-y-3">
-            <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider px-2">
-              Workspace
+            <div className="flex items-center justify-between px-2 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+              <span>Workspace</span>
+              <button
+                type="button"
+                onClick={() => setIsSidebarOpen(false)}
+                className="text-slate-400 hover:text-slate-600 transition-colors p-0.5 rounded cursor-pointer"
+                title="Hide sidebar (Unsee)"
+                aria-label="Hide sidebar"
+              >
+                <PanelLeftClose className="w-3.5 h-3.5" />
+              </button>
             </div>
             <nav className="space-y-0.5">
               {sidebarItems.map((item) => (
@@ -184,16 +230,16 @@ const InstaRepoDashboardLayout = () => {
         </aside>
 
         {/* Mobile Slide-Over Sidebar Drawer Sheet */}
-        {isMobileSidebarOpen && (
+        {isSidebarOpen && (
           <div className="fixed inset-0 z-50 flex md:hidden">
             {/* Backdrop */}
             <div
               className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
-              onClick={() => setIsMobileSidebarOpen(false)}
+              onClick={() => setIsSidebarOpen(false)}
             />
 
             {/* Sidebar Sheet Panel */}
-            <aside className="relative w-64 max-w-[80vw] bg-white border-r border-slate-200 p-4 flex flex-col justify-between h-full shadow-xl z-10">
+            <aside className="relative w-64 max-w-[80vw] bg-white border-r border-slate-200 p-4 flex flex-col justify-between h-full shadow-xl z-10 animate-in slide-in-from-left duration-200">
               <div className="space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <div className="flex items-center gap-2">
@@ -204,8 +250,9 @@ const InstaRepoDashboardLayout = () => {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setIsMobileSidebarOpen(false)}
+                    onClick={() => setIsSidebarOpen(false)}
                     className="p-1 text-slate-400 hover:text-slate-700 rounded-md cursor-pointer"
+                    aria-label="Close menu"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -221,7 +268,7 @@ const InstaRepoDashboardLayout = () => {
                       key={item.path}
                       to={item.path}
                       end={item.end}
-                      onClick={() => setIsMobileSidebarOpen(false)}
+                      onClick={() => setIsSidebarOpen(false)}
                       className={({ isActive }) =>
                         `flex items-center gap-2.5 px-3 py-2.5 text-xs rounded-md transition-colors ${
                           isActive
@@ -241,7 +288,7 @@ const InstaRepoDashboardLayout = () => {
               <div className="pt-4 border-t border-slate-100 space-y-1.5">
                 <NavLink
                   to="/dashboard/profile"
-                  onClick={() => setIsMobileSidebarOpen(false)}
+                  onClick={() => setIsSidebarOpen(false)}
                   className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-md"
                 >
                   <User className="w-4 h-4 text-slate-500" />
@@ -249,7 +296,7 @@ const InstaRepoDashboardLayout = () => {
                 </NavLink>
                 <NavLink
                   to="/dashboard/settings"
-                  onClick={() => setIsMobileSidebarOpen(false)}
+                  onClick={() => setIsSidebarOpen(false)}
                   className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-md"
                 >
                   <Settings className="w-4 h-4 text-slate-500" />
@@ -257,7 +304,7 @@ const InstaRepoDashboardLayout = () => {
                 </NavLink>
                 <NavLink
                   to="/dashboard/support"
-                  onClick={() => setIsMobileSidebarOpen(false)}
+                  onClick={() => setIsSidebarOpen(false)}
                   className="flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 rounded-md"
                 >
                   <HelpCircle className="w-4 h-4 text-slate-500" />
@@ -272,7 +319,11 @@ const InstaRepoDashboardLayout = () => {
         )}
 
         {/* Nested Route Main Content Area */}
-        <main className="flex-1 p-4 sm:p-6 bg-slate-50 min-w-0">
+        <main
+          className={`flex-1 p-4 sm:p-6 bg-slate-50 min-w-0 transition-all duration-200 ease-in-out ${
+            isSidebarOpen ? 'md:ml-60' : 'md:ml-0'
+          }`}
+        >
           <Outlet />
         </main>
       </div>
@@ -281,3 +332,4 @@ const InstaRepoDashboardLayout = () => {
 };
 
 export default InstaRepoDashboardLayout;
+
