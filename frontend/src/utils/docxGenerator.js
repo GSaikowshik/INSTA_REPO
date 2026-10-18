@@ -107,14 +107,15 @@ export async function exportToDocx(data) {
     };
 
     // --- SUMMARY ---
-    if (personal.summary) {
+    const summaryText = personal.summary || data?.summary || personal.bio || '';
+    if (summaryText) {
       children.push(createSectionHeading('Executive Summary'));
       children.push(
         new Paragraph({
           spaceAfter: 150,
           children: [
             new TextRun({
-              text: personal.summary,
+              text: summaryText,
               size: 20,
             }),
           ],
