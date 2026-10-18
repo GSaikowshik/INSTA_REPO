@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 from typing import Any, Dict
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
@@ -55,8 +56,20 @@ async def clerk_webhook(
                 detail=f"Webhook verification failed: {str(e)}"
             )
     else:
-        # If signing secret is not configured (development fallback)
-        logger.warning("CLERK_WEBHOOK_SIGNING_SECRET is not set. Processing unverified webhook payload.")
+        is_production = (
+            getattr(settings, "ENVIRONMENT", "").lower() == "production"
+            or os.getenv("RENDER", "").lower() == "true"
+            or os.getenv("ENVIRONMENT", "").lower() == "production"
+        )
+        if is_production:
+            logger.error("CLERK_WEBHOOK_SIGNING_SECRET is missing in production. Unverified webhook rejected.")
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Webhook signing secret is not configured on this server."
+            )
+
+        # Local development / automated testing fallback only
+        logger.warning("CLERK_WEBHOOK_SIGNING_SECRET is not set. Processing unverified webhook payload (dev mode only).")
         try:
             evt = json.loads(payload.decode("utf-8"))
         except Exception as e:

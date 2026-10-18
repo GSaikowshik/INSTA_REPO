@@ -5,6 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "Insta Repo API"
+    ENVIRONMENT: str = "development"
     API_V1_STR: str = "/api/v1"
     SECRET_KEY: str = "super_secret_jwt_key_insta_repo_2026_change_in_prod"
     ALGORITHM: str = "HS256"
