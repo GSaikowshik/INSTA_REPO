@@ -5,7 +5,7 @@ import os
 import re
 import uuid
 from datetime import datetime
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from google import genai
@@ -14,6 +14,7 @@ from google.genai import types
 from app.api.deps import get_current_user
 from app.core.ai_parser import parse_resume_bytes, extract_template_code, get_api_keys
 from app.core.database import get_db
+from app.core.limiter import limiter
 from app.models.profile import Profile, default_parsed_data
 from app.models.user import User
 from app.schemas.profile import ProfileResponse, ProfileUpdate
@@ -89,7 +90,9 @@ async def update_user_profile(
     return profile
 
 @router.post("/upload-resume", response_model=ProfileResponse)
+@limiter.limit("10/minute")
 async def upload_resume(
+    request: Request,
     file: UploadFile = File(...),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
@@ -144,7 +147,9 @@ async def upload_resume(
     return profile
 
 @router.post("/upload-template-vision")
+@limiter.limit("10/minute")
 async def upload_template_vision(
+    request: Request,
     file: UploadFile = File(...),
     current_user: User = Depends(get_current_user)
 ) -> Any:
@@ -190,7 +195,9 @@ async def upload_template_vision(
     return {"template_code": template_code}
 
 @router.post("/evaluate-ats")
+@limiter.limit("15/minute")
 async def evaluate_ats(
+    request: Request,
     body: dict,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
@@ -352,7 +359,9 @@ Resume Data:
     }
 
 @router.post("/generate-cover-letter")
+@limiter.limit("15/minute")
 async def generate_cover_letter_endpoint(
+    request: Request,
     body: dict,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
