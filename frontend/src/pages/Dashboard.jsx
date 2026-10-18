@@ -1,11 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@clerk/clerk-react';
 import api, { getAuthHeaders } from '../api';
 import ResumeLivePreview, { templateOptions } from '../components/ResumeLivePreview';
 import {
   Upload,
-  FileText,
   Loader2,
   Save,
   Plus,
@@ -22,12 +21,10 @@ import {
   Sparkles,
   CheckCircle2,
   AlertCircle,
-  LogOut,
   Eye,
   ChevronUp,
   ChevronDown,
   Layers,
-  ArrowUpDown,
 } from 'lucide-react';
 
 const defaultParsedData = {
@@ -65,7 +62,6 @@ const Dashboard = () => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [selectedTemplate, setSelectedTemplate] = useState('template1');
   const [message, setMessage] = useState({ type: '', text: '' });
-  const [previewMode, setPreviewMode] = useState('default'); // 'default' | 'vision'
   const [sectionOrder, setSectionOrder] = useState([
     'summary',
     'experience',
@@ -80,6 +76,31 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const resumeIdParam = searchParams.get('id');
+
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [pendingDraft, setPendingDraft] = useState(null);
+  const isInitialLoad = useRef(true);
+
+  const handleRestoreDraft = () => {
+    if (!pendingDraft) return;
+    if (pendingDraft.profileData) setProfileData(pendingDraft.profileData);
+    if (pendingDraft.sectionOrder) setSectionOrder(pendingDraft.sectionOrder);
+    if (pendingDraft.resumeTitle) setResumeTitle(pendingDraft.resumeTitle);
+    setPendingDraft(null);
+    setHasUnsavedChanges(true);
+    setMessage({
+      type: 'success',
+      text: 'Local draft restored successfully! Click Save Changes to commit it to the database.',
+    });
+  };
+
+  const handleDiscardDraft = () => {
+    const draftKey = `instarepo_resume_draft_${currentResumeId || resumeIdParam || 'new'}`;
+    try {
+      localStorage.removeItem(draftKey);
+    } catch (_) {}
+    setPendingDraft(null);
+  };
 
   const moveSection = (target, direction) => {
     setSectionOrder((prevOrder) => {
@@ -320,6 +341,20 @@ const Dashboard = () => {
       });
     } finally {
       setLoading(false);
+      isInitialLoad.current = false;
+      // Check for available local draft
+      try {
+        const draftKey = `instarepo_resume_draft_${resumeIdParam || 'new'}`;
+        const saved = localStorage.getItem(draftKey);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.profileData && parsed.savedAt && (Date.now() - parsed.savedAt < 7 * 86400000)) {
+            setPendingDraft(parsed);
+          }
+        }
+      } catch (e) {
+        console.warn("Failed checking local draft:", e);
+      }
     }
   };
 
@@ -327,10 +362,39 @@ const Dashboard = () => {
     fetchProfile();
   }, [resumeIdParam, getToken]);
 
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    navigate('/');
-  };
+  // Debounced Autosave to localStorage
+  useEffect(() => {
+    if (isInitialLoad.current || loading) return;
+    setHasUnsavedChanges(true);
+    const draftKey = `instarepo_resume_draft_${currentResumeId || resumeIdParam || 'new'}`;
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(draftKey, JSON.stringify({
+          profileData,
+          sectionOrder,
+          resumeTitle,
+          savedAt: Date.now()
+        }));
+      } catch (e) {
+        console.warn("Autosave draft failed:", e);
+      }
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [profileData, sectionOrder, resumeTitle, currentResumeId, resumeIdParam, loading]);
+
+  // Tab exit confirmation guard when unsaved changes exist
+  useEffect(() => {
+    const handleBeforeUnload = (e) => {
+      if (hasUnsavedChanges) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [hasUnsavedChanges]);
+
+
 
   // Handle Resume Upload
   const handleUpload = async (e) => {
@@ -520,6 +584,14 @@ const Dashboard = () => {
       if (resumeRes.data && resumeRes.data.id) {
         setCurrentResumeId(resumeRes.data.id);
       }
+
+      const draftKey = `instarepo_resume_draft_${(resumeRes.data && resumeRes.data.id) || currentResumeId || resumeIdParam || 'new'}`;
+      try {
+        localStorage.removeItem(draftKey);
+        localStorage.removeItem('instarepo_resume_draft_new');
+      } catch (_) {}
+      setHasUnsavedChanges(false);
+      setPendingDraft(null);
 
       setMessage({
         type: 'success',
@@ -948,8 +1020,41 @@ const Dashboard = () => {
         >
           {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
           {saving ? 'Saving...' : 'Save Changes'}
+          {hasUnsavedChanges && !saving && (
+            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse ml-0.5" title="Unsaved changes pending save" />
+          )}
         </button>
       </div>
+
+      {/* Unsaved Local Draft Restoration Banner */}
+      {pendingDraft && (
+        <div className="p-3 rounded border border-amber-300 bg-amber-50 text-amber-900 flex items-center justify-between text-xs shadow-xs">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
+            <span>
+              <strong>Unsaved Draft Detected:</strong> We found uncommitted changes saved on{' '}
+              {new Date(pendingDraft.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}{' '}
+              ({new Date(pendingDraft.savedAt).toLocaleDateString()}).
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleRestoreDraft}
+              className="px-2.5 py-1 bg-amber-700 hover:bg-amber-800 text-white rounded text-[11px] font-semibold transition-colors cursor-pointer"
+            >
+              Restore Draft
+            </button>
+            <button
+              type="button"
+              onClick={handleDiscardDraft}
+              className="px-2 py-1 text-amber-800 hover:text-amber-950 text-[11px] font-medium transition-colors cursor-pointer"
+            >
+              Discard
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Global Notification Banner */}
       {message.text && (

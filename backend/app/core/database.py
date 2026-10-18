@@ -14,11 +14,23 @@ if DATABASE_URL.startswith("postgres://"):
 elif DATABASE_URL.startswith("postgresql://") and "asyncpg" not in DATABASE_URL:
     DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+asyncpg://", 1)
 
+engine_kwargs = {
+    "echo": False,
+    "future": True,
+}
+
+if "sqlite" not in DATABASE_URL:
+    engine_kwargs.update({
+        "connect_args": {"statement_cache_size": 0},
+        "pool_pre_ping": True,
+        "pool_recycle": 1800,
+        "pool_size": 10,
+        "max_overflow": 20,
+    })
+
 engine = create_async_engine(
     DATABASE_URL,
-    connect_args={"statement_cache_size": 0},
-    echo=False,
-    future=True,
+    **engine_kwargs
 )
 
 AsyncSessionLocal = async_sessionmaker(

@@ -98,33 +98,28 @@ const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', on
       @media print {
         html, body {
           width: 210mm !important;
-          height: 297mm !important;
-          max-height: 297mm !important;
+          min-height: 297mm !important;
           margin: 0 !important;
           padding: 0 !important;
-          overflow: hidden !important;
           background: transparent !important;
           -webkit-print-color-adjust: exact !important;
           print-color-adjust: exact !important;
         }
         .resume-a4-container, .w-\\[210mm\\] {
           width: 210mm !important;
-          height: 297mm !important;
-          max-height: 297mm !important;
+          min-height: 297mm !important;
           margin: 0 !important;
           padding: 0 !important;
-          overflow: hidden !important;
           box-shadow: none !important;
           border: none !important;
-          transform: scale(0.95);
-          transform-origin: top center;
-          page-break-after: avoid !important;
-          page-break-before: avoid !important;
-          break-after: avoid !important;
         }
-        section, .mb-4, .mb-3, .mb-3.5, .mb-2, .mb-2.5 {
+        section, .mb-4, .mb-3, .mb-3.5, .mb-2, .mb-2.5, article, .space-y-4 > div, .space-y-3 > div {
           page-break-inside: avoid !important;
           break-inside: avoid !important;
+        }
+        h1, h2, h3, h4 {
+          page-break-after: avoid !important;
+          break-after: avoid !important;
         }
         ::-webkit-scrollbar, .no-print {
           display: none !important;
