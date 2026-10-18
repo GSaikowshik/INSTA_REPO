@@ -199,11 +199,12 @@ const AtsScoreEvaluator = () => {
     setIsEvaluating(true);
 
     try {
+      const headers = await getAuthHeaders(getToken);
       // Call backend API endpoint /profile/evaluate-ats if available
       const response = await api.post('/profile/evaluate-ats', {
         jobDescription: jobDescription,
         resumeData: profile || {},
-      });
+      }, headers);
 
       if (response.data && Array.isArray(response.data.technicalKeywords) && response.data.technicalKeywords.length > 0) {
         const aiData = response.data;

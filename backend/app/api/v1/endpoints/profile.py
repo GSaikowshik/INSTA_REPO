@@ -309,7 +309,7 @@ Resume Data:
                     elif isinstance(items, str):
                         user_skills.append(items)
 
-    exp_list = resume_data.get("experiences", []) if isinstance(resume_data, dict) else []
+    exp_list = (resume_data.get("experiences") or resume_data.get("experience") or []) if isinstance(resume_data, dict) else []
     exp_text = " ".join([f"{e.get('role','')} {e.get('company','')} {e.get('description','')}" for e in exp_list if isinstance(e, dict)])
     full_profile_text = f"{exp_text} {' '.join(user_skills)}".lower()
 
@@ -429,7 +429,7 @@ Write the full cover letter text now.
                         user_skills.append(items)
         
         top_skills = ", ".join(user_skills[:5]) if user_skills else "Software Engineering"
-        experiences = resume_data.get("experiences", []) if isinstance(resume_data, dict) else []
+        experiences = (resume_data.get("experiences") or resume_data.get("experience") or []) if isinstance(resume_data, dict) else []
         recent_role = f"{experiences[0].get('role', 'Software Engineer')} at {experiences[0].get('company', 'Company')}" if experiences and isinstance(experiences[0], dict) else "Software Engineer"
 
         from datetime import datetime

@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom';
-import { useUser } from '@clerk/clerk-react';
+import { useUser, useAuth } from '@clerk/clerk-react';
 import { Menu, X, LayoutDashboard, FileText, Code2, Mail, CheckCircle2, User, Settings, HelpCircle } from 'lucide-react';
-import api from '../api';
+import api, { getAuthHeaders } from '../api';
 
 const getInitials = (name) => {
   if (!name) return "U";
@@ -22,6 +22,7 @@ const sidebarItems = [
 const InstaRepoDashboardLayout = () => {
   const navigate = useNavigate();
   const { user } = useUser();
+  const { getToken } = useAuth();
   const [dbUser, setDbUser] = useState(null);
   const [personalInfo, setPersonalInfo] = useState(null);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -29,9 +30,10 @@ const InstaRepoDashboardLayout = () => {
   useEffect(() => {
     const fetchUserData = async () => {
       try {
+        const headers = await getAuthHeaders(getToken);
         const [meRes, profileRes] = await Promise.all([
-          api.get('/auth/me').catch(() => null),
-          api.get('/profile').catch(() => null)
+          api.get('/auth/me', headers).catch(() => null),
+          api.get('/profile', headers).catch(() => null)
         ]);
 
         if (meRes?.data) {
@@ -45,7 +47,7 @@ const InstaRepoDashboardLayout = () => {
       }
     };
     fetchUserData();
-  }, []);
+  }, [getToken]);
 
   const handleSignOut = () => {
     localStorage.removeItem('token');

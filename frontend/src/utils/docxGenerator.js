@@ -15,7 +15,7 @@ import { saveAs } from 'file-saver';
 export async function exportToDocx(data) {
   try {
     const personal = data?.personal_info || {};
-    const experiences = data?.experiences || [];
+    const experiences = data?.experiences || data?.experience || data?.work_experience || [];
     const education = data?.education || [];
     const skills = data?.skills || [];
     const projects = data?.projects || [];

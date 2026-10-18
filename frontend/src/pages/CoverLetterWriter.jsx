@@ -87,12 +87,13 @@ ${name}`;
     setGenerating(true);
 
     try {
+      const headers = await getAuthHeaders(getToken);
       const response = await api.post('/profile/generate-cover-letter', {
         companyName: companyName,
         jobTitle: jobTitle,
         jobDescription: jobDescription,
         resumeData: profile || {},
-      });
+      }, headers);
 
       if (response.data && response.data.coverLetterText) {
         setCoverLetterText(response.data.coverLetterText);
