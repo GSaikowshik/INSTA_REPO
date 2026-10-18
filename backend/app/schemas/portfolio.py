@@ -19,3 +19,14 @@ class PortfolioResponse(BaseModel):
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class PortfolioGenerateRequest(BaseModel):
+    archetype: Optional[str] = None
+    palette: Optional[str] = None
+    fontFamily: Optional[str] = None
+    heroStyle: Optional[str] = None
+
+
+class SaveThemeRequest(BaseModel):
+    theme: Dict[str, Any]

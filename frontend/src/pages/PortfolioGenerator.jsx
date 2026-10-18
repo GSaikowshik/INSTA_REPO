@@ -367,7 +367,7 @@ const PortfolioGenerator = () => {
       formData.append('file', croppedBlob, 'avatar_cropped.jpg');
 
       const authHeaders = await getAuthHeaders(getToken);
-      const response = await api.post('/portfolio/upload-photo', formData, {
+      const response = await api.post('/portfolios/upload-photo', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
           ...(authHeaders.headers || {}),
@@ -423,7 +423,7 @@ const PortfolioGenerator = () => {
     try {
       const headers = await getAuthHeaders(getToken);
       // 1. Sync theme to profile
-      await api.post('/portfolio/save-theme', {
+      await api.post('/portfolios/save-theme', {
         theme: currentTheme
       }, headers).catch(() => null);
 
