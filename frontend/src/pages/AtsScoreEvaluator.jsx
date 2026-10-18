@@ -43,8 +43,13 @@ const ScoreDonutRing = ({ score }) => {
   }
 
   return (
-    <div className="relative w-24 h-24 flex items-center justify-center shrink-0">
+    <div
+      role="img"
+      aria-label={`ATS Compliance Score: ${score}%`}
+      className="relative w-24 h-24 flex items-center justify-center shrink-0"
+    >
       <svg viewBox="0 0 36 36" className="w-24 h-24 transform -rotate-90">
+        <title>ATS Compliance Score: {score}%</title>
         {/* Background Circle */}
         <path
           d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
@@ -440,13 +445,13 @@ const AtsScoreEvaluator = () => {
                       {item.text}
                     </p>
 
-                    <div className="pt-1 border-t border-gray-100 flex justify-end">
+                    <div className="pt-2 border-t border-gray-100 flex justify-end">
                       <Link
                         to="/dashboard/resume"
-                        className="text-[12px] font-bold text-blue-700 hover:underline flex items-center gap-1 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:text-blue-800 hover:bg-blue-50 rounded-md transition-colors cursor-pointer"
                       >
-                        <span>Edit Resume</span>
-                        <ArrowRight className="w-3 h-3" />
+                        <span>Edit in Resume Builder</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     </div>
                   </div>

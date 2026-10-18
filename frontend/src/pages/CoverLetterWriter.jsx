@@ -121,6 +121,31 @@ ${name}`;
   const handlePrint = useReactToPrint({
     contentRef: documentRef,
     documentTitle: `Cover_Letter_${companyName.replace(/\s+/g, '_')}`,
+    pageStyle: `
+      @page {
+        size: letter portrait;
+        margin: 20mm 25mm 20mm 25mm;
+      }
+      @media print {
+        body {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+          background: white !important;
+          color: #0f172a !important;
+        }
+        .no-print {
+          display: none !important;
+        }
+        .cover-letter-paper {
+          border: none !important;
+          box-shadow: none !important;
+          padding: 0 !important;
+          width: 100% !important;
+          font-size: 11pt !important;
+          line-height: 1.6 !important;
+        }
+      }
+    `,
   });
 
   return (
@@ -134,8 +159,11 @@ ${name}`;
 
         <form onSubmit={handleGenerate} className="flex flex-col gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Company Name</label>
+            <label htmlFor="cl-company" className="block text-xs font-medium text-slate-700 mb-1 cursor-pointer">
+              Company Name
+            </label>
             <input
+              id="cl-company"
               type="text"
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
@@ -146,8 +174,11 @@ ${name}`;
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Job Title</label>
+            <label htmlFor="cl-title" className="block text-xs font-medium text-slate-700 mb-1 cursor-pointer">
+              Job Title
+            </label>
             <input
+              id="cl-title"
               type="text"
               value={jobTitle}
               onChange={(e) => setJobTitle(e.target.value)}
@@ -158,8 +189,11 @@ ${name}`;
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Paste Job Description</label>
+            <label htmlFor="cl-description" className="block text-xs font-medium text-slate-700 mb-1 cursor-pointer">
+              Paste Job Description
+            </label>
             <textarea
+              id="cl-description"
               rows={8}
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}

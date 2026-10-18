@@ -22,6 +22,22 @@ const GitHubRepoImporterModal = ({ isOpen, onClose, onImport, defaultUsername = 
     }
   }, [defaultUsername]);
 
+  // Escape key and body scroll lock
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const fetchRepos = async (e) => {
@@ -101,18 +117,27 @@ const GitHubRepoImporterModal = ({ isOpen, onClose, onImport, defaultUsername = 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-      <div className="bg-white rounded-xl shadow-2xl border border-gray-200 w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <div 
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div 
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="github-modal-title"
+        className="bg-white rounded-xl shadow-2xl border border-gray-200 w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+      >
         {/* Header */}
         <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-slate-900 text-white">
           <div className="flex items-center gap-2">
             <GithubIcon className="w-5 h-5 text-indigo-400" />
-            <h2 className="text-sm font-bold tracking-tight">Import Projects from GitHub</h2>
+            <h2 id="github-modal-title" className="text-sm font-bold tracking-tight">Import Projects from GitHub</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="p-1 text-gray-400 hover:text-white rounded transition-colors cursor-pointer"
+            aria-label="Close GitHub import modal"
           >
             <X className="w-4 h-4" />
           </button>

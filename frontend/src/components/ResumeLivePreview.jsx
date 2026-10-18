@@ -19,6 +19,9 @@ import {
   FileCode,
   Loader2,
   ChevronDown,
+  ZoomIn,
+  ZoomOut,
+  RotateCcw,
 } from 'lucide-react';
 
 export const templateOptions = [
@@ -41,13 +44,34 @@ export const templateOptions = [
 const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', onSelectTemplate }) => {
   const containerRef = useRef(null);
   const resumeRef = useRef(null);
+  const dropdownRef = useRef(null);
   const [scale, setScale] = useState(0.75);
+  const [zoomOverride, setZoomOverride] = useState(null);
   const [contentHeight, setContentHeight] = useState(1122);
   const [exporting, setExporting] = useState(false);
   const [exportType, setExportType] = useState('');
   const [showLatexModal, setShowLatexModal] = useState(false);
   const [latexCode, setLatexCode] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
+
+  const currentScale = zoomOverride !== null ? zoomOverride : scale;
+
+  // Click-outside listener for Export Dropdown
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setShowDropdown(false);
+      }
+    };
+    if (showDropdown) {
+      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('touchstart', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+    };
+  }, [showDropdown]);
 
   const data = resumeData;
   const personal = data?.personal_info || data?.basics || {};
@@ -206,13 +230,40 @@ const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', on
           <span className="text-xs font-bold text-white bg-slate-800 px-2.5 py-1 rounded-md border border-slate-700">
             {activeTemplateObj.name}
           </span>
-          <span className="text-[10px] text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded border border-slate-700 font-mono">
-            {Math.round(scale * 100)}% Auto-fit
-          </span>
+          {/* Interactive Zoom Controls */}
+          <div className="flex items-center gap-1 bg-slate-800/90 rounded-md p-0.5 border border-slate-700">
+            <button
+              type="button"
+              onClick={() => setZoomOverride(Math.max(0.35, Number((currentScale - 0.1).toFixed(2))))}
+              className="p-1 text-slate-400 hover:text-white rounded hover:bg-slate-700/80 transition-colors cursor-pointer"
+              title="Zoom Out"
+              aria-label="Zoom Out"
+            >
+              <ZoomOut className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoomOverride(null)}
+              className="px-2 py-0.5 text-[11px] font-mono font-medium text-slate-300 hover:text-white transition-colors cursor-pointer flex items-center gap-1"
+              title="Reset to Auto-fit"
+            >
+              <span>{Math.round(currentScale * 100)}%</span>
+              {zoomOverride !== null && <RotateCcw className="w-2.5 h-2.5 text-indigo-400" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoomOverride(Math.min(1.4, Number((currentScale + 0.1).toFixed(2))))}
+              className="p-1 text-slate-400 hover:text-white rounded hover:bg-slate-700/80 transition-colors cursor-pointer"
+              title="Zoom In"
+              aria-label="Zoom In"
+            >
+              <ZoomIn className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
 
         {/* Dropdown Export Action Button */}
-        <div className="relative shrink-0 w-full sm:w-auto mt-2 sm:mt-0 flex justify-center sm:justify-end">
+        <div ref={dropdownRef} className="relative shrink-0 w-full sm:w-auto mt-2 sm:mt-0 flex justify-center sm:justify-end">
           <button
             onClick={() => setShowDropdown(!showDropdown)}
             disabled={exporting}
@@ -293,18 +344,18 @@ const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', on
       {/* DYNAMIC TEMPLATE AUTO-SCALING RENDER PANE */}
       <div 
         ref={containerRef}
-        className="w-full max-h-[65vh] lg:max-h-[calc(100vh-140px)] bg-slate-900/40 rounded-xl border border-slate-800 overflow-y-auto overflow-x-hidden p-3 flex flex-col items-center justify-start min-h-[450px]"
+        className="w-full max-h-[65vh] lg:max-h-[calc(100vh-140px)] bg-slate-900/40 rounded-xl border border-slate-800 overflow-y-auto overflow-x-auto touch-pan-x p-3 flex flex-col items-center justify-start min-h-[450px]"
       >
         <div 
           className="flex justify-center items-start shrink-0"
           style={{
-            width: '210mm',
-            height: `${contentHeight * scale + 32}px`,
+            width: `${Math.max(794 * currentScale, 180)}px`,
+            height: `${contentHeight * currentScale + 32}px`,
           }}
         >
           <div
             style={{
-              transform: `scale(${scale})`,
+              transform: `scale(${currentScale})`,
               transformOrigin: 'top center',
             }}
             className="shrink-0"

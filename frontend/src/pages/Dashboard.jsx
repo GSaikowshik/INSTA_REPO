@@ -25,6 +25,8 @@ import {
   ChevronUp,
   ChevronDown,
   Layers,
+  FileText,
+  Edit3,
 } from 'lucide-react';
 import GitHubRepoImporterModal, { GithubIcon } from '../components/dashboard/GitHubRepoImporterModal';
 import AtsKeywordTracker from '../components/dashboard/AtsKeywordTracker';
@@ -78,6 +80,7 @@ const Dashboard = () => {
   const [searchParams] = useSearchParams();
   const resumeIdParam = searchParams.get('id');
 
+  const [mobileTab, setMobileTab] = useState('editor'); // 'editor' | 'preview'
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [pendingDraft, setPendingDraft] = useState(null);
   const isInitialLoad = useRef(true);
@@ -1122,10 +1125,40 @@ const Dashboard = () => {
         </div>
       )}
 
-      {/* 2-Column Split Screen Layout (Live Preview above Editor on Mobile) */}
+      {/* Mobile Segmented View Mode Toggle (<1024px) */}
+      <div className="flex lg:hidden bg-slate-200/80 p-1 rounded-lg border border-slate-300 shadow-2xs mb-2">
+        <button
+          type="button"
+          onClick={() => setMobileTab('editor')}
+          className={`flex-1 py-2 text-xs font-bold rounded-md transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            mobileTab === 'editor'
+              ? 'bg-white text-slate-900 shadow-xs'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <Edit3 className="w-3.5 h-3.5 text-blue-700" />
+          <span>Editor & Upload</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileTab('preview')}
+          className={`flex-1 py-2 text-xs font-bold rounded-md transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            mobileTab === 'preview'
+              ? 'bg-white text-slate-900 shadow-xs'
+              : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <Eye className="w-3.5 h-3.5 text-indigo-600" />
+          <span>Live Preview</span>
+        </button>
+      </div>
+
+      {/* 2-Column Split Screen Layout */}
       <div className="flex flex-col lg:flex-row gap-6 relative items-start">
-        {/* LEFT COLUMN: Upload Area & Modular Editor (Order 2 on mobile, Order 1 on LG) */}
-        <div className="w-full lg:w-1/2 h-[calc(100vh-120px)] overflow-y-auto pr-2 pb-10 custom-scrollbar space-y-5 order-2 lg:order-1">
+        {/* LEFT COLUMN: Upload Area & Modular Editor */}
+        <div className={`w-full lg:w-1/2 h-auto lg:h-[calc(100vh-120px)] lg:overflow-y-auto pr-0 lg:pr-2 pb-10 custom-scrollbar space-y-5 ${
+          mobileTab === 'editor' ? 'block' : 'hidden lg:block'
+        }`}>
           {/* Real-Time ATS Keyword Tracker Tray */}
           <AtsKeywordTracker profileData={profileData} onAddSkill={handleAddKeywordSkill} />
 
@@ -1247,8 +1280,9 @@ const Dashboard = () => {
                           type="button"
                           disabled={idx === 0}
                           onClick={() => moveSection(idx, 'up')}
-                          className="p-0.5 hover:bg-gray-200 disabled:opacity-20 disabled:hover:bg-transparent rounded text-gray-600 transition-colors cursor-pointer"
+                          className="p-1.5 sm:p-1 hover:bg-gray-200 disabled:opacity-20 disabled:hover:bg-transparent rounded text-gray-600 transition-colors cursor-pointer min-w-[28px] min-h-[28px] flex items-center justify-center focus-visible:ring-2 focus-visible:ring-blue-600 outline-none"
                           title="Move Up"
+                          aria-label={`Move ${meta} section up`}
                         >
                           <ChevronUp className="w-3.5 h-3.5" />
                         </button>
@@ -1256,8 +1290,9 @@ const Dashboard = () => {
                           type="button"
                           disabled={idx === sectionOrder.length - 1}
                           onClick={() => moveSection(idx, 'down')}
-                          className="p-0.5 hover:bg-gray-200 disabled:opacity-20 disabled:hover:bg-transparent rounded text-gray-600 transition-colors cursor-pointer"
+                          className="p-1.5 sm:p-1 hover:bg-gray-200 disabled:opacity-20 disabled:hover:bg-transparent rounded text-gray-600 transition-colors cursor-pointer min-w-[28px] min-h-[28px] flex items-center justify-center focus-visible:ring-2 focus-visible:ring-blue-600 outline-none"
                           title="Move Down"
+                          aria-label={`Move ${meta} section down`}
                         >
                           <ChevronDown className="w-3.5 h-3.5" />
                         </button>
@@ -2226,8 +2261,10 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* RIGHT COLUMN: Real-Time Live Resume Preview (Order 1 on Mobile, Order 2 on LG) */}
-        <div className="w-full lg:w-1/2 space-y-2.5 order-1 lg:order-2">
+        {/* RIGHT COLUMN: Real-Time Live Resume Preview */}
+        <div className={`w-full lg:w-1/2 space-y-2.5 ${
+          mobileTab === 'preview' ? 'block' : 'hidden lg:block'
+        }`}>
           <div className="flex items-center justify-between pb-2 border-b border-gray-200">
             <div className="flex items-center gap-2">
               <Eye className="w-4 h-4 text-blue-700" />
@@ -2261,6 +2298,29 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+
+      {/* Floating Sticky Save Bar (Enhancement 4.1) */}
+      {hasUnsavedChanges && (
+        <aside
+          role="region"
+          aria-label="Unsaved resume changes"
+          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-2xl border border-slate-700 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4 duration-200"
+        >
+          <div className="flex items-center gap-2 text-xs">
+            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+            <span className="font-medium text-slate-200">Unsaved changes in draft</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleSaveProfile}
+            disabled={saving}
+            className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-full transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-xs"
+          >
+            {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+            <span>{saving ? 'Saving...' : 'Save Draft'}</span>
+          </button>
+        </aside>
+      )}
 
       {/* GitHub Repository Importer Modal */}
       <GitHubRepoImporterModal

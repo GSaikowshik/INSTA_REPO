@@ -358,6 +358,25 @@ const PortfolioGenerator = () => {
     fetchLivePortfolioData();
   }, [portfolioIdParam, getToken]);
 
+  // Escape key and body scroll lock for crop modal
+  useEffect(() => {
+    if (!isCropModalOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsCropModalOpen(false);
+        setImageSrc(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [isCropModalOpen]);
+
   const onCropComplete = (croppedArea, croppedAreaPixels) => {
     setCroppedAreaPixels(croppedAreaPixels);
   };
@@ -966,10 +985,23 @@ const PortfolioGenerator = () => {
 
       {/* CROP MODAL OVERLAY */}
       {isCropModalOpen && (
-        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-          <div className="bg-white border border-gray-200 rounded-lg shadow-2xl max-w-lg w-full p-6 space-y-5 text-slate-900">
+        <div 
+          className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setIsCropModalOpen(false);
+              setImageSrc(null);
+            }
+          }}
+        >
+          <div 
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="crop-modal-title"
+            className="bg-white border border-gray-200 rounded-lg shadow-2xl max-w-lg w-full p-6 space-y-5 text-slate-900 animate-in fade-in zoom-in-95 duration-150"
+          >
             <div className="flex justify-between items-center border-b border-gray-200 pb-3">
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <h3 id="crop-modal-title" className="text-base font-bold text-slate-900 flex items-center gap-2">
                 <Camera className="w-4 h-4 text-slate-700" />
                 <span>Crop Profile Avatar</span>
               </h3>
@@ -979,7 +1011,8 @@ const PortfolioGenerator = () => {
                   setIsCropModalOpen(false);
                   setImageSrc(null);
                 }} 
-                className="text-slate-400 hover:text-slate-600 text-xs font-mono font-bold"
+                aria-label="Close Crop Modal"
+                className="text-slate-400 hover:text-slate-600 text-xs font-mono font-bold p-1 rounded cursor-pointer"
               >
                 ✕
               </button>
