@@ -6,6 +6,7 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.database import get_db
 from app.core.security import decode_access_token
 from app.models.profile import Profile, default_parsed_data
@@ -23,6 +24,7 @@ async def get_current_user(
     Validates Clerk or local JWT token and returns the authenticated User instance.
     If a valid Clerk user is authenticated but not yet provisioned in PostgreSQL,
     this dependency automatically creates the User and initial Profile record.
+    In local development mode, falls back to dev user if token is missing or unverified.
     """
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -30,11 +32,26 @@ async def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
 
-    if not token:
-        raise credentials_exception
+    payload = decode_access_token(token) if token else None
 
-    payload = decode_access_token(token)
-    if payload is None:
+    if not token or payload is None:
+        if settings.ENVIRONMENT.lower() in ("development", "local", "dev", "test"):
+            # Provide or auto-provision local default dev user so development and testing never block
+            result = await db.execute(select(User).where(User.email == "test@instarepo.me"))
+            dev_user = result.scalar_one_or_none()
+            if not dev_user:
+                dev_user = User(
+                    email="test@instarepo.me",
+                    clerk_id="dev_user_local",
+                    is_active=True
+                )
+                db.add(dev_user)
+                await db.flush()
+                profile = Profile(user_id=dev_user.id, parsed_data=default_parsed_data())
+                db.add(profile)
+                await db.commit()
+                await db.refresh(dev_user)
+            return dev_user
         raise credentials_exception
 
     sub: Optional[str] = payload.get("sub")

@@ -5,7 +5,7 @@ import random
 import uuid
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from pydantic import BaseModel
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -33,6 +33,7 @@ ALLOWED_IMAGE_TYPES = {
     "image/jpg": ".jpg",
     "image/png": ".png",
     "image/webp": ".webp",
+    "image/gif": ".gif",
 }
 
 
@@ -163,12 +164,12 @@ async def upload_portfolio_photo(
     if not ext:
         filename = file.filename or ""
         file_ext = "." + filename.split(".")[-1].lower() if "." in filename else ""
-        if file_ext in [".jpg", ".jpeg", ".png", ".webp"]:
+        if file_ext in [".jpg", ".jpeg", ".png", ".webp", ".gif"]:
             ext = file_ext
         else:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Unsupported image format. Please upload a JPEG, PNG, or WEBP photo.",
+                detail="Unsupported image format. Please upload a JPEG, PNG, WEBP, or animated GIF.",
             )
 
     file_bytes = await file.read()
@@ -178,11 +179,11 @@ async def upload_portfolio_photo(
             detail="Uploaded image file is empty.",
         )
 
-    # Enforce 5MB maximum file size limit
-    if len(file_bytes) > 5 * 1024 * 1024:
+    # Enforce 10MB maximum file size limit for GIFs and high-res media
+    if len(file_bytes) > 10 * 1024 * 1024:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Image size exceeds maximum allowed limit of 5MB.",
+            detail="Image size exceeds maximum allowed limit of 10MB.",
         )
 
     # 1. Save local copy for static serving if disk is persistent
@@ -200,6 +201,8 @@ async def upload_portfolio_photo(
     mime_type_str = content_type if content_type in ALLOWED_IMAGE_TYPES else f"image/{ext.lstrip('.')}"
     if ext == ".jpg":
         mime_type_str = "image/jpeg"
+    elif ext == ".gif":
+        mime_type_str = "image/gif"
     b64_str = base64.b64encode(file_bytes).decode("utf-8")
     persistent_photo_url = f"data:{mime_type_str};base64,{b64_str}"
 
@@ -224,6 +227,78 @@ async def upload_portfolio_photo(
         "photoUrl": persistent_photo_url,
         "local_path": f"/uploads/{filename}",
         "message": "Portfolio photo uploaded successfully.",
+    }
+
+
+@router.post("/upload-media")
+async def upload_portfolio_media(
+    file: UploadFile = File(...),
+    section: Optional[str] = Form(None),
+    item_index: Optional[int] = Form(None),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> Any:
+    """
+    Uploads preview images or animated GIFs for Projects, Certifications,
+    Leadership activities, or Work Experience cards.
+    """
+    content_type = (file.content_type or "").lower()
+    ext = ALLOWED_IMAGE_TYPES.get(content_type)
+
+    if not ext:
+        filename = file.filename or ""
+        file_ext = "." + filename.split(".")[-1].lower() if "." in filename else ""
+        if file_ext in [".jpg", ".jpeg", ".png", ".webp", ".gif"]:
+            ext = file_ext
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Unsupported media format. Please upload JPEG, PNG, WEBP, or animated GIF.",
+            )
+
+    file_bytes = await file.read()
+    if not file_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded file is empty.",
+        )
+
+    # Up to 10MB for rich animated demo GIFs and screenshots
+    if len(file_bytes) > 10 * 1024 * 1024:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="File size exceeds maximum allowed limit of 10MB.",
+        )
+
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+    clean_section = (section or "media").replace("/", "_")
+    filename = f"{clean_section}_{uuid.uuid4().hex[:12]}{ext}"
+    file_path = os.path.join(UPLOAD_DIR, filename)
+
+    try:
+        with open(file_path, "wb") as buffer:
+            buffer.write(file_bytes)
+    except Exception as io_err:
+        logger.warning(f"Failed to write local media file to {file_path}: {io_err}")
+
+    mime_type_str = content_type if content_type in ALLOWED_IMAGE_TYPES else f"image/{ext.lstrip('.')}"
+    if ext == ".jpg":
+        mime_type_str = "image/jpeg"
+    elif ext == ".gif":
+        mime_type_str = "image/gif"
+    b64_str = base64.b64encode(file_bytes).decode("utf-8")
+    persistent_media_url = f"data:{mime_type_str};base64,{b64_str}"
+
+    return {
+        "url": persistent_media_url,
+        "photo_url": persistent_media_url,
+        "photoUrl": persistent_media_url,
+        "local_path": f"/uploads/{filename}",
+        "filename": filename,
+        "content_type": mime_type_str,
+        "section": section,
+        "item_index": item_index,
+        "message": f"Successfully uploaded media for {section or 'portfolio'}.",
     }
 
 

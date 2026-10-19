@@ -69,7 +69,7 @@ const Support = () => {
       }
     };
     fetchUserData();
-  }, [getToken]);
+  }, []);
 
   const toggleFaq = (index) => {
     setOpenFaqIndex(openFaqIndex === index ? null : index);
@@ -91,16 +91,16 @@ const Support = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto p-4 sm:p-6 text-slate-900 font-sans">
+    <div className="space-y-6 max-w-4xl mx-auto p-4 sm:p-6 text-zinc-900 dark:text-zinc-100 font-sans transition-colors">
       
       {/* Header Toolbar */}
-      <div className="bg-white border border-gray-200 rounded-md p-5 shadow-sm flex items-center justify-between">
+      <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 sm:p-6 shadow-sm flex items-center justify-between transition-colors">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-            <HelpCircle className="w-5 h-5 text-indigo-600" />
+          <h1 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white flex items-center gap-2">
+            <HelpCircle className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
             <span>Help & Support</span>
           </h1>
-          <p className="text-slate-500 text-xs mt-1">
+          <p className="text-zinc-500 dark:text-zinc-400 text-xs sm:text-sm mt-1">
             Get assistance with InstaRepo tools, export options, and workspace management.
           </p>
         </div>
@@ -108,73 +108,73 @@ const Support = () => {
 
       {/* Notification Toast */}
       {sentNotice && (
-        <div className="bg-emerald-50 text-emerald-800 border border-emerald-200 p-3 rounded text-xs font-medium flex items-center gap-2">
-          <Check className="w-4 h-4 text-emerald-600" />
+        <div className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/60 p-3.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-2 transition-colors">
+          <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>Opening mail client for {senderEmail}...</span>
         </div>
       )}
 
       {/* Contact Us Card */}
-      <div className="bg-white border border-gray-200 rounded-md p-6 shadow-sm space-y-4">
-        <div className="border-b border-gray-200 pb-3 flex items-center justify-between">
+      <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 shadow-sm space-y-5 transition-colors">
+        <div className="border-b border-zinc-200 dark:border-zinc-800 pb-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Mail className="w-4 h-4 text-slate-700" />
-            <h2 className="text-sm font-bold text-slate-900">Contact Support</h2>
+            <Mail className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            <h2 className="text-sm font-bold text-zinc-900 dark:text-white">Contact Support</h2>
           </div>
-          <span className="text-[11px] font-mono bg-slate-100 border border-slate-200 text-slate-600 px-2 py-0.5 rounded">
+          <span className="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 px-2.5 py-0.5 rounded-full border border-zinc-200 dark:border-zinc-700">
             From: {senderEmail}
           </span>
         </div>
 
-        <div className="space-y-4 text-xs">
+        <div className="space-y-4 text-xs sm:text-sm">
           {/* User / Sender Info Banner */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded border border-slate-200 text-slate-700">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-zinc-50 dark:bg-zinc-950/60 p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300">
             <div>
-              <span className="font-semibold text-slate-500 block text-[11px]">From (Authenticated User Email):</span>
-              <span className="font-bold text-slate-900 font-mono">{senderEmail}</span>
+              <span className="font-semibold text-zinc-500 dark:text-zinc-400 block text-xs">From (Authenticated User Email):</span>
+              <span className="font-bold text-zinc-900 dark:text-zinc-100 font-mono text-xs">{senderEmail}</span>
             </div>
             <div>
-              <span className="font-semibold text-slate-500 block text-[11px]">To (Developer & Product Support):</span>
-              <span className="font-bold text-slate-900 font-mono">saikowshikgandikota@gmail.com</span>
+              <span className="font-semibold text-zinc-500 dark:text-zinc-400 block text-xs">To (Developer & Product Support):</span>
+              <span className="font-bold text-zinc-900 dark:text-zinc-100 font-mono text-xs">saikowshikgandikota@gmail.com</span>
             </div>
           </div>
 
           {/* Subject Line */}
-          <div className="space-y-1">
-            <label className="font-semibold text-slate-700 block">Subject</label>
+          <div className="space-y-1.5">
+            <label className="font-semibold text-zinc-700 dark:text-zinc-300 block">Subject</label>
             <input
               type="text"
               value={subjectText}
               onChange={(e) => setSubjectText(e.target.value)}
-              className="w-full bg-white border border-gray-300 rounded px-3 py-2 text-slate-900 outline-none focus:border-indigo-600 font-medium"
+              className="w-full bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3.5 py-2.5 text-zinc-900 dark:text-zinc-100 outline-none focus:border-indigo-600 dark:focus:border-indigo-400 font-medium transition-colors"
             />
           </div>
 
           {/* Message Area */}
-          <div className="space-y-1">
-            <label className="font-semibold text-slate-700 block">Your Support Message / Query</label>
+          <div className="space-y-1.5">
+            <label className="font-semibold text-zinc-700 dark:text-zinc-300 block">Your Support Message / Query</label>
             <textarea
               rows={4}
               value={messageText}
               onChange={(e) => setMessageText(e.target.value)}
               placeholder="Describe what issue or question you have..."
-              className="w-full bg-white border border-gray-300 rounded px-3 py-2 text-slate-900 outline-none focus:border-indigo-600 font-medium resize-y"
+              className="w-full bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3.5 py-2.5 text-zinc-900 dark:text-zinc-100 outline-none focus:border-indigo-600 dark:focus:border-indigo-400 font-medium resize-y transition-colors"
             />
           </div>
 
           {/* Action Buttons */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-            <p className="text-[11px] text-slate-500">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
               Messages are sent directly from your authenticated email account (<strong>{senderEmail}</strong>).
             </p>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <a
                 href={mailtoUrl}
                 onClick={handleSend}
-                className="px-4 py-2 bg-white border border-gray-300 hover:bg-slate-50 text-slate-800 rounded text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
               >
-                <Mail className="w-3.5 h-3.5 text-slate-600" />
+                <Mail className="w-4 h-4 text-zinc-600 dark:text-zinc-400" />
                 <span>Default Mail App</span>
               </a>
 
@@ -183,11 +183,11 @@ const Support = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={handleSend}
-                className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm transition-colors"
+                className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-md transition-colors"
               >
-                <Send className="w-3.5 h-3.5 text-amber-400" />
+                <Send className="w-4 h-4" />
                 <span>Send via Gmail</span>
-                <ExternalLink className="w-3 h-3 opacity-70 ml-0.5" />
+                <ExternalLink className="w-3.5 h-3.5 opacity-80 ml-0.5" />
               </a>
             </div>
           </div>
@@ -195,33 +195,33 @@ const Support = () => {
       </div>
 
       {/* Frequently Asked Questions Section */}
-      <div className="bg-white border border-gray-200 rounded-md p-6 shadow-sm space-y-4">
-        <div className="border-b border-gray-200 pb-3 flex items-center gap-2">
-          <MessageSquare className="w-4 h-4 text-slate-700" />
-          <h2 className="text-sm font-bold text-slate-900">Frequently Asked Questions</h2>
+      <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 shadow-sm space-y-4 transition-colors">
+        <div className="border-b border-zinc-200 dark:border-zinc-800 pb-3 flex items-center gap-2">
+          <MessageSquare className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+          <h2 className="text-sm font-bold text-zinc-900 dark:text-white">Frequently Asked Questions</h2>
         </div>
 
         <div className="space-y-3">
           {faqs.map((faq, index) => (
             <div 
               key={index}
-              className="border border-gray-200 rounded-md overflow-hidden transition-colors"
+              className="border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden transition-colors"
             >
               <button
                 type="button"
                 onClick={() => toggleFaq(index)}
-                className="w-full bg-slate-50 hover:bg-slate-100/80 p-3.5 text-left flex items-center justify-between text-xs font-bold text-slate-900 transition-colors cursor-pointer"
+                className="w-full bg-zinc-50 dark:bg-zinc-950/60 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60 p-4 text-left flex items-center justify-between text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100 transition-colors cursor-pointer"
               >
                 <span>{faq.question}</span>
                 {openFaqIndex === index ? (
-                  <ChevronUp className="w-4 h-4 text-slate-500 shrink-0" />
+                  <ChevronUp className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
                 ) : (
-                  <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
+                  <ChevronDown className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
                 )}
               </button>
 
               {openFaqIndex === index && (
-                <div className="p-4 bg-white border-t border-gray-200 text-xs text-slate-600 leading-relaxed">
+                <div className="p-4 bg-white dark:bg-zinc-900/90 border-t border-zinc-200 dark:border-zinc-800 text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
                   {faq.answer}
                 </div>
               )}

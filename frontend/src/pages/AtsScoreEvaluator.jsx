@@ -110,7 +110,7 @@ const AtsScoreEvaluator = () => {
       }
     };
     fetchProfile();
-  }, [getToken]);
+  }, []);
 
   const runAudit = (profData, jdText) => {
     // 1. Prevent running if text is empty
@@ -234,62 +234,62 @@ const AtsScoreEvaluator = () => {
   const applicantName = profile?.personal_info?.full_name || 'Candidate';
 
   return (
-    <div className="flex flex-col gap-6 p-6 bg-slate-50 w-full min-h-[calc(100vh-80px)] font-sans text-[13px]">
+    <div className="flex flex-col gap-6 p-6 sm:p-8 bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 w-full min-h-[calc(100vh-80px)] font-sans text-sm transition-colors">
       {/* Top Section (The Master Scorecard) */}
-      <div className="bg-white border border-gray-200 shadow-sm rounded-md p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-2xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 transition-colors">
         {/* SVG Circular Donut Ring & Score Display */}
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-6">
           <ScoreDonutRing score={auditData.score} />
 
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-slate-900 font-bold text-base">ATS Compliance Score</h2>
-              <span className={`border px-2 py-0.5 text-xs font-semibold rounded ${status.badgeClass}`}>
+            <div className="flex items-center gap-3">
+              <h2 className="text-zinc-900 dark:text-white font-extrabold text-lg">ATS Compliance Score</h2>
+              <span className={`border px-3 py-1 text-xs font-bold rounded-full ${status.badgeClass}`}>
                 {status.text}
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1.5 font-normal leading-relaxed">
               Deterministic parsing audit comparing profile against target requirements.
             </p>
           </div>
         </div>
 
         {/* Quick Audit Metadata */}
-        <div className="flex items-center gap-4 text-xs font-mono border-t md:border-t-0 md:border-l border-gray-200 pt-3 md:pt-0 md:pl-5 w-full md:w-auto">
+        <div className="flex items-center gap-5 text-sm font-mono border-t md:border-t-0 md:border-l border-zinc-200 dark:border-zinc-800 pt-4 md:pt-0 md:pl-6 w-full md:w-auto">
           <div>
-            <span className="text-slate-500 block text-[10px] uppercase">Target Stack</span>
-            <span className="text-slate-900 font-semibold">{auditData.targetStack || 'Pending Scan'}</span>
+            <span className="text-zinc-500 dark:text-zinc-400 block text-xs font-bold uppercase tracking-wider">Target Stack</span>
+            <span className="text-zinc-900 dark:text-zinc-100 font-bold">{auditData.targetStack || 'Pending Scan'}</span>
           </div>
-          <div className="h-8 w-px bg-gray-200"></div>
+          <div className="h-9 w-px bg-zinc-200 dark:bg-zinc-800"></div>
           <div>
-            <span className="text-slate-500 block text-[10px] uppercase">Keywords Parsed</span>
-            <span className="text-slate-900 font-semibold">{auditData.technicalKeywords.length} Terms</span>
+            <span className="text-zinc-500 dark:text-zinc-400 block text-xs font-bold uppercase tracking-wider">Keywords Parsed</span>
+            <span className="text-zinc-900 dark:text-zinc-100 font-bold">{auditData.technicalKeywords.length} Terms</span>
           </div>
         </div>
       </div>
 
       {/* Middle Section (The Input & Context Header) */}
-      <div className="bg-white border border-gray-200 shadow-sm rounded-md p-5 space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-gray-200 pb-2.5">
-          <div className="flex items-center gap-2">
-            <Terminal className="w-4 h-4 text-blue-700" />
-            <h3 className="text-slate-900 font-semibold text-xs uppercase tracking-wider">
+      <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-2xl p-6 space-y-4 transition-colors">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
+          <div className="flex items-center gap-2.5">
+            <Terminal className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+            <h3 className="text-zinc-900 dark:text-zinc-100 font-bold text-sm uppercase tracking-wider">
               Target Job Specification
             </h3>
           </div>
-          <div className="text-xs text-slate-500 font-mono">
-            Audit Target: <span className="text-slate-900 font-semibold">{applicantName}</span>
+          <div className="text-sm text-zinc-600 dark:text-zinc-400 font-mono">
+            Audit Target: <span className="text-zinc-900 dark:text-zinc-100 font-bold">{applicantName}</span>
           </div>
         </div>
 
-        <form onSubmit={handleEvaluate} className="space-y-3">
+        <form onSubmit={handleEvaluate} className="space-y-4">
           <div>
             <textarea
-              rows={3}
+              rows={4}
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
-              placeholder="Paste raw target job description..."
-              className="w-full bg-slate-50 border border-gray-200 focus:bg-white focus:border-blue-700 rounded p-2.5 text-xs text-slate-900 font-mono outline-none resize-none transition-colors"
+              placeholder="Paste raw target job description (e.g. required tech stack, responsibilities, years of experience)..."
+              className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-950 focus:border-indigo-500 rounded-xl p-3.5 text-sm text-zinc-900 dark:text-zinc-100 font-mono outline-none resize-none transition-all shadow-2xs"
               required
             />
           </div>
@@ -298,16 +298,16 @@ const AtsScoreEvaluator = () => {
             <button
               type="submit"
               disabled={isEvaluating || !jobDescription.trim()}
-              className="bg-slate-900 text-white hover:bg-slate-800 rounded px-4 py-1.5 text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors disabled:opacity-50 shadow-sm"
+              className="bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl px-5 py-2.5 text-sm font-bold flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50 shadow-md hover:shadow-indigo-500/25"
             >
               {isEvaluating ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" />
                   <span>Running Audit...</span>
                 </>
               ) : (
                 <>
-                  <BarChart3 className="w-3.5 h-3.5" />
+                  <BarChart3 className="w-4 h-4" />
                   <span>Run Technical Audit</span>
                 </>
               )}
@@ -320,15 +320,15 @@ const AtsScoreEvaluator = () => {
       <div className={`grid grid-cols-1 lg:grid-cols-12 gap-6 transition-opacity duration-200 ${isEvaluating ? 'opacity-40 pointer-events-none' : 'opacity-100'}`}>
         
         {/* Left Column (The Raw Data - 60% width / lg:col-span-7) */}
-        <div className="lg:col-span-7 flex flex-col gap-5">
+        <div className="lg:col-span-7 flex flex-col gap-6">
           
           {/* Technical Keyword Match Table */}
-          <div className="bg-white border border-gray-200 shadow-sm rounded-md p-5 space-y-3">
-            <div className="flex items-center justify-between border-b border-gray-200 pb-2.5">
-              <h3 className="text-slate-900 font-bold text-xs uppercase tracking-wider">
+          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-2xl p-6 space-y-4 transition-colors">
+            <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3">
+              <h3 className="text-zinc-900 dark:text-zinc-100 font-bold text-sm uppercase tracking-wider">
                 Technical Keyword Match Matrix
               </h3>
-              <span className="text-[11px] font-mono text-slate-500">
+              <span className="text-xs sm:text-sm font-mono font-bold text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800 px-3 py-1 rounded-full">
                 {auditData.technicalKeywords.filter((k) => k.found).length} / {auditData.technicalKeywords.length} Detected
               </span>
             </div>
@@ -336,30 +336,30 @@ const AtsScoreEvaluator = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-gray-200 text-[11px] font-semibold text-slate-500 uppercase bg-slate-50">
-                    <th className="py-2 px-3">Keyword</th>
-                    <th className="py-2 px-3 text-right">Status</th>
+                  <tr className="border-b border-zinc-200 dark:border-zinc-800 text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase bg-zinc-50 dark:bg-zinc-950">
+                    <th className="py-3 px-4">Keyword</th>
+                    <th className="py-3 px-4 text-right">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 font-mono text-[12px]">
+                <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800/80 font-mono text-sm">
                   {auditData.technicalKeywords.length === 0 ? (
                     <tr>
-                      <td colSpan={2} className="p-8 text-center text-slate-500 text-sm">
+                      <td colSpan={2} className="p-8 text-center text-zinc-500 text-sm">
                         Waiting for job description. Click "Run Technical Audit" to begin.
                       </td>
                     </tr>
                   ) : (
                     auditData.technicalKeywords.map((item, idx) => (
-                      <tr key={idx} className="hover:bg-slate-50/50">
-                        <td className="py-2 px-3 text-slate-800 font-medium">{item.word}</td>
-                        <td className="py-2 px-3 text-right">
+                      <tr key={idx} className="hover:bg-zinc-50/80 dark:hover:bg-zinc-800/40 transition-colors">
+                        <td className="py-3 px-4 text-zinc-800 dark:text-zinc-200 font-semibold">{item.word}</td>
+                        <td className="py-3 px-4 text-right">
                           {item.found ? (
-                            <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold rounded inline-flex items-center gap-1">
-                              <Check className="w-3 h-3 stroke-[3]" /> Found
+                            <span className="bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 px-3 py-1 text-xs font-bold rounded-full inline-flex items-center gap-1.5">
+                              <Check className="w-3.5 h-3.5 stroke-[3]" /> Found
                             </span>
                           ) : (
-                            <span className="bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 text-[11px] font-semibold rounded inline-flex items-center gap-1">
-                              <X className="w-3 h-3 stroke-[3]" /> Missing
+                            <span className="bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 px-3 py-1 text-xs font-bold rounded-full inline-flex items-center gap-1.5">
+                              <X className="w-3.5 h-3.5 stroke-[3]" /> Missing
                             </span>
                           )}
                         </td>
@@ -372,35 +372,35 @@ const AtsScoreEvaluator = () => {
           </div>
 
           {/* Formatting & Parsability Checks List */}
-          <div className="bg-white border border-gray-200 shadow-sm rounded-md p-5 space-y-3">
-            <div className="border-b border-gray-200 pb-2.5">
-              <h3 className="text-slate-900 font-bold text-xs uppercase tracking-wider">
+          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-2xl p-6 space-y-4 transition-colors">
+            <div className="border-b border-zinc-200 dark:border-zinc-800 pb-3">
+              <h3 className="text-zinc-900 dark:text-zinc-100 font-bold text-sm uppercase tracking-wider">
                 Formatting & Parsability Checks
               </h3>
             </div>
 
             {auditData.formatting.length > 0 ? (
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {auditData.formatting.map((item, idx) => (
                   <div
                     key={idx}
-                    className="bg-gray-50 border border-gray-200 rounded p-2.5 flex items-center justify-between text-[12px]"
+                    className="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3.5 flex items-center justify-between text-sm"
                   >
-                    <span className="text-slate-800 font-medium">{item.check}</span>
+                    <span className="text-zinc-800 dark:text-zinc-200 font-medium">{item.check}</span>
                     {item.pass ? (
-                      <span className="text-emerald-600 font-bold flex items-center gap-1">
-                        <Check className="w-3.5 h-3.5 stroke-[3]" /> Pass
+                      <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1.5">
+                        <Check className="w-4 h-4 stroke-[3]" /> Pass
                       </span>
                     ) : (
-                      <span className="text-rose-600 font-bold flex items-center gap-1">
-                        <X className="w-3.5 h-3.5 stroke-[3]" /> Fail
+                      <span className="text-rose-600 dark:text-rose-400 font-bold flex items-center gap-1.5">
+                        <X className="w-4 h-4 stroke-[3]" /> Fail
                       </span>
                     )}
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="p-4 text-center text-slate-500 text-xs font-mono">
+              <div className="p-6 text-center text-zinc-500 text-sm font-mono">
                 Formatting checks pending scan.
               </div>
             )}
@@ -408,17 +408,17 @@ const AtsScoreEvaluator = () => {
         </div>
 
         {/* Right Column (The Action Plan - 40% width / lg:col-span-5) */}
-        <div className="lg:col-span-5 flex flex-col gap-4">
-          <div className="bg-white border border-gray-200 shadow-sm rounded-md p-5 space-y-4 flex-1">
-            <div className="flex items-center gap-2 border-b border-gray-200 pb-2.5">
-              <ShieldAlert className="w-4 h-4 text-rose-600" />
-              <h3 className="text-slate-900 font-bold text-xs uppercase tracking-wider">
+        <div className="lg:col-span-5 flex flex-col gap-5">
+          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-2xl p-6 space-y-5 flex-1 transition-colors">
+            <div className="flex items-center gap-2.5 border-b border-zinc-200 dark:border-zinc-800 pb-3">
+              <ShieldAlert className="w-5 h-5 text-rose-500" />
+              <h3 className="text-zinc-900 dark:text-zinc-100 font-bold text-sm uppercase tracking-wider">
                 Critical Remediation Steps
               </h3>
             </div>
 
             {auditData.actionItems.length > 0 ? (
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 {auditData.actionItems.map((item, idx) => {
                   const isHigh = item.priority && item.priority.toUpperCase().includes('HIGH');
                   return (
@@ -426,32 +426,32 @@ const AtsScoreEvaluator = () => {
                       key={idx}
                       className={`border-l-4 ${
                         isHigh ? 'border-l-rose-500' : 'border-l-amber-500'
-                      } bg-white border border-gray-200 shadow-sm p-3.5 rounded-r-md flex flex-col gap-2`}
+                      } bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-xs p-4 rounded-r-xl flex flex-col gap-2.5`}
                     >
                       <div className="flex items-center justify-between">
                         <span
-                          className={`text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded border ${
+                          className={`text-xs uppercase tracking-wider font-bold px-2 py-0.5 rounded-full border ${
                             isHigh
-                              ? 'bg-rose-50 text-rose-700 border-rose-200'
-                              : 'bg-amber-50 text-amber-700 border-amber-200'
+                              ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-500/30'
+                              : 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-500/30'
                           }`}
                         >
                           {item.priority.includes('PRIORITY') ? item.priority : `${item.priority} Priority`}
                         </span>
-                        <span className="text-[10px] font-mono text-slate-400">TICKET-0{idx + 1}</span>
+                        <span className="text-xs font-mono text-zinc-400">TICKET-0{idx + 1}</span>
                       </div>
 
-                    <p className="text-[12px] text-slate-800 font-medium leading-relaxed">
+                    <p className="text-sm text-zinc-800 dark:text-zinc-200 font-medium leading-relaxed">
                       {item.text}
                     </p>
 
-                    <div className="pt-2 border-t border-gray-100 flex justify-end">
+                    <div className="pt-2.5 border-t border-zinc-200 dark:border-zinc-800 flex justify-end">
                       <Link
                         to="/dashboard/resume"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:text-blue-800 hover:bg-blue-50 rounded-md transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 rounded-lg transition-colors cursor-pointer"
                       >
                         <span>Edit in Resume Builder</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <ArrowRight className="w-4 h-4" />
                       </Link>
                     </div>
                   </div>
@@ -459,7 +459,7 @@ const AtsScoreEvaluator = () => {
               })}
               </div>
             ) : (
-              <div className="p-6 text-center text-slate-500 text-xs font-mono">
+              <div className="p-6 text-center text-zinc-500 text-sm font-mono">
                 Run a technical audit to generate remediation tickets.
               </div>
             )}

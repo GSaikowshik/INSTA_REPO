@@ -222,9 +222,9 @@ const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', on
   const activeTemplateObj = templateOptions.find(t => t.id === selectedTemplate) || templateOptions[0];
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col h-full min-h-0 space-y-2.5">
       {/* EXPORT TOOLBAR (Clean single bar with active template badge and download options) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4 bg-slate-900 border border-slate-800 p-2.5 rounded-xl z-20">
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 sm:gap-4 bg-slate-900 border border-slate-800 p-2 sm:p-2.5 rounded-xl z-20">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-slate-400">Active Style:</span>
           <span className="text-xs font-bold text-white bg-slate-800 px-2.5 py-1 rounded-md border border-slate-700">
@@ -344,7 +344,7 @@ const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', on
       {/* DYNAMIC TEMPLATE AUTO-SCALING RENDER PANE */}
       <div 
         ref={containerRef}
-        className="w-full max-h-[65vh] lg:max-h-[calc(100vh-140px)] bg-slate-900/40 rounded-xl border border-slate-800 overflow-y-auto overflow-x-auto touch-pan-x p-3 flex flex-col items-center justify-start min-h-[450px]"
+        className="w-full flex-1 min-h-[350px] bg-slate-900/40 rounded-xl border border-slate-800 overflow-y-auto overflow-x-auto touch-pan-x p-3 flex flex-col items-center justify-start custom-scrollbar"
       >
         <div 
           className="flex justify-center items-start shrink-0"

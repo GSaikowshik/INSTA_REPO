@@ -88,7 +88,7 @@ const Profile = () => {
       }
     };
     fetchProfileData();
-  }, [getToken, user]);
+  }, [user]);
 
   const validateForm = () => {
     const errors = {};
@@ -181,16 +181,16 @@ const Profile = () => {
   const initials = getInitials(fullName || email);
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto p-4 sm:p-6 text-zinc-900 font-sans">
+    <div className="space-y-6 max-w-4xl mx-auto p-4 sm:p-6 text-zinc-900 dark:text-zinc-100 font-sans transition-colors">
       
       {/* Header Toolbar */}
-      <div className="bg-white border border-zinc-200 rounded-lg p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors">
         <div>
-          <h1 className="text-lg font-semibold text-zinc-900 tracking-tight flex items-center gap-2">
-            <UserIcon className="w-5 h-5 text-zinc-800" />
+          <h1 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white tracking-tight flex items-center gap-2">
+            <UserIcon className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
             <span>Profile Management Hub</span>
           </h1>
-          <p className="text-zinc-500 text-xs mt-0.5 font-normal">
+          <p className="text-zinc-500 dark:text-zinc-400 text-xs sm:text-sm mt-1 font-normal">
             Configure your developer identity, bio, avatar, and social portfolio URLs.
           </p>
         </div>
@@ -199,16 +199,16 @@ const Profile = () => {
           type="button"
           onClick={handleSaveProfile}
           disabled={isSaving || isLoading}
-          className="bg-zinc-900 hover:bg-zinc-800 text-white font-medium py-2 px-4 rounded-md text-xs flex items-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-50 transition-colors shrink-0"
+          className="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 px-5 rounded-lg text-xs sm:text-sm flex items-center gap-2 cursor-pointer shadow-md disabled:opacity-50 transition-colors shrink-0"
         >
           {isSaving ? (
             <>
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
+              <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
               <span>Saving...</span>
             </>
           ) : (
             <>
-              <Save className="w-3.5 h-3.5" />
+              <Save className="w-4 h-4" />
               <span>Save Profile</span>
             </>
           )}
@@ -217,41 +217,47 @@ const Profile = () => {
 
       {/* Notification Toast */}
       {message.text && (
-        <div className={`p-3 rounded-md text-xs font-medium border flex items-center gap-2 ${
-          message.type === 'success' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-50 text-rose-800 border-rose-200'
+        <div className={`p-3.5 rounded-xl text-xs sm:text-sm font-medium border flex items-center gap-2.5 transition-colors ${
+          message.type === 'success' 
+            ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800/60' 
+            : 'bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 border-rose-200 dark:border-rose-800/60'
         }`}>
-          {message.type === 'success' ? <Check className="w-4 h-4 text-emerald-600" /> : <AlertTriangle className="w-4 h-4 text-rose-600" />}
+          {message.type === 'success' ? (
+            <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          ) : (
+            <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+          )}
           <span>{message.text}</span>
         </div>
       )}
 
       {isLoading ? (
-        <div className="bg-white border border-zinc-200 rounded-lg py-12 flex flex-col items-center justify-center text-zinc-400 gap-2 shadow-sm">
-          <Loader2 className="w-6 h-6 animate-spin text-zinc-600" />
-          <span className="text-xs font-medium">Loading profile management hub...</span>
+        <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl py-12 flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-500 gap-2 shadow-sm transition-colors">
+          <Loader2 className="w-6 h-6 animate-spin text-indigo-600 dark:text-indigo-400" />
+          <span className="text-xs sm:text-sm font-medium">Loading profile management hub...</span>
         </div>
       ) : (
-        <form onSubmit={handleSaveProfile} noValidate className="space-y-6 text-xs">
+        <form onSubmit={handleSaveProfile} noValidate className="space-y-6 text-xs sm:text-sm">
           
           {/* Avatar Section */}
-          <div className="bg-white border border-zinc-200 rounded-lg p-6 shadow-sm flex flex-col sm:flex-row items-center gap-6">
+          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 shadow-sm flex flex-col sm:flex-row items-center gap-6 transition-colors">
             <div className="relative group shrink-0">
               {(photoUrl || user?.imageUrl) && !imgError ? (
                 <img 
                   src={photoUrl || user?.imageUrl} 
                   alt={fullName || user?.fullName || 'Avatar'} 
                   onError={() => setImgError(true)}
-                  className="w-20 h-20 rounded-full object-cover border-2 border-zinc-200 shadow-sm"
+                  className="w-20 h-20 rounded-full object-cover border-2 border-zinc-300 dark:border-zinc-700 shadow-md"
                 />
               ) : (
-                <div className="w-20 h-20 rounded-full bg-zinc-900 text-white font-bold text-xl flex items-center justify-center border-2 border-zinc-200 shadow-sm">
+                <div className="w-20 h-20 rounded-full bg-indigo-600 dark:bg-indigo-700 text-white font-bold text-xl flex items-center justify-center border-2 border-zinc-300 dark:border-zinc-700 shadow-md">
                   {initials}
                 </div>
               )}
               
               <label 
                 htmlFor="avatar-upload" 
-                className="absolute bottom-0 right-0 p-1.5 bg-white border border-zinc-300 hover:bg-zinc-100 rounded-full text-zinc-700 cursor-pointer shadow-xs transition-colors"
+                className="absolute bottom-0 right-0 p-1.5 bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded-full text-zinc-700 dark:text-zinc-300 cursor-pointer shadow-xs transition-colors"
                 title="Change Photo"
               >
                 <Camera className="w-3.5 h-3.5" />
@@ -266,14 +272,14 @@ const Profile = () => {
             </div>
 
             <div className="space-y-1 text-center sm:text-left">
-              <h2 className="text-sm font-semibold text-zinc-900">Developer Avatar Photo</h2>
-              <p className="text-zinc-500 text-[11px] font-normal leading-relaxed">
+              <h2 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">Developer Avatar Photo</h2>
+              <p className="text-zinc-500 dark:text-zinc-400 text-xs font-normal leading-relaxed">
                 Upload a professional headshot or photo (PNG, JPG max 2MB). If no custom photo is provided, dynamic initials (<strong>{initials}</strong>) will be rendered.
               </p>
-              <div className="pt-1 flex justify-center sm:justify-start gap-2">
+              <div className="pt-2 flex justify-center sm:justify-start gap-2.5">
                 <label 
                   htmlFor="avatar-upload"
-                  className="px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200/80 text-zinc-800 font-medium rounded text-xs cursor-pointer border border-zinc-200 transition-colors"
+                  className="px-3.5 py-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-semibold rounded-lg text-xs cursor-pointer border border-zinc-300 dark:border-zinc-700 transition-colors"
                 >
                   Upload Photo
                 </label>
@@ -281,7 +287,7 @@ const Profile = () => {
                   <button
                     type="button"
                     onClick={() => setPhotoUrl('')}
-                    className="px-3 py-1.5 bg-white border border-zinc-200 hover:bg-rose-50 text-rose-600 font-medium rounded text-xs cursor-pointer transition-colors"
+                    className="px-3.5 py-1.5 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-rose-600 dark:text-rose-400 font-semibold rounded-lg text-xs cursor-pointer transition-colors"
                   >
                     Remove Photo
                   </button>
@@ -291,16 +297,16 @@ const Profile = () => {
           </div>
 
           {/* Basic Information Form Card */}
-          <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm space-y-4">
-            <div className="border-b border-slate-100 pb-3 flex items-center gap-2">
-              <UserIcon className="w-4 h-4 text-slate-700" />
-              <h2 className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Basic Information</h2>
+          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 shadow-sm space-y-4 transition-colors">
+            <div className="border-b border-zinc-200 dark:border-zinc-800 pb-3 flex items-center gap-2">
+              <UserIcon className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+              <h2 className="text-xs font-bold text-zinc-900 dark:text-white uppercase tracking-wider">Basic Information</h2>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Full Name */}
               <div className="space-y-1.5">
-                <label htmlFor="profile-full-name" className="font-medium text-slate-700 block cursor-pointer">
+                <label htmlFor="profile-full-name" className="font-semibold text-zinc-700 dark:text-zinc-300 block cursor-pointer">
                   Full Name <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -314,10 +320,12 @@ const Profile = () => {
                   placeholder="e.g. Alex Smith"
                   aria-invalid={Boolean(fieldErrors.fullName)}
                   aria-describedby={fieldErrors.fullName ? "full-name-error" : undefined}
-                  className={`w-full bg-white border ${fieldErrors.fullName ? 'border-red-500 focus:ring-red-500' : 'border-slate-300 focus:ring-slate-900'} rounded-md px-3 py-2 text-slate-900 outline-none focus:ring-2 font-medium text-xs transition-shadow`}
+                  className={`w-full bg-zinc-50 dark:bg-zinc-950/70 border ${
+                    fieldErrors.fullName ? 'border-rose-500 focus:ring-rose-500' : 'border-zinc-300 dark:border-zinc-700 focus:border-indigo-600 dark:focus:border-indigo-400'
+                  } rounded-lg px-3.5 py-2.5 text-zinc-900 dark:text-zinc-100 outline-none font-medium transition-colors`}
                 />
                 {fieldErrors.fullName && (
-                  <span id="full-name-error" role="alert" className="text-red-500 text-xs font-medium mt-1 block">
+                  <span id="full-name-error" role="alert" className="text-rose-500 dark:text-rose-400 text-xs font-medium mt-1 block">
                     {fieldErrors.fullName}
                   </span>
                 )}
@@ -325,7 +333,7 @@ const Profile = () => {
 
               {/* Professional Title */}
               <div className="space-y-1.5">
-                <label htmlFor="profile-title" className="font-medium text-slate-700 block cursor-pointer">
+                <label htmlFor="profile-title" className="font-semibold text-zinc-700 dark:text-zinc-300 block cursor-pointer">
                   Professional Title
                 </label>
                 <div className="relative">
@@ -335,9 +343,9 @@ const Profile = () => {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g. AI & Full-Stack Developer"
-                    className="w-full bg-white border border-slate-300 rounded-md px-3 py-2 text-slate-900 outline-none focus:ring-2 focus:ring-slate-900 font-medium text-xs pl-8 transition-shadow"
+                    className="w-full bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3.5 py-2.5 text-zinc-900 dark:text-zinc-100 outline-none focus:border-indigo-600 dark:focus:border-indigo-400 font-medium pl-10 transition-colors"
                   />
-                  <Briefcase className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                  <Briefcase className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-3" />
                 </div>
               </div>
             </div>
@@ -345,10 +353,10 @@ const Profile = () => {
             {/* Short Bio / Summary */}
             <div className="space-y-1.5 pt-1">
               <div className="flex items-center justify-between">
-                <label htmlFor="profile-bio" className="font-medium text-slate-700 block cursor-pointer">
+                <label htmlFor="profile-bio" className="font-semibold text-zinc-700 dark:text-zinc-300 block cursor-pointer">
                   Short Bio / Professional Summary
                 </label>
-                <span className={`text-[11px] font-mono ${bio.length > 300 ? 'text-rose-500 font-bold' : 'text-slate-400'}`}>
+                <span className={`text-xs font-mono ${bio.length > 300 ? 'text-rose-500 font-bold' : 'text-zinc-400 dark:text-zinc-500'}`}>
                   {bio.length}/300
                 </span>
               </div>
@@ -359,22 +367,22 @@ const Profile = () => {
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="Passionate engineer building distributed systems, LLM pipelines, and modern web applications..."
-                className="w-full bg-white border border-slate-300 rounded-md px-3 py-2 text-slate-900 outline-none focus:ring-2 focus:ring-slate-900 font-medium text-xs resize-y transition-shadow"
+                className="w-full bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3.5 py-2.5 text-zinc-900 dark:text-zinc-100 outline-none focus:border-indigo-600 dark:focus:border-indigo-400 font-medium resize-y transition-colors"
               />
             </div>
           </div>
 
           {/* Social & Links Form Card */}
-          <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm space-y-4">
-            <div className="border-b border-slate-100 pb-3 flex items-center gap-2">
-              <Globe className="w-4 h-4 text-slate-700" />
-              <h2 className="text-xs font-semibold text-slate-900 uppercase tracking-wider">Social & Portfolio Links</h2>
+          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 shadow-sm space-y-4 transition-colors">
+            <div className="border-b border-zinc-200 dark:border-zinc-800 pb-3 flex items-center gap-2">
+              <Globe className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+              <h2 className="text-xs font-bold text-zinc-900 dark:text-white uppercase tracking-wider">Social & Portfolio Links</h2>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {/* GitHub URL */}
               <div className="space-y-1.5">
-                <label htmlFor="profile-github" className="font-medium text-slate-700 block cursor-pointer">
+                <label htmlFor="profile-github" className="font-semibold text-zinc-700 dark:text-zinc-300 block cursor-pointer">
                   GitHub Profile
                 </label>
                 <div className="relative">
@@ -384,15 +392,15 @@ const Profile = () => {
                     value={githubUrl}
                     onChange={(e) => setGithubUrl(e.target.value)}
                     placeholder="https://github.com/username"
-                    className="w-full bg-white border border-slate-300 rounded-md px-3 py-2 text-slate-900 outline-none focus:ring-2 focus:ring-slate-900 font-medium text-xs pl-8 font-mono transition-shadow"
+                    className="w-full bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3.5 py-2.5 text-zinc-900 dark:text-zinc-100 outline-none focus:border-indigo-600 dark:focus:border-indigo-400 font-medium pl-10 font-mono transition-colors"
                   />
-                  <Code2 className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                  <Code2 className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-3" />
                 </div>
               </div>
 
               {/* LinkedIn URL */}
               <div className="space-y-1.5">
-                <label htmlFor="profile-linkedin" className="font-medium text-slate-700 block cursor-pointer">
+                <label htmlFor="profile-linkedin" className="font-semibold text-zinc-700 dark:text-zinc-300 block cursor-pointer">
                   LinkedIn Profile
                 </label>
                 <div className="relative">
@@ -402,15 +410,15 @@ const Profile = () => {
                     value={linkedinUrl}
                     onChange={(e) => setLinkedinUrl(e.target.value)}
                     placeholder="https://linkedin.com/in/username"
-                    className="w-full bg-white border border-slate-300 rounded-md px-3 py-2 text-slate-900 outline-none focus:ring-2 focus:ring-slate-900 font-medium text-xs pl-8 font-mono transition-shadow"
+                    className="w-full bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3.5 py-2.5 text-zinc-900 dark:text-zinc-100 outline-none focus:border-indigo-600 dark:focus:border-indigo-400 font-medium pl-10 font-mono transition-colors"
                   />
-                  <Globe className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                  <Globe className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-3" />
                 </div>
               </div>
 
               {/* Personal Website URL */}
               <div className="space-y-1.5">
-                <label htmlFor="profile-website" className="font-medium text-slate-700 block cursor-pointer">
+                <label htmlFor="profile-website" className="font-semibold text-zinc-700 dark:text-zinc-300 block cursor-pointer">
                   Personal Website / Portfolio
                 </label>
                 <div className="relative">
@@ -420,33 +428,33 @@ const Profile = () => {
                     value={websiteUrl}
                     onChange={(e) => setWebsiteUrl(e.target.value)}
                     placeholder="https://yourportfolio.dev"
-                    className="w-full bg-white border border-slate-300 rounded-md px-3 py-2 text-slate-900 outline-none focus:ring-2 focus:ring-slate-900 font-medium text-xs pl-8 font-mono transition-shadow"
+                    className="w-full bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3.5 py-2.5 text-zinc-900 dark:text-zinc-100 outline-none focus:border-indigo-600 dark:focus:border-indigo-400 font-medium pl-10 font-mono transition-colors"
                   />
-                  <Globe className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                  <Globe className="w-4 h-4 text-zinc-400 dark:text-zinc-500 absolute left-3.5 top-3" />
                 </div>
               </div>
             </div>
           </div>
 
           {/* Action Bar / Save Button */}
-          <div className="bg-white border border-zinc-200 rounded-lg p-4 shadow-sm flex items-center justify-between sticky bottom-4 z-10">
-            <p className="text-zinc-500 text-[11px] font-normal">
+          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 sm:p-5 shadow-sm flex items-center justify-between sticky bottom-4 z-10 transition-colors backdrop-blur-md">
+            <p className="text-zinc-500 dark:text-zinc-400 text-xs font-normal">
               Click <strong>Save Profile</strong> to persist your updated identity to PostgreSQL.
             </p>
 
             <button
               type="submit"
               disabled={isSaving}
-              className="bg-zinc-900 hover:bg-zinc-800 text-white font-medium py-2 px-5 rounded-md text-xs flex items-center gap-2 cursor-pointer shadow-sm disabled:opacity-50 transition-colors shrink-0"
+              className="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 px-6 rounded-lg text-xs sm:text-sm flex items-center gap-2 cursor-pointer shadow-md disabled:opacity-50 transition-colors shrink-0"
             >
               {isSaving ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
+                  <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
                   <span>Saving Changes...</span>
                 </>
               ) : (
                 <>
-                  <Save className="w-3.5 h-3.5" />
+                  <Save className="w-4 h-4" />
                   <span>Save Profile</span>
                 </>
               )}

@@ -35,7 +35,7 @@ const CoverLetterWriter = () => {
       }
     };
     fetchProfile();
-  }, [getToken]);
+  }, []);
 
   const generateLetterText = (profData, company, title, desc) => {
     const personal = profData?.personal_info || {};
@@ -149,17 +149,17 @@ ${name}`;
   });
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6 h-full p-4 sm:p-6 bg-slate-50 min-h-[calc(100vh-80px)]">
+    <div className="flex flex-col lg:flex-row gap-6 h-full p-4 sm:p-6 bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 min-h-[calc(100vh-80px)] transition-colors">
       {/* Left Column (Input - 40% width) */}
-      <div className="w-full lg:w-[40%] bg-white border border-gray-200 shadow-sm rounded-md p-5 flex flex-col gap-4">
-        <div className="flex items-center gap-2 border-b border-gray-200 pb-3">
-          <FileText className="w-4 h-4 text-blue-700" />
-          <h2 className="text-slate-900 font-semibold text-sm">Target Role Details</h2>
+      <div className="w-full lg:w-[40%] bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-xl p-5 sm:p-6 flex flex-col gap-4 transition-colors">
+        <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
+          <FileText className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+          <h2 className="text-zinc-900 dark:text-white font-bold text-sm sm:text-base">Target Role Details</h2>
         </div>
 
         <form onSubmit={handleGenerate} className="flex flex-col gap-4">
           <div>
-            <label htmlFor="cl-company" className="block text-xs font-medium text-slate-700 mb-1 cursor-pointer">
+            <label htmlFor="cl-company" className="block text-xs sm:text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5 cursor-pointer">
               Company Name
             </label>
             <input
@@ -168,13 +168,13 @@ ${name}`;
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
               placeholder="e.g. Acme Corporation"
-              className="w-full bg-slate-50 border border-gray-200 focus:bg-white focus:border-blue-700 rounded px-3 py-1.5 text-xs text-slate-900 outline-none transition-colors"
+              className="w-full bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-300 dark:border-zinc-700 focus:bg-white dark:focus:bg-zinc-950 focus:border-indigo-600 dark:focus:border-indigo-400 rounded-lg px-3.5 py-2 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 outline-none transition-colors"
               required
             />
           </div>
 
           <div>
-            <label htmlFor="cl-title" className="block text-xs font-medium text-slate-700 mb-1 cursor-pointer">
+            <label htmlFor="cl-title" className="block text-xs sm:text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5 cursor-pointer">
               Job Title
             </label>
             <input
@@ -183,13 +183,13 @@ ${name}`;
               value={jobTitle}
               onChange={(e) => setJobTitle(e.target.value)}
               placeholder="e.g. Senior Software Engineer"
-              className="w-full bg-slate-50 border border-gray-200 focus:bg-white focus:border-blue-700 rounded px-3 py-1.5 text-xs text-slate-900 outline-none transition-colors"
+              className="w-full bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-300 dark:border-zinc-700 focus:bg-white dark:focus:bg-zinc-950 focus:border-indigo-600 dark:focus:border-indigo-400 rounded-lg px-3.5 py-2 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 outline-none transition-colors"
               required
             />
           </div>
 
           <div>
-            <label htmlFor="cl-description" className="block text-xs font-medium text-slate-700 mb-1 cursor-pointer">
+            <label htmlFor="cl-description" className="block text-xs sm:text-sm font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5 cursor-pointer">
               Paste Job Description
             </label>
             <textarea
@@ -198,7 +198,7 @@ ${name}`;
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
               placeholder="Paste key responsibilities and requirements from the job posting..."
-              className="w-full bg-slate-50 border border-gray-200 focus:bg-white focus:border-blue-700 rounded p-3 text-xs text-slate-900 outline-none resize-none transition-colors"
+              className="w-full bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-300 dark:border-zinc-700 focus:bg-white dark:focus:bg-zinc-950 focus:border-indigo-600 dark:focus:border-indigo-400 rounded-lg p-3 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 outline-none resize-none transition-colors leading-relaxed"
               required
             />
           </div>
@@ -206,17 +206,17 @@ ${name}`;
           <button
             type="submit"
             disabled={generating}
-            className="bg-slate-900 text-white hover:bg-slate-800 rounded px-4 py-2 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50 shadow-sm mt-2"
+            className="bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg px-5 py-2.5 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50 shadow-md mt-2"
           >
             {generating ? (
               <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                Generating...
+                <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
+                Generating Cover Letter...
               </>
             ) : (
               <>
-                <Sparkles className="w-3.5 h-3.5" />
-                Generate Cover Letter
+                <Sparkles className="w-4 h-4" />
+                Generate Tailored Cover Letter
               </>
             )}
           </button>
@@ -224,28 +224,28 @@ ${name}`;
       </div>
 
       {/* Right Column (Preview - 60% width) */}
-      <div className="w-full lg:w-[60%] bg-white border border-gray-200 shadow-sm rounded-md p-4 sm:p-8 flex flex-col gap-4 overflow-y-auto min-h-0 min-w-0">
+      <div className="w-full lg:w-[60%] bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-xl p-4 sm:p-6 flex flex-col gap-4 overflow-y-auto min-h-0 min-w-0 transition-colors">
         {/* Top Action Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-gray-200 pb-3 gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3 gap-2">
           <div>
-            <h3 className="text-slate-900 font-semibold text-sm">Cover Letter Document</h3>
-            <p className="text-xs text-slate-500">Real-time preview formatted for export</p>
+            <h3 className="text-zinc-900 dark:text-white font-bold text-sm sm:text-base">Cover Letter Document</h3>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">Real-time preview formatted for export</p>
           </div>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={handleCopy}
-              className="text-slate-600 hover:bg-slate-100 border border-gray-200 rounded px-3 py-1.5 text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Copied!' : 'Copy Text'}</span>
             </button>
 
             <button
               type="button"
               onClick={handlePrint}
-              className="text-slate-600 hover:bg-slate-100 border border-gray-200 rounded px-3 py-1.5 text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download PDF</span>
@@ -254,10 +254,10 @@ ${name}`;
         </div>
 
         {/* Paper Document Preview Area */}
-        <div className="bg-slate-50 border border-gray-200 rounded p-2 sm:p-6 flex justify-center overflow-y-auto overflow-x-auto max-h-[60vh] lg:max-h-[calc(100vh-200px)] min-h-0 min-w-0 w-full">
+        <div className="bg-zinc-100/70 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 rounded-xl p-2 sm:p-6 flex justify-center overflow-y-auto overflow-x-auto max-h-[60vh] lg:max-h-[calc(100vh-200px)] min-h-0 min-w-0 w-full">
           <div
             ref={documentRef}
-            className="w-full max-w-full lg:max-w-[210mm] bg-white border border-gray-200 shadow-sm p-4 sm:p-12 text-[12px] text-slate-800 leading-relaxed font-sans whitespace-pre-wrap overflow-x-auto"
+            className="w-full max-w-full lg:max-w-[210mm] bg-white border border-zinc-200 dark:border-zinc-700/60 shadow-md p-6 sm:p-12 text-[12px] sm:text-[13px] text-zinc-900 leading-relaxed font-sans whitespace-pre-wrap overflow-x-auto rounded-sm"
           >
             {coverLetterText}
           </div>

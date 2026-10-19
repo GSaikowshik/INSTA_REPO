@@ -125,10 +125,10 @@ const GitHubRepoImporterModal = ({ isOpen, onClose, onImport, defaultUsername = 
         role="dialog"
         aria-modal="true"
         aria-labelledby="github-modal-title"
-        className="bg-white rounded-xl shadow-2xl border border-gray-200 w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+        className="bg-white dark:bg-zinc-900 rounded-xl shadow-2xl border border-zinc-200 dark:border-zinc-800 w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150 transition-colors"
       >
         {/* Header */}
-        <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-slate-900 text-white">
+        <div className="p-4 border-b border-zinc-800 flex items-center justify-between bg-zinc-900 dark:bg-zinc-950 text-white">
           <div className="flex items-center gap-2">
             <GithubIcon className="w-5 h-5 text-indigo-400" />
             <h2 id="github-modal-title" className="text-sm font-bold tracking-tight">Import Projects from GitHub</h2>
@@ -136,7 +136,7 @@ const GitHubRepoImporterModal = ({ isOpen, onClose, onImport, defaultUsername = 
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-gray-400 hover:text-white rounded transition-colors cursor-pointer"
+            className="p-1 text-zinc-400 hover:text-white rounded transition-colors cursor-pointer"
             aria-label="Close GitHub import modal"
           >
             <X className="w-4 h-4" />
@@ -144,10 +144,10 @@ const GitHubRepoImporterModal = ({ isOpen, onClose, onImport, defaultUsername = 
         </div>
 
         {/* Search Bar */}
-        <div className="p-4 bg-gray-50 border-b border-gray-200">
+        <div className="p-4 bg-zinc-50 dark:bg-zinc-950/80 border-b border-zinc-200 dark:border-zinc-800">
           <form onSubmit={fetchRepos} className="flex gap-2">
             <div className="relative flex-1">
-              <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 text-xs font-mono">
+              <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-zinc-400 dark:text-zinc-500 text-xs font-mono">
                 github.com/
               </span>
               <input
@@ -155,7 +155,7 @@ const GitHubRepoImporterModal = ({ isOpen, onClose, onImport, defaultUsername = 
                 placeholder="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full pl-24 pr-3 py-1.5 bg-white border border-gray-300 rounded text-xs text-gray-900 focus:outline-hidden focus:border-indigo-600 shadow-2xs"
+                className="w-full pl-24 pr-3 py-1.5 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-hidden focus:border-indigo-600 shadow-2xs"
               />
             </div>
             <button
@@ -169,25 +169,25 @@ const GitHubRepoImporterModal = ({ isOpen, onClose, onImport, defaultUsername = 
           </form>
 
           {error && (
-            <p className="text-rose-600 text-xs mt-2 font-medium">{error}</p>
+            <p className="text-rose-600 dark:text-rose-400 text-xs mt-2 font-medium">{error}</p>
           )}
         </div>
 
         {/* Repositories List */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-2.5 custom-scrollbar min-h-[220px]">
+        <div className="flex-1 overflow-y-auto p-4 space-y-2.5 custom-scrollbar min-h-[220px] bg-white dark:bg-zinc-900">
           {loading ? (
-            <div className="h-48 flex flex-col items-center justify-center text-gray-400 text-xs gap-2">
-              <Loader2 className="w-6 h-6 animate-spin text-indigo-600" />
+            <div className="h-48 flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-500 text-xs gap-2">
+              <Loader2 className="w-6 h-6 animate-spin text-indigo-600 dark:text-indigo-400" />
               <span>Fetching repositories from GitHub...</span>
             </div>
           ) : repos.length > 0 ? (
             <>
-              <div className="flex items-center justify-between text-xs text-gray-500 pb-1">
+              <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 pb-1">
                 <span>Select repositories to add to your resume ({selectedIds.size} selected):</span>
                 <button
                   type="button"
                   onClick={selectAll}
-                  className="text-indigo-600 hover:text-indigo-800 font-semibold cursor-pointer underline text-[11px]"
+                  className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 font-semibold cursor-pointer underline text-[11px]"
                 >
                   {selectedIds.size === repos.length ? 'Deselect All' : 'Select All'}
                 </button>
@@ -201,23 +201,23 @@ const GitHubRepoImporterModal = ({ isOpen, onClose, onImport, defaultUsername = 
                     onClick={() => toggleSelect(repo.id)}
                     className={`p-3 rounded-lg border transition-all cursor-pointer flex items-start gap-3 select-none ${
                       isSelected
-                        ? 'border-indigo-500 bg-indigo-50/40 shadow-xs'
-                        : 'border-gray-200 bg-white hover:border-gray-300'
+                        ? 'border-indigo-500 dark:border-indigo-400 bg-indigo-50/50 dark:bg-indigo-950/30 shadow-xs'
+                        : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/40 hover:bg-zinc-100/70 dark:hover:bg-zinc-800/50 hover:border-zinc-300 dark:hover:border-zinc-700'
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={isSelected}
                       onChange={() => toggleSelect(repo.id)}
-                      className="mt-1 w-3.5 h-3.5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 cursor-pointer shrink-0"
+                      className="mt-1 w-3.5 h-3.5 text-indigo-600 rounded border-zinc-300 dark:border-zinc-700 focus:ring-indigo-500 cursor-pointer shrink-0"
                     />
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">
-                        <h4 className="text-xs font-bold text-gray-900 truncate flex items-center gap-1.5">
+                        <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate flex items-center gap-1.5">
                           {repo.name}
                           {repo.language && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-gray-100 text-gray-600">
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200/50 dark:border-zinc-700">
                               {repo.language}
                             </span>
                           )}
@@ -227,26 +227,26 @@ const GitHubRepoImporterModal = ({ isOpen, onClose, onImport, defaultUsername = 
                           target="_blank"
                           rel="noreferrer"
                           onClick={(e) => e.stopPropagation()}
-                          className="text-gray-400 hover:text-gray-600 shrink-0"
+                          className="text-zinc-400 dark:text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 shrink-0"
                           title="Open repo in new tab"
                         >
                           <ExternalLink className="w-3 h-3" />
                         </a>
                       </div>
 
-                      <p className="text-[11px] text-gray-500 mt-1 line-clamp-2">
+                      <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-1 line-clamp-2">
                         {repo.description || 'No description provided.'}
                       </p>
 
-                      <div className="flex items-center gap-3 mt-2 text-[10px] text-gray-400 font-medium">
+                      <div className="flex items-center gap-3 mt-2 text-[10px] text-zinc-400 dark:text-zinc-500 font-medium">
                         <span className="flex items-center gap-0.5">
                           <Star className="w-3 h-3 text-amber-500 fill-amber-500" /> {repo.stargazers_count}
                         </span>
                         <span className="flex items-center gap-0.5">
-                          <GitFork className="w-3 h-3 text-gray-400" /> {repo.forks_count}
+                          <GitFork className="w-3 h-3 text-zinc-400 dark:text-zinc-500" /> {repo.forks_count}
                         </span>
                         {repo.homepage && (
-                          <span className="text-indigo-600 truncate max-w-[200px]">
+                          <span className="text-indigo-600 dark:text-indigo-400 truncate max-w-[200px]">
                             Live: {repo.homepage}
                           </span>
                         )}
@@ -257,24 +257,24 @@ const GitHubRepoImporterModal = ({ isOpen, onClose, onImport, defaultUsername = 
               })}
             </>
           ) : (
-            <div className="h-48 flex flex-col items-center justify-center text-gray-400 text-xs text-center p-4">
-              <GithubIcon className="w-8 h-8 text-gray-300 mb-2" />
-              <p className="font-medium text-gray-600">No repositories loaded yet</p>
-              <p className="text-[11px] text-gray-400 mt-0.5">Enter a GitHub username above and click Fetch Repos</p>
+            <div className="h-48 flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-500 text-xs text-center p-4">
+              <GithubIcon className="w-8 h-8 text-zinc-300 dark:text-zinc-600 mb-2" />
+              <p className="font-medium text-zinc-700 dark:text-zinc-300">No repositories loaded yet</p>
+              <p className="text-[11px] text-zinc-400 dark:text-zinc-500 mt-0.5">Enter a GitHub username above and click Fetch Repos</p>
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="p-3 border-t border-gray-200 bg-gray-50 flex items-center justify-between">
-          <span className="text-xs text-gray-500 font-medium">
+        <div className="p-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/80 flex items-center justify-between">
+          <span className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">
             {selectedIds.size} repo{selectedIds.size !== 1 ? 's' : ''} selected
           </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 rounded text-xs font-semibold transition-colors cursor-pointer"
+              className="px-3 py-1.5 bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded text-xs font-semibold transition-colors cursor-pointer"
             >
               Cancel
             </button>
