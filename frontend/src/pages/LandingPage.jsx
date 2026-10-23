@@ -207,19 +207,21 @@ export default function LandingPage() {
       </div>
 
       {/* --- OVAL SHAPED FLOATING PILL NAVBAR WITH POPPING OUT EFFECT --- */}
-      <div className="fixed top-4 sm:top-5 inset-x-0 mx-auto z-50 w-[95%] max-w-5xl transition-all duration-300">
+      <div className="fixed top-3 sm:top-5 inset-x-0 mx-auto z-50 w-[95%] max-w-5xl transition-all duration-300">
         <header
-          className={`relative rounded-full transition-all duration-300 backdrop-blur-2xl ${
+          className={`relative transition-all duration-300 backdrop-blur-2xl ${
+            mobileMenuOpen ? 'rounded-2xl sm:rounded-3xl' : 'rounded-full'
+          } ${
             isScrolled
               ? 'bg-white/90 dark:bg-zinc-950/90 border border-zinc-200/90 dark:border-zinc-700/80 shadow-[0_16px_40px_-10px_rgba(0,0,0,0.12),0_0_0_1px_rgba(0,0,0,0.06)] dark:shadow-[0_16px_40px_-10px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.14)] scale-[0.99]'
               : 'bg-white/80 dark:bg-zinc-900/80 border border-zinc-200/70 dark:border-zinc-700/60 shadow-[0_12px_36px_-6px_rgba(0,0,0,0.08),0_0_0_1px_rgba(0,0,0,0.04)] dark:shadow-[0_12px_36px_-6px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.1)] hover:shadow-xl'
           }`}
         >
-          <div className="h-16 px-4 sm:px-6 flex items-center justify-between">
+          <div className="h-14 sm:h-16 px-3.5 sm:px-6 flex items-center justify-between">
             {/* Logo - Navigates to Landing Page */}
-            <Link to="/" className="flex items-center gap-2.5 group shrink-0" title="InstaRepo Home">
-              <InstaRepoLogo className="w-8 h-8" />
-              <span className="font-extrabold tracking-tight text-zinc-900 dark:text-white text-lg">InstaRepo</span>
+            <Link to="/" className="flex items-center gap-2 group shrink-0" title="InstaRepo Home">
+              <InstaRepoLogo className="w-7 h-7 sm:w-8 sm:h-8" />
+              <span className="font-extrabold tracking-tight text-zinc-900 dark:text-white text-base sm:text-lg">InstaRepo</span>
             </Link>
 
             {/* Desktop Simplified Nav Links: Features, Compare, FAQs */}
@@ -285,21 +287,21 @@ export default function LandingPage() {
             </div>
 
             {/* Mobile Hamburger */}
-            <div className="flex items-center gap-2 md:hidden">
+            <div className="flex items-center gap-1.5 sm:gap-2 md:hidden">
               <ThemeToggle />
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                className="p-1.5 sm:p-2 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                 aria-label="Toggle Menu"
               >
-                {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                {mobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
               </button>
             </div>
           </div>
 
           {/* Mobile Popout Menu */}
           {mobileMenuOpen && (
-            <div className="md:hidden border-t border-zinc-200 dark:border-zinc-800/80 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-2xl rounded-b-3xl px-6 py-6 space-y-3 shadow-2xl transition-colors">
+            <div className="md:hidden border-t border-zinc-200 dark:border-zinc-800/80 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-2xl rounded-b-2xl sm:rounded-b-3xl px-5 py-5 space-y-3 shadow-2xl transition-colors">
               <a
                 href="#features"
                 onClick={() => setMobileMenuOpen(false)}
@@ -361,64 +363,64 @@ export default function LandingPage() {
       </div>
 
       {/* --- HERO SECTION --- */}
-      <section className="relative z-10 pt-36 pb-16 md:pt-44 md:pb-24 text-center px-4 max-w-5xl mx-auto">
+      <section className="relative z-10 pt-28 pb-12 sm:pt-36 sm:pb-16 md:pt-44 md:pb-24 text-center px-4 max-w-5xl mx-auto">
         <Reveal>
           {/* Announcement Pill */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-zinc-100 dark:bg-zinc-800/80 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700/70 mb-6 shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span>Create your Resume & Portfolio in one place</span>
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-zinc-100 dark:bg-zinc-800/80 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700/70 mb-5 sm:mb-6 shadow-xs max-w-full">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+            <span className="truncate">Create your Resume & Portfolio in one place</span>
           </div>
         </Reveal>
 
         <Reveal delay={100}>
           {/* Hero Headline */}
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-zinc-900 dark:text-white mb-6 leading-[1.15] max-w-4xl mx-auto">
+          <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-zinc-900 dark:text-white mb-4 sm:mb-6 leading-[1.2] max-w-4xl mx-auto">
             Build your resume and portfolio in minutes.
           </h1>
         </Reveal>
 
         <Reveal delay={200}>
           {/* Subtitle */}
-          <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-300 max-w-2xl mx-auto mb-8 font-normal leading-relaxed">
+          <p className="text-sm sm:text-base md:text-lg text-zinc-600 dark:text-zinc-300 max-w-2xl mx-auto mb-6 sm:mb-8 font-normal leading-relaxed">
             Create clean, ATS-ready resumes and a personal portfolio website from your work experience and projects.
           </p>
         </Reveal>
 
         <Reveal delay={300}>
           {/* Action CTAs */}
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto">
             {isSignedIn ? (
               <button
                 type="button"
                 onClick={() => navigate('/dashboard')}
                 onMouseEnter={() => prefetchRoute('/dashboard')}
                 onFocus={() => prefetchRoute('/dashboard')}
-                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base transition-all shadow-xl hover:shadow-indigo-500/30 hover:scale-[1.02] cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm sm:text-base transition-all shadow-xl hover:shadow-indigo-500/30 hover:scale-[1.02] cursor-pointer"
               >
                 <span>Open Dashboard</span>
-                <ArrowRight className="w-5 h-5" />
+                <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
             ) : (
               <SignUpButton mode="modal" forceRedirectUrl="/dashboard" fallbackRedirectUrl="/dashboard">
                 <button
                   type="button"
-                  className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base transition-all shadow-xl hover:shadow-indigo-500/30 hover:scale-[1.02] cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm sm:text-base transition-all shadow-xl hover:shadow-indigo-500/30 hover:scale-[1.02] cursor-pointer"
                 >
                   <span>Get Started Free</span>
-                  <ArrowRight className="w-5 h-5" />
+                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
               </SignUpButton>
             )}
             <a
               href="#showcase"
-              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 font-semibold text-base hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-all shadow-md"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 sm:py-3.5 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 font-semibold text-sm sm:text-base hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-all shadow-md"
             >
               <Play className="w-4 h-4 fill-current text-indigo-600 dark:text-indigo-400" />
               Watch Demo
             </a>
           </div>
 
-          <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mt-6">
+          <p className="text-xs sm:text-sm font-medium text-zinc-500 dark:text-zinc-400 mt-5 sm:mt-6">
             ✓ PDF & LaTeX Downloads &nbsp;·&nbsp; ✓ Web Portfolio &nbsp;·&nbsp; ✓ Free to Use
           </p>
         </Reveal>
@@ -498,9 +500,9 @@ export default function LandingPage() {
 
               {/* High-Fidelity UI Walkthrough */}
               {videoError && (
-                <div className="p-6 md:p-8 grid md:grid-cols-12 gap-6 items-stretch">
+                <div className="p-4 sm:p-6 md:p-8 grid md:grid-cols-12 gap-5 sm:gap-6 items-stretch">
                   {/* Left Column: Interactive Tab Preview */}
-                  <div className="md:col-span-7 bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-6 flex flex-col justify-between shadow-sm">
+                  <div className="md:col-span-7 bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-4 sm:p-6 flex flex-col justify-between shadow-sm">
                     {activeTab === 'both' && (
                       <div className="space-y-5">
                         <div className="flex items-center justify-between pb-3.5 border-b border-zinc-200 dark:border-zinc-800">
@@ -786,14 +788,14 @@ export default function LandingPage() {
         </Reveal>
 
         <Reveal delay={150}>
-          <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/30 p-7 md:p-10 shadow-xl transition-colors">
+          <div className="rounded-2xl sm:rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/30 p-4 sm:p-7 md:p-10 shadow-xl transition-colors">
             {/* Role Switcher */}
-            <div className="flex flex-wrap gap-2.5 mb-7 pb-6 border-b border-zinc-200 dark:border-zinc-800">
+            <div className="flex flex-wrap gap-2 sm:gap-2.5 mb-5 sm:mb-7 pb-4 sm:pb-6 border-b border-zinc-200 dark:border-zinc-800">
               {ATS_DEMO_ROLES.map((role, idx) => (
                 <button
                   key={role.id}
                   onClick={() => handleRoleChange(idx)}
-                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                  className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                     selectedRoleIndex === idx
                       ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 shadow-md scale-[1.02]'
                       : 'bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
@@ -804,7 +806,7 @@ export default function LandingPage() {
               ))}
             </div>
 
-            <div className="grid md:grid-cols-12 gap-8 items-center">
+            <div className="grid md:grid-cols-12 gap-6 md:gap-8 items-center">
               {/* Left: Skill Chips */}
               <div className="md:col-span-8 space-y-5">
                 <div className="flex items-center justify-between text-xs sm:text-sm font-mono text-zinc-600 dark:text-zinc-400 font-semibold">
@@ -949,8 +951,11 @@ export default function LandingPage() {
         </Reveal>
 
         <Reveal delay={150}>
-          <div className="overflow-x-auto pb-4 custom-scrollbar">
-            <table className="w-full min-w-[650px] text-left text-sm border border-zinc-200 dark:border-zinc-800 rounded-3xl overflow-hidden shadow-lg">
+          <div className="flex sm:hidden items-center justify-center gap-1.5 text-xs text-zinc-500 font-mono mb-2.5">
+            <span>← Swipe to compare all platforms →</span>
+          </div>
+          <div className="overflow-x-auto pb-4 custom-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+            <table className="w-full min-w-[620px] text-left text-xs sm:text-sm border border-zinc-200 dark:border-zinc-800 rounded-2xl sm:rounded-3xl overflow-hidden shadow-lg">
               <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 font-mono border-b border-zinc-200 dark:border-zinc-800">
                 <tr>
                   <th className="p-4 sm:p-5 font-bold">Capability</th>
@@ -1068,21 +1073,21 @@ export default function LandingPage() {
       </section>
 
       {/* --- BOTTOM CTA --- */}
-      <section className="border-t border-zinc-200 dark:border-zinc-900 py-24 px-4 transition-colors">
+      <section className="border-t border-zinc-200 dark:border-zinc-900 py-16 sm:py-24 px-4 transition-colors">
         <Reveal>
-          <div className="max-w-3xl mx-auto text-center space-y-7">
+          <div className="max-w-3xl mx-auto text-center space-y-6 sm:space-y-7">
             <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white">
               Build your resume and portfolio today.
             </h2>
-            <p className="text-zinc-600 dark:text-zinc-400 text-base sm:text-lg max-w-xl mx-auto leading-relaxed">
+            <p className="text-zinc-600 dark:text-zinc-400 text-sm sm:text-base md:text-lg max-w-xl mx-auto leading-relaxed">
               Free to use. Export clean LaTeX, test your ATS score, and deploy your personal portfolio in under 2 minutes.
             </p>
-            <div className="pt-2">
+            <div className="pt-2 flex justify-center">
               {isSignedIn ? (
                 <button
                   type="button"
                   onClick={() => navigate('/dashboard')}
-                  className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base transition-all shadow-xl hover:shadow-indigo-500/30 hover:scale-[1.02] cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 sm:px-8 py-3.5 sm:py-4 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm sm:text-base transition-all shadow-xl hover:shadow-indigo-500/30 hover:scale-[1.02] cursor-pointer"
                 >
                   <span>Go to Dashboard</span>
                   <ArrowRight className="w-5 h-5" />
@@ -1091,7 +1096,7 @@ export default function LandingPage() {
                 <SignUpButton mode="modal" forceRedirectUrl="/dashboard" fallbackRedirectUrl="/dashboard">
                   <button
                     type="button"
-                    className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base transition-all shadow-xl hover:shadow-indigo-500/30 hover:scale-[1.02] cursor-pointer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 sm:px-8 py-3.5 sm:py-4 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm sm:text-base transition-all shadow-xl hover:shadow-indigo-500/30 hover:scale-[1.02] cursor-pointer"
                   >
                     <span>Get Started Free</span>
                     <ArrowRight className="w-5 h-5" />
@@ -1104,9 +1109,9 @@ export default function LandingPage() {
       </section>
 
       {/* --- MINIMAL FOOTER --- */}
-      <footer className="border-t border-zinc-200 dark:border-zinc-900 py-10 px-4 text-sm font-medium text-zinc-500 dark:text-zinc-400 transition-colors">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-5">
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-center sm:text-left">
+      <footer className="border-t border-zinc-200 dark:border-zinc-900 py-8 sm:py-10 px-4 text-xs sm:text-sm font-medium text-zinc-500 dark:text-zinc-400 transition-colors">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6 text-center md:text-left">
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 sm:gap-3">
             <div className="flex items-center gap-2">
               <InstaRepoLogo className="w-6 h-6" />
               <span className="text-zinc-900 dark:text-zinc-200 font-bold font-sans">InstaRepo</span>
@@ -1126,7 +1131,7 @@ export default function LandingPage() {
             </span>
           </div>
 
-          <div className="flex items-center gap-7">
+          <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-7">
             <Link to="/privacy" className="hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors">Privacy</Link>
             <Link to="/terms" className="hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors">Terms</Link>
             <Link to="/support" className="hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors">Support</Link>
