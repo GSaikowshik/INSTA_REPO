@@ -39,8 +39,12 @@ import {
   Trophy,
   Camera,
   Send,
-  Copy
+  Copy,
+  ChevronUp,
+  ChevronDown,
+  SlidersHorizontal
 } from 'lucide-react';
+import { ensureVisualWindow } from '../components/UniqueLoadingState';
 
 
 
@@ -279,6 +283,7 @@ const PortfolioGenerator = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [savingTheme, setSavingTheme] = useState(false);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
+  const [isOptionsCollapsed, setIsOptionsCollapsed] = useState(false);
   const [introSplashKey, setIntroSplashKey] = useState(0);
   const [message, setMessage] = useState({ type: '', text: '' });
   const [isSaved, setIsSaved] = useState(false);
@@ -491,64 +496,66 @@ const PortfolioGenerator = () => {
     }
   };
 
-  const fetchGeneratePortfolio = () => {
+  const fetchGeneratePortfolio = async () => {
     setIsGenerating(true);
     setMessage({ type: '', text: '' });
-    try {
-      const randomVibe = getRandomVibe(categoryFilter);
-      setSelectedVibeId(randomVibe.id);
-      setSelectedTemplateType(randomVibe.templateType);
-      setPortfolioTitle(`${randomVibe.name} Showcase`);
-      setIntroSplashKey(prev => prev + 1);
-      setMessage({ 
-        type: 'success', 
-        text: `Switched to Vibe #${String(randomVibe.index).padStart(3, '0')}: "${randomVibe.name}" (${randomVibe.templateType.toUpperCase()})!` 
-      });
-    } catch (err) {
-      console.error('Error selecting random vibe from 200 matrix:', err);
-    } finally {
-      setIsGenerating(false);
-    }
+    await ensureVisualWindow(async () => {
+      try {
+        const randomVibe = getRandomVibe(categoryFilter);
+        setSelectedVibeId(randomVibe.id);
+        setSelectedTemplateType(randomVibe.templateType);
+        setPortfolioTitle(`${randomVibe.name} Showcase`);
+        setIntroSplashKey(prev => prev + 1);
+        setMessage({ 
+          type: 'success', 
+          text: `Switched to Vibe #${String(randomVibe.index).padStart(3, '0')}: "${randomVibe.name}" (${randomVibe.templateType.toUpperCase()})!` 
+        });
+      } catch (err) {
+        console.error('Error selecting random vibe from 200 matrix:', err);
+      }
+    }, 220, 280);
+    setIsGenerating(false);
   };
 
   const handleSaveTheme = async () => {
     setSavingTheme(true);
     setMessage({ type: '', text: '' });
-    try {
-      const headers = await getAuthHeaders(getToken);
-      // 1. Sync theme to profile
-      await api.post('/portfolios/save-theme', {
-        theme: currentTheme,
-        templateType: selectedTemplateType
-      }, headers).catch(() => null);
+    await ensureVisualWindow(async () => {
+      try {
+        const headers = await getAuthHeaders(getToken);
+        // 1. Sync theme to profile
+        await api.post('/portfolios/save-theme', {
+          theme: currentTheme,
+          templateType: selectedTemplateType
+        }, headers).catch(() => null);
 
-      // 2. Save/Update record in /portfolios DB
-      const response = await api.post('/portfolios', {
-        id: currentPortfolioId || undefined,
-        title: portfolioTitle || "Untitled Portfolio",
-        theme_config: {
-          templateType: selectedTemplateType,
-          selectedTemplateType: selectedTemplateType,
-          themeId: selectedThemeId,
-          theme: currentTheme
-        },
-        content: masterPayload.data
-      }, headers);
+        // 2. Save/Update record in /portfolios DB
+        const response = await api.post('/portfolios', {
+          id: currentPortfolioId || undefined,
+          title: portfolioTitle || "Untitled Portfolio",
+          theme_config: {
+            templateType: selectedTemplateType,
+            selectedTemplateType: selectedTemplateType,
+            themeId: selectedThemeId,
+            theme: currentTheme
+          },
+          content: masterPayload.data
+        }, headers);
 
-      if (response.data && response.data.id) {
-        setCurrentPortfolioId(response.data.id);
-        setIsSaved(true);
-        setMessage({ type: 'success', text: `Portfolio "${portfolioTitle || 'Untitled Portfolio'}" saved successfully!` });
-        setTimeout(() => {
-          setIsSaved(false);
-        }, 3000);
+        if (response.data && response.data.id) {
+          setCurrentPortfolioId(response.data.id);
+          setIsSaved(true);
+          setMessage({ type: 'success', text: `Portfolio "${portfolioTitle || 'Untitled Portfolio'}" saved successfully!` });
+          setTimeout(() => {
+            setIsSaved(false);
+          }, 3000);
+        }
+      } catch (err) {
+        console.error('Error saving portfolio:', err);
+        setMessage({ type: 'error', text: 'Failed to save portfolio configuration.' });
       }
-    } catch (err) {
-      console.error('Error saving portfolio:', err);
-      setMessage({ type: 'error', text: 'Failed to save portfolio configuration.' });
-    } finally {
-      setSavingTheme(false);
-    }
+    }, 220, 280);
+    setSavingTheme(false);
   };
 
   const handleContactSubmit = async (e) => {
@@ -621,15 +628,21 @@ const PortfolioGenerator = () => {
     }
   };
 
-  const handleCopyContactEmail = (e) => {
+  const handleCopyContactEmail = async (e) => {
     e.preventDefault();
     const data = masterPayload.data || {};
     const personal = data.personal_info || {};
     if (!personal.email) return;
 
-    navigator.clipboard.writeText(personal.email);
-    setCopiedContactEmail(true);
-    setTimeout(() => setCopiedContactEmail(false), 2500);
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(personal.email);
+        setCopiedContactEmail(true);
+        setTimeout(() => setCopiedContactEmail(false), 2500);
+      }
+    } catch (err) {
+      console.warn('Clipboard copy failed:', err);
+    }
   };
 
   const handleExport = () => {
@@ -810,244 +823,330 @@ const PortfolioGenerator = () => {
         </>
       )}
 
-      {/* Control Panel (High-Aesthetic 200 Vibes Engine) */}
+      {/* Control Panel (High-Aesthetic 200 Vibes Engine with Expand/Collapse) */}
       {!isPreviewMode && (
-        <div className="flex flex-col gap-5 p-6 border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 rounded-2xl shadow-sm transition-colors">
-          
-          {/* Top Row: Identity & Naming */}
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 w-full max-w-full overflow-hidden">
-            
-            {/* Left side: Avatar + Title/Subtitle + Vibe Tag */}
-            <div className="flex items-center gap-3.5">
+        isOptionsCollapsed ? (
+          /* Sleek Collapsed HUD Mode */
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 px-5 border border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/90 backdrop-blur-xl rounded-2xl shadow-sm transition-all duration-300">
+            <div className="flex items-center gap-3">
               <AvatarImage 
                 src={personal.photo_url} 
                 name={personal.full_name} 
-                sizeClass="w-14 h-14 shrink-0" 
+                sizeClass="w-9 h-9 shrink-0" 
                 onSelectFile={handleSelectFileToCrop}
               />
-              <div className="min-w-0">
-                <h2 className="text-zinc-900 dark:text-white font-extrabold text-base sm:text-lg flex flex-wrap items-center gap-2">
-                  <span>Portfolio Architecture Engine</span>
-                  <span className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-xs px-2.5 py-0.5 rounded-full border border-emerald-500/30 font-mono font-bold">
-                    Vibe #{String(currentVibe.index).padStart(3, '0')} / 200
-                  </span>
-                  <span className="bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs px-2.5 py-0.5 rounded-full border border-zinc-200 dark:border-zinc-700 font-mono font-bold">
-                    🎨 {currentVibe.name}
-                  </span>
-                </h2>
-                <p className="text-zinc-500 dark:text-zinc-400 text-xs sm:text-sm mt-0.5 font-normal">
-                  200 Adaptive Aesthetics Engine · Interactive terminal & direct email dispatch
-                </p>
+              <div className="flex items-center gap-2">
+                <span className="font-extrabold text-xs sm:text-sm text-zinc-900 dark:text-white">
+                  Vibe #{String(currentVibe.index).padStart(3, '0')}
+                </span>
+                <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-full border border-emerald-500/20 font-bold">
+                  {currentVibe.name}
+                </span>
               </div>
             </div>
 
-            {/* Right side: Portfolio Title Input + Primary "Save Portfolio" Button */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
-              <input
-                type="text"
-                value={portfolioTitle}
-                onChange={(e) => setPortfolioTitle(e.target.value)}
-                placeholder="e.g. Dark Mode Vercel Clone"
-                className="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-950 focus:border-indigo-500 rounded-xl px-4 h-11 text-sm font-semibold text-zinc-900 dark:text-zinc-100 outline-none transition-all w-full md:w-72"
-              />
+            <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={handleSaveTheme}
-                disabled={savingTheme || isSaved}
-                className={`h-11 px-5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all w-full sm:w-auto shrink-0 shadow-sm ${
-                  isSaved 
-                    ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30' 
-                    : 'bg-indigo-600 hover:bg-indigo-500 text-white border border-transparent disabled:opacity-50 hover:shadow-indigo-500/25'
-                }`}
-                title="Save portfolio configuration to database"
+                onClick={fetchGeneratePortfolio}
+                disabled={isGenerating}
+                className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold h-9 px-3.5 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-transform active:scale-95"
               >
-                {savingTheme ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : isSaved ? (
-                  <Check className="w-4 h-4 text-emerald-500" />
-                ) : (
-                  <Bookmark className="w-4 h-4 text-white" />
-                )}
-                <span>{!isSaved ? "Save Portfolio" : "✓ Saved"}</span>
+                {isGenerating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5 text-amber-300" />}
+                <span className="hidden sm:inline">Roll Vibe</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPreviewMode(true);
+                  setIntroSplashKey(prev => prev + 1);
+                }}
+                className="bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 h-9 px-3.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <Eye className="w-3.5 h-3.5 text-indigo-500" />
+                <span className="hidden sm:inline">Preview</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleOpenPreviewInNewTab}
+                className="bg-emerald-600 hover:bg-emerald-500 text-white h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs transition-transform active:scale-95"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Live Tab ↗</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleExport}
+                className="bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-950 h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Export</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsOptionsCollapsed(false)}
+                className="bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 h-9 px-3 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer border border-zinc-200 dark:border-zinc-700 transition-colors"
+                title="Expand full portfolio options"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 text-indigo-500" />
+                <span className="hidden md:inline">Expand Options</span>
+                <ChevronDown className="w-3.5 h-3.5" />
               </button>
             </div>
-
           </div>
-
-          {/* Middle Row: Archetype Categories & Template Filter Tabs */}
-          <div className="flex flex-col gap-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80">
-            <div className="flex items-center justify-between text-xs font-mono">
-              <span className="font-bold tracking-wide flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
-                <span>Template Archetypes (200 Varied & Creative Designs):</span>
-              </span>
-              <span className="text-emerald-500 font-bold hidden sm:inline-block">
-                Active Style: #{String(currentVibe.index).padStart(3, '0')} · {currentVibe.name}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
-              {[
-                { id: 'all', label: 'All 200 Templates', count: 200, icon: '🌟' },
-                { id: 'bento', label: 'Sai Neo-Bento', count: 40, icon: '⚡' },
-                { id: 'cyber', label: 'Cyber Terminal', count: 40, icon: '📟' },
-                { id: 'aurora', label: 'Aurora Celestial', count: 40, icon: '🌌' },
-                { id: 'brutalist', label: 'Neo-Brutalist Pop', count: 40, icon: '💥' },
-                { id: 'obsidian', label: 'Obsidian Elite', count: 40, icon: '🌑' },
-              ].map(cat => {
-                const isActive = categoryFilter === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => {
-                      setCategoryFilter(cat.id);
-                      if (cat.id !== 'all' && currentVibe.category !== cat.id) {
-                        const targetList = getVibesByCategory(cat.id);
-                        if (targetList.length > 0) {
-                          const firstVibe = targetList[0];
-                          setSelectedVibeId(firstVibe.id);
-                          setSelectedTemplateType(firstVibe.templateType);
-                          setPortfolioTitle(`${firstVibe.name} Showcase`);
-                          setIntroSplashKey(prev => prev + 1);
-                        }
-                      }
-                    }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1.5 ${
-                      isActive
-                        ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 shadow-sm'
-                        : 'bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700/60'
-                    }`}
-                  >
-                    <span>{cat.icon}</span>
-                    <span>{cat.label}</span>
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
-                      isActive ? 'bg-zinc-800 dark:bg-zinc-200 text-zinc-200 dark:text-zinc-900' : 'bg-zinc-200 dark:bg-zinc-700 text-zinc-500 dark:text-zinc-400'
-                    }`}>
-                      {cat.count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <input 
-            type="file" 
-            ref={fileInputRef}
-            accept="image/*"
-            onChange={handleSelectFileToCrop}
-            className="hidden" 
-          />
-
-          <input 
-            type="file" 
-            ref={mediaFileInputRef}
-            accept="image/*,.gif"
-            onChange={handleMediaFileSelected}
-            className="hidden" 
-          />
-
-          {/* Bottom Row: Actions & Vibe Selector */}
-          <div className="flex flex-wrap items-center gap-3 p-3 bg-zinc-50 dark:bg-zinc-950/80 rounded-xl border border-zinc-200 dark:border-zinc-800 w-full max-w-full overflow-hidden transition-colors">
+        ) : (
+          /* Full Expanded Control Panel */
+          <div className="flex flex-col gap-5 p-6 border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 rounded-3xl shadow-sm transition-all duration-300">
             
-            {/* Vibe Dropdown (Shows filtered templates or all 200) */}
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-              <Palette className="w-4 h-4 text-emerald-500 shrink-0" />
-              <select
-                value={selectedVibeId}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  const found = getVibeById(val);
-                  if (found) {
-                    setSelectedVibeId(found.id);
-                    setSelectedTemplateType(found.templateType);
-                    setPortfolioTitle(`${found.name} Showcase`);
-                    setIntroSplashKey(prev => prev + 1);
-                  }
-                }}
-                className="bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 text-xs sm:text-sm rounded-lg border border-emerald-500/40 h-10 px-3 outline-none font-bold cursor-pointer w-full sm:max-w-[280px] shadow-xs"
-                title="Select from 200 Unique Aesthetic Templates"
-              >
-                {getVibesByCategory(categoryFilter).map((v) => (
-                  <option key={v.id} value={v.id}>
-                    #{String(v.index).padStart(3, '0')} {v.name}
-                  </option>
-                ))}
-              </select>
+            {/* Top Row: Identity, Naming & Minimize Button */}
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 w-full max-w-full overflow-hidden">
+              
+              {/* Left side: Avatar + Title/Subtitle + Vibe Tag */}
+              <div className="flex items-center gap-3.5">
+                <AvatarImage 
+                  src={personal.photo_url} 
+                  name={personal.full_name} 
+                  sizeClass="w-14 h-14 shrink-0" 
+                  onSelectFile={handleSelectFileToCrop}
+                />
+                <div className="min-w-0">
+                  <h2 className="text-zinc-900 dark:text-white font-extrabold text-base sm:text-lg flex flex-wrap items-center gap-2">
+                    <span>Portfolio Architecture Engine</span>
+                    <span className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-xs px-2.5 py-0.5 rounded-full border border-emerald-500/30 font-mono font-bold">
+                      Vibe #{String(currentVibe.index).padStart(3, '0')} / 200
+                    </span>
+                    <span className="bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs px-2.5 py-0.5 rounded-full border border-zinc-200 dark:border-zinc-700 font-mono font-bold">
+                      🎨 {currentVibe.name}
+                    </span>
+                  </h2>
+                  <p className="text-zinc-500 dark:text-zinc-400 text-xs sm:text-sm mt-0.5 font-normal">
+                    200 Adaptive Aesthetics Engine · Interactive terminal & direct email dispatch
+                  </p>
+                </div>
+              </div>
+
+              {/* Right side: Portfolio Title Input + Primary "Save Portfolio" Button + Minimize Button */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
+                <input
+                  type="text"
+                  value={portfolioTitle}
+                  onChange={(e) => setPortfolioTitle(e.target.value)}
+                  placeholder="e.g. Dark Mode Vercel Clone"
+                  className="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 focus:bg-white dark:focus:bg-zinc-950 focus:border-indigo-500 rounded-xl px-4 h-11 text-sm font-semibold text-zinc-900 dark:text-zinc-100 outline-none transition-all w-full md:w-64"
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveTheme}
+                  disabled={savingTheme || isSaved}
+                  className={`h-11 px-5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition-all w-full sm:w-auto shrink-0 shadow-sm ${
+                    isSaved 
+                      ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30' 
+                      : 'bg-indigo-600 hover:bg-indigo-500 text-white border border-transparent disabled:opacity-50 hover:shadow-indigo-500/25'
+                  }`}
+                  title="Save portfolio configuration to database"
+                >
+                  {savingTheme ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : isSaved ? (
+                    <Check className="w-4 h-4 text-emerald-500" />
+                  ) : (
+                    <Bookmark className="w-4 h-4 text-white" />
+                  )}
+                  <span>{!isSaved ? "Save Portfolio" : "✓ Saved"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsOptionsCollapsed(true)}
+                  className="h-11 px-3 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-400 rounded-xl text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                  title="Minimize Options Panel"
+                >
+                  <ChevronUp className="w-4 h-4" />
+                  <span className="hidden sm:inline">Minimize</span>
+                </button>
+              </div>
+
             </div>
 
-            {/* "Random Vibe" button */}
-            <button
-              type="button"
-              onClick={fetchGeneratePortfolio}
-              disabled={isGenerating}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold h-10 px-4 rounded-lg text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 transition-all shadow-md hover:shadow-indigo-500/25 flex-1 sm:flex-initial"
-              title="Roll a random vibe from 200 unique portfolio styles"
-            >
-              {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4 text-amber-300" />}
-              <span>Roll Random Vibe</span>
-            </button>
+            {/* Middle Row: Archetype Categories & Template Filter Tabs */}
+            <div className="flex flex-col gap-2.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80">
+              <div className="flex items-center justify-between text-xs font-mono">
+                <span className="font-bold tracking-wide flex items-center gap-1.5 text-zinc-700 dark:text-zinc-300">
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
+                  <span>Template Archetypes (200 Varied & Creative Designs):</span>
+                </span>
+                <span className="text-emerald-500 font-bold hidden sm:inline-block">
+                  Active Style: #{String(currentVibe.index).padStart(3, '0')} · {currentVibe.name}
+                </span>
+              </div>
 
-            {/* "Avatar" (Upload) button */}
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="bg-white hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 h-10 px-3.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors flex-1 sm:flex-initial"
-            >
-              <Upload className="w-3.5 h-3.5 text-zinc-500" />
-              <span>Avatar</span>
-            </button>
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar">
+                {[
+                  { id: 'all', label: 'All 200 Templates', count: 200, icon: '🌟' },
+                  { id: 'bento', label: 'Sai Neo-Bento', count: 40, icon: '⚡' },
+                  { id: 'cyber', label: 'Cyber Terminal', count: 40, icon: '📟' },
+                  { id: 'aurora', label: 'Aurora Celestial', count: 40, icon: '🌌' },
+                  { id: 'brutalist', label: 'Neo-Brutalist Pop', count: 40, icon: '💥' },
+                  { id: 'obsidian', label: 'Obsidian Elite', count: 40, icon: '🌑' },
+                ].map(cat => {
+                  const isActive = categoryFilter === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        setCategoryFilter(cat.id);
+                        if (cat.id !== 'all' && currentVibe.category !== cat.id) {
+                          const targetList = getVibesByCategory(cat.id);
+                          if (targetList.length > 0) {
+                            const firstVibe = targetList[0];
+                            setSelectedVibeId(firstVibe.id);
+                            setSelectedTemplateType(firstVibe.templateType);
+                            setPortfolioTitle(`${firstVibe.name} Showcase`);
+                            setIntroSplashKey(prev => prev + 1);
+                          }
+                        }
+                      }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1.5 ${
+                        isActive
+                          ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 shadow-sm'
+                          : 'bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700/60'
+                      }`}
+                    >
+                      <span>{cat.icon}</span>
+                      <span>{cat.label}</span>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${
+                        isActive ? 'bg-zinc-800 dark:bg-zinc-200 text-zinc-200 dark:text-zinc-900' : 'bg-zinc-200 dark:bg-zinc-700 text-zinc-500 dark:text-zinc-400'
+                      }`}>
+                        {cat.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-            {/* "Dive-In Intro" button */}
-            <button
-              type="button"
-              onClick={() => setIntroSplashKey(prev => prev + 1)}
-              className="bg-white hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 h-10 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors flex-1 sm:flex-initial"
-              title="Replay 2-second blurred dive-in intro"
-            >
-              <RefreshCw className="w-3.5 h-3.5 text-amber-500" />
-              <span>Dive-In Intro ↺</span>
-            </button>
+            <input 
+              type="file" 
+              ref={fileInputRef}
+              accept="image/*"
+              onChange={handleSelectFileToCrop}
+              className="hidden" 
+            />
 
-            {/* "Preview" button (Triggers frosted blur overlay with candidate name & dive-in) */}
-            <button
-              type="button"
-              onClick={() => {
-                setIsPreviewMode(true);
-                setIntroSplashKey(prev => prev + 1);
-              }}
-              className="bg-white hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 h-10 px-3.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors flex-1 sm:flex-initial"
-              title="Preview with 2-second blurred dive-in effect & candidate name"
-            >
-              <Eye className="w-3.5 h-3.5 text-indigo-500" />
-              <span>Preview</span>
-            </button>
+            <input 
+              type="file" 
+              ref={mediaFileInputRef}
+              accept="image/*,.gif"
+              onChange={handleMediaFileSelected}
+              className="hidden" 
+            />
 
-            {/* "Live Preview (New Tab)" button */}
-            <button
-              type="button"
-              onClick={handleOpenPreviewInNewTab}
-              className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold h-10 px-3.5 rounded-lg text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-sm transition-all flex-1 sm:flex-initial"
-              title="Open full standalone live portfolio in a brand new tab"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              <span>Live Preview (New Tab) ↗</span>
-            </button>
+            {/* Bottom Row: Actions & Vibe Selector */}
+            <div className="flex flex-wrap items-center gap-3 p-3 bg-zinc-50 dark:bg-zinc-950/80 rounded-xl border border-zinc-200 dark:border-zinc-800 w-full max-w-full overflow-hidden transition-colors">
+              
+              {/* Vibe Dropdown (Shows filtered templates or all 200) */}
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <Palette className="w-4 h-4 text-emerald-500 shrink-0" />
+                <select
+                  value={selectedVibeId}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    const found = getVibeById(val);
+                    if (found) {
+                      setSelectedVibeId(found.id);
+                      setSelectedTemplateType(found.templateType);
+                      setPortfolioTitle(`${found.name} Showcase`);
+                      setIntroSplashKey(prev => prev + 1);
+                    }
+                  }}
+                  className="bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 text-xs sm:text-sm rounded-lg border border-emerald-500/40 h-10 px-3 outline-none font-bold cursor-pointer w-full sm:max-w-[280px] shadow-xs"
+                  title="Select from 200 Unique Aesthetic Templates"
+                >
+                  {getVibesByCategory(categoryFilter).map((v) => (
+                    <option key={v.id} value={v.id}>
+                      #{String(v.index).padStart(3, '0')} {v.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            {/* "Export HTML" button */}
-            <button
-              type="button"
-              onClick={handleExport}
-              className="bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-950 border border-slate-900 h-10 px-4 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-sm w-full sm:w-auto sm:ml-auto transition-all"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Export HTML</span>
-            </button>
+              {/* "Random Vibe" button */}
+              <button
+                type="button"
+                onClick={fetchGeneratePortfolio}
+                disabled={isGenerating}
+                className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold h-10 px-4 rounded-lg text-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 transition-all shadow-md hover:shadow-indigo-500/25 flex-1 sm:flex-initial"
+                title="Roll a random vibe from 200 unique portfolio styles"
+              >
+                {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4 text-amber-300" />}
+                <span>Roll Random Vibe</span>
+              </button>
+
+              {/* "Avatar" (Upload) button */}
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="bg-white hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 h-10 px-3.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors flex-1 sm:flex-initial"
+              >
+                <Upload className="w-3.5 h-3.5 text-zinc-500" />
+                <span>Avatar</span>
+              </button>
+
+              {/* "Dive-In Intro" button */}
+              <button
+                type="button"
+                onClick={() => setIntroSplashKey(prev => prev + 1)}
+                className="bg-white hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 h-10 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors flex-1 sm:flex-initial"
+                title="Replay 2-second blurred dive-in intro"
+              >
+                <RefreshCw className="w-3.5 h-3.5 text-amber-500" />
+                <span>Dive-In Intro ↺</span>
+              </button>
+
+              {/* "Preview" button (Triggers frosted blur overlay with candidate name & dive-in) */}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPreviewMode(true);
+                  setIntroSplashKey(prev => prev + 1);
+                }}
+                className="bg-white hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 h-10 px-3.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors flex-1 sm:flex-initial"
+                title="Preview with 2-second blurred dive-in effect & candidate name"
+              >
+                <Eye className="w-3.5 h-3.5 text-indigo-500" />
+                <span>Preview</span>
+              </button>
+
+              {/* "Live Preview (New Tab)" button */}
+              <button
+                type="button"
+                onClick={handleOpenPreviewInNewTab}
+                className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold h-10 px-3.5 rounded-lg text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-sm transition-all flex-1 sm:flex-initial"
+                title="Open full standalone live portfolio in a brand new tab"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Live Preview (New Tab) ↗</span>
+              </button>
+
+              {/* "Export HTML" button */}
+              <button
+                type="button"
+                onClick={handleExport}
+                className="bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-100 text-white dark:text-zinc-950 border border-slate-900 h-10 px-4 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-sm w-full sm:w-auto sm:ml-auto transition-all"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Export HTML</span>
+              </button>
+
+            </div>
 
           </div>
-
-        </div>
+        )
       )}
 
       {/* Notification Toast */}
@@ -1075,11 +1174,11 @@ const PortfolioGenerator = () => {
             role="dialog"
             aria-modal="true"
             aria-labelledby="crop-modal-title"
-            className="bg-white border border-gray-200 rounded-lg shadow-2xl max-w-lg w-full p-6 space-y-5 text-slate-900 animate-in fade-in zoom-in-95 duration-150"
+            className="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-lg shadow-2xl max-w-lg w-full p-6 space-y-5 text-slate-900 dark:text-zinc-100 animate-in fade-in zoom-in-95 duration-150"
           >
-            <div className="flex justify-between items-center border-b border-gray-200 pb-3">
-              <h3 id="crop-modal-title" className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Camera className="w-4 h-4 text-slate-700" />
+            <div className="flex justify-between items-center border-b border-gray-200 dark:border-zinc-800 pb-3">
+              <h3 id="crop-modal-title" className="text-base font-bold text-slate-900 dark:text-zinc-100 flex items-center gap-2">
+                <Camera className="w-4 h-4 text-slate-700 dark:text-zinc-300" />
                 <span>Crop Profile Avatar</span>
               </h3>
               <button 
@@ -1089,7 +1188,7 @@ const PortfolioGenerator = () => {
                   setImageSrc(null);
                 }} 
                 aria-label="Close Crop Modal"
-                className="text-slate-400 hover:text-slate-600 text-xs font-mono font-bold p-1 rounded cursor-pointer"
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 text-xs font-mono font-bold p-1 rounded cursor-pointer"
               >
                 ✕
               </button>
@@ -1110,9 +1209,9 @@ const PortfolioGenerator = () => {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-600 flex justify-between">
+              <label className="text-xs font-semibold text-slate-600 dark:text-zinc-400 flex justify-between">
                 <span>Zoom Level</span>
-                <span className="font-mono text-slate-500">{zoom.toFixed(1)}x</span>
+                <span className="font-mono text-slate-500 dark:text-zinc-400">{zoom.toFixed(1)}x</span>
               </label>
               <input
                 type="range"
@@ -1121,18 +1220,18 @@ const PortfolioGenerator = () => {
                 step={0.1}
                 value={zoom}
                 onChange={(e) => setZoom(Number(e.target.value))}
-                className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-900"
+                className="w-full h-1.5 bg-slate-200 dark:bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-indigo-600"
               />
             </div>
 
-            <div className="flex justify-end gap-3 pt-2 border-t border-gray-200">
+            <div className="flex justify-end gap-3 pt-2 border-t border-gray-200 dark:border-zinc-800">
               <button
                 type="button"
                 onClick={() => {
                   setIsCropModalOpen(false);
                   setImageSrc(null);
                 }}
-                className="bg-white hover:bg-slate-50 text-slate-700 border border-gray-300 px-4 py-2 rounded text-xs font-semibold cursor-pointer"
+                className="bg-white hover:bg-slate-50 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 border border-gray-300 dark:border-zinc-700 px-4 py-2 rounded text-xs font-semibold cursor-pointer"
               >
                 Cancel
               </button>
@@ -1141,7 +1240,7 @@ const PortfolioGenerator = () => {
                 type="button"
                 onClick={handleSaveCroppedAvatar}
                 disabled={savingCrop}
-                className="bg-slate-900 hover:bg-slate-800 text-white border border-slate-900 px-4 py-2 rounded text-xs font-semibold flex items-center gap-2 cursor-pointer shadow-sm disabled:opacity-50"
+                className="bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white border border-slate-900 dark:border-indigo-600 px-4 py-2 rounded text-xs font-semibold flex items-center gap-2 cursor-pointer shadow-sm disabled:opacity-50"
               >
                 {savingCrop ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5 text-emerald-400" />}
                 <span>Save Avatar</span>

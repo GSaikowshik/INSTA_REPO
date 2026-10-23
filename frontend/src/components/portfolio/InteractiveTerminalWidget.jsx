@@ -96,7 +96,7 @@ ${flatSkills.length > 0
           responseContent = `FLAGSHIP PROJECTS:
   [1] INSTAREPO AI PLATFORM
       Tech: FastAPI, React, PostgreSQL, LLM Pipelines
-      Desc: Real-time dual ATS evaluation and automated developer portfolio generation engine.
+      Desc: ATS resume builder and automated developer portfolio generator.
   [2] DISTRIBUTED VECTOR RETRIEVAL PIPELINE
       Tech: Python, Qdrant, Redis, Docker
       Desc: Sub-40ms semantic retrieval across 5M+ technical embeddings.`;

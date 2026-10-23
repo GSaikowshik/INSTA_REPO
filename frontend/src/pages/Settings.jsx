@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@clerk/clerk-react';
 import api, { getAuthHeaders } from '../api';
+import UniqueLoadingState from '../components/UniqueLoadingState';
 import { 
   User, 
   Mail, 
@@ -155,10 +156,7 @@ const Settings = () => {
         </div>
 
         {isLoading ? (
-          <div className="py-8 flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-500 gap-2">
-            <Loader2 className="w-6 h-6 animate-spin text-indigo-600 dark:text-indigo-400" />
-            <span className="text-xs">Loading account settings...</span>
-          </div>
+          <UniqueLoadingState variant="skeleton" sectionName="Account Settings" />
         ) : (
           <form onSubmit={handleSaveChanges} noValidate className="space-y-4 text-xs sm:text-sm">
             {/* Full Name Input */}

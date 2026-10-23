@@ -23,7 +23,12 @@ if ('serviceWorker' in navigator && import.meta.env.DEV) {
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     {isValidClerkKey ? (
-      <ClerkProvider publishableKey={PUBLISHABLE_KEY} afterSignOutUrl="/">
+      <ClerkProvider 
+        publishableKey={PUBLISHABLE_KEY} 
+        afterSignOutUrl="/"
+        signInFallbackRedirectUrl="/dashboard"
+        signUpFallbackRedirectUrl="/dashboard"
+      >
         <App />
       </ClerkProvider>
     ) : (

@@ -27,7 +27,7 @@ const PARSING_STEPS = [
 const PARSING_TIPS = [
   "Gemini 2.5 Flash extracts quantified achievements to boost your ATS match rate.",
   "Your document structure is preserved into 9 modular sections ready for instant editing.",
-  "InstaRepo compiles dual outputs: Overleaf LaTeX source and interactive web portfolios.",
+  "InstaRepo generates both clean LaTeX/PDF resumes and an interactive web portfolio.",
   "Pro Tip: Customizing skills to match job descriptions increases interview callbacks by 3.2x."
 ];
 

@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom';
-import { useUser, useAuth } from '@clerk/clerk-react';
+import React, { useState, useEffect, Suspense } from 'react';
+import { NavLink, Outlet, useNavigate, Link, useLocation } from 'react-router-dom';
+import { useUser, useAuth, useClerk, UserButton } from '@clerk/clerk-react';
 import {
   Menu,
   X,
@@ -17,6 +17,42 @@ import {
 } from 'lucide-react';
 import api, { getAuthHeaders } from '../api';
 import ThemeToggle from './ThemeToggle';
+import UniqueLoadingState from './UniqueLoadingState';
+import ErrorBoundary from './ErrorBoundary';
+import { preloadAllDashboardRoutes } from '../utils/routePreloader';
+
+const SECTION_TITLES = {
+  '/dashboard': 'Overview',
+  '/dashboard/resume': 'AI Resume Builder',
+  '/dashboard/portfolio': 'Portfolio Generator',
+  '/dashboard/cover-letter': 'Cover Letter Writer',
+  '/dashboard/ats': 'ATS Score Evaluator',
+  '/dashboard/profile': 'Profile Settings',
+  '/dashboard/settings': 'System Preferences',
+  '/dashboard/support': 'Developer Support',
+};
+
+const PREFETCH_MAP = {
+  '/dashboard': () => import('../pages/DashboardOverview'),
+  '/dashboard/resume': () => import('../pages/Dashboard'),
+  '/dashboard/portfolio': () => import('../pages/PortfolioGenerator'),
+  '/dashboard/cover-letter': () => import('../pages/CoverLetterWriter'),
+  '/dashboard/ats': () => import('../pages/AtsScoreEvaluator'),
+  '/dashboard/profile': () => import('../pages/Profile'),
+  '/dashboard/settings': () => import('../pages/Settings'),
+  '/dashboard/support': () => import('../pages/Support'),
+};
+
+const handlePrefetch = (path) => {
+  if (PREFETCH_MAP[path]) {
+    try {
+      const res = PREFETCH_MAP[path]();
+      if (res && typeof res.catch === 'function') {
+        res.catch(() => {});
+      }
+    } catch (_) {}
+  }
+};
 
 const getInitials = (name) => {
   if (!name) return "U";
@@ -35,10 +71,14 @@ const sidebarItems = [
 
 const InstaRepoDashboardLayout = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useUser();
   const { getToken } = useAuth();
+  const { signOut } = useClerk();
   const [dbUser, setDbUser] = useState(null);
   const [personalInfo, setPersonalInfo] = useState(null);
+
+  const currentSectionTitle = SECTION_TITLES[location.pathname] || 'InstaRepo Workspace';
 
   // Unified sidebar toggle state (persisted across sessions)
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
@@ -57,9 +97,31 @@ const InstaRepoDashboardLayout = () => {
   }, [isSidebarOpen]);
 
   useEffect(() => {
-    const fetchUserData = async () => {
+    preloadAllDashboardRoutes();
+  }, []);
+
+  useEffect(() => {
+    const syncAndFetchUserData = async () => {
       try {
         const headers = await getAuthHeaders(getToken);
+
+        // 1. If user is signed in with Clerk, automatically sync their Clerk profile to PostgreSQL
+        if (user) {
+          try {
+            await api.post('/auth/sync-clerk', {
+              clerk_id: user.id,
+              email: user.primaryEmailAddress?.emailAddress || `${user.id}@clerk.user`,
+              full_name: user.fullName || `${user.firstName || ''} ${user.lastName || ''}`.trim() || undefined,
+              first_name: user.firstName || undefined,
+              last_name: user.lastName || undefined,
+              image_url: user.imageUrl || undefined,
+            }, headers);
+          } catch (syncErr) {
+            console.debug('Clerk auto-sync notice:', syncErr);
+          }
+        }
+
+        // 2. Fetch latest user & profile from database
         const [meRes, profileRes] = await Promise.all([
           api.get('/auth/me', headers).catch(() => null),
           api.get('/profile', headers).catch(() => null)
@@ -75,11 +137,17 @@ const InstaRepoDashboardLayout = () => {
         console.error('Error fetching dashboard user session:', err);
       }
     };
-    fetchUserData();
-  }, []);
 
-  const handleSignOut = () => {
+    syncAndFetchUserData();
+  }, [user]);
+
+  const handleSignOut = async () => {
     localStorage.removeItem('token');
+    try {
+      if (typeof signOut === 'function') {
+        await signOut();
+      }
+    } catch (_) {}
     navigate('/');
   };
 
@@ -107,10 +175,10 @@ const InstaRepoDashboardLayout = () => {
             )}
           </button>
 
-          <Link to="/dashboard" className="flex items-center gap-3 group">
+          <Link to="/" className="flex items-center gap-2.5 group cursor-pointer" title="Go to Landing Page (Home)">
             <img src="/favicon.png" alt="InstaRepo Logo" className="w-7 h-7 rounded-lg object-contain shadow-xs shrink-0 group-hover:scale-105 transition-transform duration-200" />
             <div className="flex items-center gap-2">
-              <span className="font-bold text-base text-zinc-900 dark:text-white tracking-tight">InstaRepo</span>
+              <span className="font-bold text-base text-zinc-900 dark:text-white tracking-tight group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">InstaRepo</span>
               <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-indigo-50 dark:bg-zinc-900 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-zinc-800">
                 Workspace
               </span>
@@ -177,6 +245,8 @@ const InstaRepoDashboardLayout = () => {
                   key={item.path}
                   to={item.path}
                   end={item.end}
+                  onMouseEnter={() => handlePrefetch(item.path)}
+                  onFocus={() => handlePrefetch(item.path)}
                   className={({ isActive }) =>
                     `flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-xl transition-all ${
                       isActive
@@ -196,6 +266,8 @@ const InstaRepoDashboardLayout = () => {
           <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800/80 space-y-1 mt-auto">
             <NavLink
               to="/dashboard/profile"
+              onMouseEnter={() => handlePrefetch('/dashboard/profile')}
+              onFocus={() => handlePrefetch('/dashboard/profile')}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3.5 py-2 text-sm rounded-xl transition-all cursor-pointer ${
                   isActive
@@ -209,6 +281,8 @@ const InstaRepoDashboardLayout = () => {
             </NavLink>
             <NavLink
               to="/dashboard/settings"
+              onMouseEnter={() => handlePrefetch('/dashboard/settings')}
+              onFocus={() => handlePrefetch('/dashboard/settings')}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3.5 py-2 text-sm rounded-xl transition-all cursor-pointer ${
                   isActive
@@ -222,6 +296,8 @@ const InstaRepoDashboardLayout = () => {
             </NavLink>
             <NavLink
               to="/dashboard/support"
+              onMouseEnter={() => handlePrefetch('/dashboard/support')}
+              onFocus={() => handlePrefetch('/dashboard/support')}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3.5 py-2 text-sm rounded-xl transition-all cursor-pointer ${
                   isActive
@@ -235,6 +311,17 @@ const InstaRepoDashboardLayout = () => {
             </NavLink>
             <div className="px-3.5 pt-3 pb-1 text-xs font-medium text-zinc-500 dark:text-zinc-400 truncate w-full block font-mono" title={userEmail}>
               {userEmail}
+            </div>
+            <div className="px-3.5 pt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+              Developed by{" "}
+              <a
+                href="https://gsaikowshik.is-a.dev/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-zinc-800 dark:text-zinc-200 hover:underline"
+              >
+                GANDIKOTA SAIKOWSHIK
+              </a>
             </div>
           </div>
         </aside>
@@ -324,6 +411,17 @@ const InstaRepoDashboardLayout = () => {
                 <div className="px-3.5 pt-2 text-xs font-mono text-zinc-500 dark:text-zinc-400 truncate">
                   {userEmail}
                 </div>
+                <div className="px-3.5 pt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                  Developed by{" "}
+                  <a
+                    href="https://gsaikowshik.is-a.dev/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-zinc-800 dark:text-zinc-200 hover:underline"
+                  >
+                    GANDIKOTA SAIKOWSHIK
+                  </a>
+                </div>
               </div>
             </aside>
           </div>
@@ -335,7 +433,13 @@ const InstaRepoDashboardLayout = () => {
             isSidebarOpen ? 'md:ml-64' : 'md:ml-0'
           }`}
         >
-          <Outlet />
+          <ErrorBoundary>
+            <Suspense fallback={<UniqueLoadingState variant="inline" sectionName={currentSectionTitle} />}>
+              <div key={location.pathname} className="animate-section-enter min-h-full">
+                <Outlet />
+              </div>
+            </Suspense>
+          </ErrorBoundary>
         </main>
       </div>
     </div>

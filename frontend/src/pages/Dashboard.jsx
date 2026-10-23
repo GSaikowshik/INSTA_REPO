@@ -31,6 +31,8 @@ import {
 import GitHubRepoImporterModal, { GithubIcon } from '../components/dashboard/GitHubRepoImporterModal';
 import AtsKeywordTracker from '../components/dashboard/AtsKeywordTracker';
 import AiParsingModal from '../components/dashboard/AiParsingModal';
+import UniqueLoadingState, { ensureVisualWindow } from '../components/UniqueLoadingState';
+import { getCachedItem, setCachedItem, clearCachedItem } from '../utils/workspaceCache';
 
 const defaultParsedData = {
   personal_info: {
@@ -54,6 +56,102 @@ const defaultParsedData = {
   leadership: [],
   additional_info: [],
   additionalInfo: [],
+};
+
+export const mapBackendDataToProfile = (content) => {
+  if (!content) return defaultParsedData;
+  const mappedExperience = (content.experience || content.experiences || []).map(exp => {
+    const rawBullets = exp.bulletPoints || exp.highlights || (Array.isArray(exp.description) ? exp.description : (exp.description ? exp.description.split('\n') : [])) || [];
+    const bullets = Array.isArray(rawBullets) ? rawBullets : [rawBullets];
+    return {
+      ...exp,
+      bulletPoints: bullets,
+      highlights: bullets,
+      description: bullets,
+    };
+  });
+
+  const loadedPersonal = {
+    ...defaultParsedData.personal_info,
+    ...(content.personal_info || {}),
+  };
+  const loadedSummary = loadedPersonal.summary || content.summary || loadedPersonal.bio || '';
+  loadedPersonal.summary = loadedSummary;
+
+  return {
+    personal_info: loadedPersonal,
+    summary: loadedSummary,
+    experience: mappedExperience,
+    experiences: mappedExperience,
+    education: content.education || [],
+    skills: content.skills || [],
+    projects: (content.projects || []).map(proj => {
+      const rawBullets = proj.bulletPoints || proj.highlights || proj.bullet_points || (Array.isArray(proj.description) ? proj.description : (proj.description ? proj.description.split('\n') : [])) || [];
+      const bullets = Array.isArray(rawBullets) ? rawBullets : [rawBullets];
+      return {
+        ...proj,
+        bulletPoints: bullets,
+        highlights: bullets,
+        description: bullets,
+      };
+    }),
+    certifications: (content.certifications || []).map(c => {
+      const link = c.credential_url || c.link || c.url || c.credentialUrl || '';
+      return {
+        ...c,
+        name: c.name || c.title || '',
+        title: c.name || c.title || '',
+        issuer: c.issuer || c.organization || '',
+        credential_url: link,
+        link,
+        url: link,
+        credentialUrl: link,
+      };
+    }),
+    achievements: (content.achievements || []).map(ach => {
+      const title = typeof ach === 'string' ? ach : (ach.title || ach.name || '');
+      const rawBullets = (typeof ach === 'object' && ach !== null)
+        ? (ach.bulletPoints || ach.highlights || ach.bullet_points || (Array.isArray(ach.description) ? ach.description : (ach.description ? String(ach.description).split('\n') : [])))
+        : [];
+      const bullets = Array.isArray(rawBullets) ? rawBullets : (rawBullets ? [rawBullets] : []);
+      return {
+        ...(typeof ach === 'object' ? ach : {}),
+        title,
+        bulletPoints: bullets,
+        highlights: bullets,
+        description: bullets,
+      };
+    }),
+    leadership: (content.leadership || []).map(lead => {
+      const rawBullets = lead.bulletPoints || lead.highlights || lead.bullet_points || (Array.isArray(lead.description) ? lead.description : (lead.description ? lead.description.split('\n') : [])) || [];
+      const bullets = Array.isArray(rawBullets) ? rawBullets : [rawBullets];
+      return {
+        ...lead,
+        startDate: lead.startDate || lead.start_date || '',
+        start_date: lead.startDate || lead.start_date || '',
+        endDate: lead.endDate || lead.end_date || '',
+        end_date: lead.endDate || lead.end_date || '',
+        bulletPoints: bullets,
+        highlights: bullets,
+        description: bullets,
+      };
+    }),
+    additional_info: (Array.isArray(content.additional_info || content.additionalInfo) ? (content.additional_info || content.additionalInfo) : ((content.additional_info || content.additionalInfo) ? [content.additional_info || content.additionalInfo] : [])).map(item => {
+      const category = typeof item === 'object' ? (item.category || item.label || item.name || 'Additional Details') : 'Details';
+      const rawBullets = (typeof item === 'object' && item !== null)
+        ? (item.bulletPoints || item.highlights || item.bullet_points || (Array.isArray(item.details) ? item.details : (Array.isArray(item.description) ? item.description : ((item.details || item.description) ? String(item.details || item.description).split('\n') : []))))
+        : [String(item)];
+      const bullets = Array.isArray(rawBullets) ? rawBullets : [rawBullets];
+      return {
+        ...(typeof item === 'object' ? item : {}),
+        category,
+        bulletPoints: bullets,
+        highlights: bullets,
+        details: bullets,
+        description: bullets,
+      };
+    }),
+  };
 };
 
 const Dashboard = () => {
@@ -87,6 +185,7 @@ const Dashboard = () => {
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [pendingDraft, setPendingDraft] = useState(null);
   const isInitialLoad = useRef(true);
+  const hasLoadedInitialData = useRef(false);
 
   const handleRestoreDraft = () => {
     if (!pendingDraft) return;
@@ -194,7 +293,33 @@ const Dashboard = () => {
 
   // Fetch current user profile or specific resume on mount
   const fetchProfile = async () => {
-    setLoading(true);
+    // 1. Instant Cache Hydration: If cached data exists, populate immediately with 0ms delay
+    if (!resumeIdParam) {
+      const cached = getCachedItem('profile');
+      if (cached && cached.parsed_data) {
+        setProfileData(mapBackendDataToProfile(cached.parsed_data));
+        if (cached.parsed_data.sectionOrder && Array.isArray(cached.parsed_data.sectionOrder) && cached.parsed_data.sectionOrder.length > 0) {
+          setSectionOrder(cached.parsed_data.sectionOrder);
+        }
+        setLoading(false);
+      } else {
+        setLoading(true);
+      }
+    } else {
+      const cachedResume = getCachedItem(`resume_${resumeIdParam}`);
+      if (cachedResume && cachedResume.content) {
+        setCurrentResumeId(cachedResume.id);
+        setResumeTitle(cachedResume.title || "Untitled Resume");
+        setProfileData(mapBackendDataToProfile(cachedResume.content));
+        if (cachedResume.content.sectionOrder && Array.isArray(cachedResume.content.sectionOrder) && cachedResume.content.sectionOrder.length > 0) {
+          setSectionOrder(cachedResume.content.sectionOrder);
+        }
+        setLoading(false);
+      } else {
+        setLoading(true);
+      }
+    }
+
     try {
       const headers = await getAuthHeaders(getToken);
 
@@ -202,104 +327,13 @@ const Dashboard = () => {
         try {
           const res = await api.get(`/resumes/${resumeIdParam}`, headers);
           if (res.data) {
+            setCachedItem(`resume_${resumeIdParam}`, res.data);
             setCurrentResumeId(res.data.id);
             setResumeTitle(res.data.title || "Untitled Resume");
             if (res.data.content) {
-              const content = res.data.content;
-              const mappedExperience = (content.experience || content.experiences || []).map(exp => {
-                const rawBullets = exp.bulletPoints || exp.highlights || (Array.isArray(exp.description) ? exp.description : (exp.description ? exp.description.split('\n') : [])) || [];
-                const bullets = Array.isArray(rawBullets) ? rawBullets : [rawBullets];
-                return {
-                  ...exp,
-                  bulletPoints: bullets,
-                  highlights: bullets,
-                  description: bullets,
-                };
-              });
-
-              const loadedPersonal = {
-                ...defaultParsedData.personal_info,
-                ...(content.personal_info || {}),
-              };
-              const loadedSummary = loadedPersonal.summary || content.summary || loadedPersonal.bio || '';
-              loadedPersonal.summary = loadedSummary;
-
-              setProfileData({
-                personal_info: loadedPersonal,
-                summary: loadedSummary,
-                experience: mappedExperience,
-                experiences: mappedExperience,
-                education: content.education || [],
-                skills: content.skills || [],
-                projects: (content.projects || []).map(proj => {
-                  const rawBullets = proj.bulletPoints || proj.highlights || proj.bullet_points || (Array.isArray(proj.description) ? proj.description : (proj.description ? proj.description.split('\n') : [])) || [];
-                  const bullets = Array.isArray(rawBullets) ? rawBullets : [rawBullets];
-                  return {
-                    ...proj,
-                    bulletPoints: bullets,
-                    highlights: bullets,
-                    description: bullets,
-                  };
-                }),
-                certifications: (content.certifications || []).map(c => {
-                  const link = c.credential_url || c.link || c.url || c.credentialUrl || '';
-                  return {
-                    ...c,
-                    name: c.name || c.title || '',
-                    title: c.name || c.title || '',
-                    issuer: c.issuer || c.organization || '',
-                    credential_url: link,
-                    link,
-                    url: link,
-                    credentialUrl: link,
-                  };
-                }),
-                achievements: (content.achievements || []).map(ach => {
-                  const title = typeof ach === 'string' ? ach : (ach.title || ach.name || '');
-                  const rawBullets = (typeof ach === 'object' && ach !== null)
-                    ? (ach.bulletPoints || ach.highlights || ach.bullet_points || (Array.isArray(ach.description) ? ach.description : (ach.description ? String(ach.description).split('\n') : [])))
-                    : [];
-                  const bullets = Array.isArray(rawBullets) ? rawBullets : (rawBullets ? [rawBullets] : []);
-                  return {
-                    ...(typeof ach === 'object' ? ach : {}),
-                    title,
-                    bulletPoints: bullets,
-                    highlights: bullets,
-                    description: bullets,
-                  };
-                }),
-                leadership: (content.leadership || []).map(lead => {
-                  const rawBullets = lead.bulletPoints || lead.highlights || lead.bullet_points || (Array.isArray(lead.description) ? lead.description : (lead.description ? lead.description.split('\n') : [])) || [];
-                  const bullets = Array.isArray(rawBullets) ? rawBullets : [rawBullets];
-                  return {
-                    ...lead,
-                    startDate: lead.startDate || lead.start_date || '',
-                    start_date: lead.startDate || lead.start_date || '',
-                    endDate: lead.endDate || lead.end_date || '',
-                    end_date: lead.endDate || lead.end_date || '',
-                    bulletPoints: bullets,
-                    highlights: bullets,
-                    description: bullets,
-                  };
-                }),
-                additional_info: (Array.isArray(content.additional_info || content.additionalInfo) ? (content.additional_info || content.additionalInfo) : ((content.additional_info || content.additionalInfo) ? [content.additional_info || content.additionalInfo] : [])).map(item => {
-                  const category = typeof item === 'object' ? (item.category || item.label || item.name || 'Additional Details') : 'Details';
-                  const rawBullets = (typeof item === 'object' && item !== null)
-                    ? (item.bulletPoints || item.highlights || item.bullet_points || (Array.isArray(item.details) ? item.details : (Array.isArray(item.description) ? item.description : ((item.details || item.description) ? String(item.details || item.description).split('\n') : []))))
-                    : [String(item)];
-                  const bullets = Array.isArray(rawBullets) ? rawBullets : [rawBullets];
-                  return {
-                    ...(typeof item === 'object' ? item : {}),
-                    category,
-                    bulletPoints: bullets,
-                    highlights: bullets,
-                    details: bullets,
-                    description: bullets,
-                  };
-                }),
-              });
-              if (content.sectionOrder && Array.isArray(content.sectionOrder) && content.sectionOrder.length > 0) {
-                setSectionOrder(content.sectionOrder);
+              setProfileData(mapBackendDataToProfile(res.data.content));
+              if (res.data.content.sectionOrder && Array.isArray(res.data.content.sectionOrder) && res.data.content.sectionOrder.length > 0) {
+                setSectionOrder(res.data.content.sectionOrder);
               }
               setLoading(false);
               return;
@@ -310,124 +344,12 @@ const Dashboard = () => {
         }
       }
 
-      let response;
-      try {
-        response = await api.get('/profile', headers);
-      } catch (err) {
-        if (err?.response?.status === 401) {
-          try {
-            const devRes = await api.post('/auth/dev-login');
-            if (devRes?.data?.access_token) {
-              localStorage.setItem('token', devRes.data.access_token);
-              response = await api.get('/profile', {
-                headers: { Authorization: `Bearer ${devRes.data.access_token}` }
-              });
-            } else {
-              throw err;
-            }
-          } catch (_) {
-            throw err;
-          }
-        } else {
-          throw err;
-        }
-      }
+      const response = await api.get('/profile', headers);
       if (response && response.data && response.data.parsed_data) {
-        const parsedData = response.data.parsed_data;
-        const mappedExperience = (parsedData.experience || parsedData.experiences || []).map(exp => {
-          const rawBullets = exp.bulletPoints || exp.highlights || (Array.isArray(exp.description) ? exp.description : (exp.description ? exp.description.split('\n') : [])) || [];
-          const bullets = Array.isArray(rawBullets) ? rawBullets : [rawBullets];
-          return {
-            ...exp,
-            bulletPoints: bullets,
-            highlights: bullets,
-            description: bullets,
-          };
-        });
-
-        const loadedPersonal = {
-          ...defaultParsedData.personal_info,
-          ...(parsedData.personal_info || {}),
-        };
-        const loadedSummary = loadedPersonal.summary || parsedData.summary || loadedPersonal.bio || '';
-        loadedPersonal.summary = loadedSummary;
-
-        setProfileData({
-          personal_info: loadedPersonal,
-          summary: loadedSummary,
-          experience: mappedExperience,
-          experiences: mappedExperience,
-          education: parsedData.education || [],
-          skills: parsedData.skills || [],
-          projects: (parsedData.projects || []).map(proj => {
-            const rawBullets = proj.bulletPoints || proj.highlights || proj.bullet_points || (Array.isArray(proj.description) ? proj.description : (proj.description ? proj.description.split('\n') : [])) || [];
-            const bullets = Array.isArray(rawBullets) ? rawBullets : [rawBullets];
-            return {
-              ...proj,
-              bulletPoints: bullets,
-              highlights: bullets,
-              description: bullets,
-            };
-          }),
-          certifications: (parsedData.certifications || []).map(c => {
-            const link = c.credential_url || c.link || c.url || c.credentialUrl || '';
-            return {
-              ...c,
-              name: c.name || c.title || '',
-              title: c.name || c.title || '',
-              issuer: c.issuer || c.organization || '',
-              credential_url: link,
-              link,
-              url: link,
-              credentialUrl: link,
-            };
-          }),
-          achievements: (parsedData.achievements || []).map(ach => {
-            const title = typeof ach === 'string' ? ach : (ach.title || ach.name || '');
-            const rawBullets = (typeof ach === 'object' && ach !== null)
-              ? (ach.bulletPoints || ach.highlights || ach.bullet_points || (Array.isArray(ach.description) ? ach.description : (ach.description ? String(ach.description).split('\n') : [])))
-              : [];
-            const bullets = Array.isArray(rawBullets) ? rawBullets : (rawBullets ? [rawBullets] : []);
-            return {
-              ...(typeof ach === 'object' ? ach : {}),
-              title,
-              bulletPoints: bullets,
-              highlights: bullets,
-              description: bullets,
-            };
-          }),
-          leadership: (parsedData.leadership || []).map(lead => {
-            const rawBullets = lead.bulletPoints || lead.highlights || lead.bullet_points || (Array.isArray(lead.description) ? lead.description : (lead.description ? lead.description.split('\n') : [])) || [];
-            const bullets = Array.isArray(rawBullets) ? rawBullets : [rawBullets];
-            return {
-              ...lead,
-              startDate: lead.startDate || lead.start_date || '',
-              start_date: lead.startDate || lead.start_date || '',
-              endDate: lead.endDate || lead.end_date || '',
-              end_date: lead.endDate || lead.end_date || '',
-              bulletPoints: bullets,
-              highlights: bullets,
-              description: bullets,
-            };
-          }),
-          additional_info: (Array.isArray(parsedData.additional_info || parsedData.additionalInfo) ? (parsedData.additional_info || parsedData.additionalInfo) : ((parsedData.additional_info || parsedData.additionalInfo) ? [parsedData.additional_info || parsedData.additionalInfo] : [])).map(item => {
-            const category = typeof item === 'object' ? (item.category || item.label || item.name || 'Additional Details') : 'Details';
-            const rawBullets = (typeof item === 'object' && item !== null)
-              ? (item.bulletPoints || item.highlights || item.bullet_points || (Array.isArray(item.details) ? item.details : (Array.isArray(item.description) ? item.description : ((item.details || item.description) ? String(item.details || item.description).split('\n') : []))))
-              : [String(item)];
-            const bullets = Array.isArray(rawBullets) ? rawBullets : [rawBullets];
-            return {
-              ...(typeof item === 'object' ? item : {}),
-              category,
-              bulletPoints: bullets,
-              highlights: bullets,
-              details: bullets,
-              description: bullets,
-            };
-          }),
-        });
-        if (parsedData.sectionOrder && Array.isArray(parsedData.sectionOrder) && parsedData.sectionOrder.length > 0) {
-          setSectionOrder(parsedData.sectionOrder);
+        setCachedItem('profile', response.data);
+        setProfileData(mapBackendDataToProfile(response.data.parsed_data));
+        if (response.data.parsed_data.sectionOrder && Array.isArray(response.data.parsed_data.sectionOrder) && response.data.parsed_data.sectionOrder.length > 0) {
+          setSectionOrder(response.data.parsed_data.sectionOrder);
         }
       }
     } catch (err) {
@@ -456,6 +378,8 @@ const Dashboard = () => {
   };
 
   useEffect(() => {
+    hasLoadedInitialData.current = false;
+    setHasUnsavedChanges(false);
     fetchProfile();
     // Safety watchdog to guarantee loading spinner never hangs indefinitely
     const watchdog = setTimeout(() => {
@@ -466,7 +390,11 @@ const Dashboard = () => {
 
   // Debounced Autosave to localStorage
   useEffect(() => {
-    if (isInitialLoad.current || loading) return;
+    if (loading || isInitialLoad.current) return;
+    if (!hasLoadedInitialData.current) {
+      hasLoadedInitialData.current = true;
+      return;
+    }
     setHasUnsavedChanges(true);
     const draftKey = `instarepo_resume_draft_${currentResumeId || resumeIdParam || 'new'}`;
     const timer = setTimeout(() => {
@@ -535,36 +463,12 @@ const Dashboard = () => {
 
     try {
       const authHeaders = await getAuthHeaders(getToken);
-      let response;
-      try {
-        response = await api.post('/profile/upload-resume', formData, {
-          headers: {
-            'Content-Type': 'multipart/form-data',
-            ...(authHeaders.headers || {}),
-          },
-        });
-      } catch (postErr) {
-        if (postErr?.response?.status === 401) {
-          try {
-            const devRes = await api.post('/auth/dev-login');
-            if (devRes?.data?.access_token) {
-              localStorage.setItem('token', devRes.data.access_token);
-              response = await api.post('/profile/upload-resume', formData, {
-                headers: {
-                  'Content-Type': 'multipart/form-data',
-                  Authorization: `Bearer ${devRes.data.access_token}`,
-                },
-              });
-            } else {
-              throw postErr;
-            }
-          } catch (_) {
-            throw postErr;
-          }
-        } else {
-          throw postErr;
-        }
-      }
+      const response = await api.post('/profile/upload-resume', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          ...(authHeaders.headers || {}),
+        },
+      });
 
       if (response && response.data && response.data.parsed_data) {
         const parsedData = response.data.parsed_data;
@@ -701,71 +605,73 @@ const Dashboard = () => {
     setSaving(true);
     setMessage({ type: '', text: '' });
 
-    try {
-      // Normalize skills and technologies to clean string arrays before sending to backend
-      const normalizedData = {
-        ...profileData,
-        sectionOrder,
-        skills: (profileData.skills || []).map(sk => ({
-          ...sk,
-          items: Array.isArray(sk.items)
-            ? sk.items
-            : (typeof sk.items === 'string'
-                ? sk.items.split(/[\n,]/).map(s => s.trim()).filter(Boolean)
-                : [])
-        })),
-        projects: (profileData.projects || []).map(p => ({
-          ...p,
-          technologies: Array.isArray(p.technologies)
-            ? p.technologies
-            : (typeof p.technologies === 'string'
-                ? p.technologies.split(',').map(s => s.trim()).filter(Boolean)
-                : [])
-        }))
-      };
-
-      const payloadData = cleanNullPayload(normalizedData);
-      const headers = await getAuthHeaders(getToken);
-      
-      // 1. Sync to central user profile
-      await api.put('/profile', {
-        parsed_data: payloadData,
-      }, headers).catch(() => null);
-
-      // 2. Save/Update record in /resumes DB
-      const resumeRes = await api.post('/resumes', {
-        id: currentResumeId || undefined,
-        title: resumeTitle || "Untitled Resume",
-        content: payloadData,
-      }, headers);
-
-      if (resumeRes.data && resumeRes.data.id) {
-        setCurrentResumeId(resumeRes.data.id);
-      }
-
-      const draftKey = `instarepo_resume_draft_${(resumeRes.data && resumeRes.data.id) || currentResumeId || resumeIdParam || 'new'}`;
+    await ensureVisualWindow(async () => {
       try {
-        localStorage.removeItem(draftKey);
-        localStorage.removeItem('instarepo_resume_draft_new');
-      } catch (_) {}
-      setHasUnsavedChanges(false);
-      setPendingDraft(null);
+        // Normalize skills and technologies to clean string arrays before sending to backend
+        const normalizedData = {
+          ...profileData,
+          sectionOrder,
+          skills: (profileData.skills || []).map(sk => ({
+            ...sk,
+            items: Array.isArray(sk.items)
+              ? sk.items
+              : (typeof sk.items === 'string'
+                  ? sk.items.split(/[\n,]/).map(s => s.trim()).filter(Boolean)
+                  : [])
+          })),
+          projects: (profileData.projects || []).map(p => ({
+            ...p,
+            technologies: Array.isArray(p.technologies)
+              ? p.technologies
+              : (typeof p.technologies === 'string'
+                  ? p.technologies.split(',').map(s => s.trim()).filter(Boolean)
+                  : [])
+          }))
+        };
 
-      setMessage({
-        type: 'success',
-        text: `Resume "${resumeTitle || 'Untitled Resume'}" saved successfully!`,
-      });
-    } catch (err) {
-      console.error('Error saving resume:', err);
-      const detail = err.response?.data?.detail;
-      const errorMsg = typeof detail === 'string' ? detail : (Array.isArray(detail) ? detail.map(e => e.msg || JSON.stringify(e)).join(', ') : 'Failed to save resume document.');
-      setMessage({
-        type: 'error',
-        text: errorMsg,
-      });
-    } finally {
-      setSaving(false);
-    }
+        const payloadData = cleanNullPayload(normalizedData);
+        const headers = await getAuthHeaders(getToken);
+        
+        // 1. Sync to central user profile
+        await api.put('/profile', {
+          parsed_data: payloadData,
+        }, headers).catch(() => null);
+
+        // 2. Save/Update record in /resumes DB
+        const resumeRes = await api.post('/resumes', {
+          id: currentResumeId || undefined,
+          title: resumeTitle || "Untitled Resume",
+          content: payloadData,
+        }, headers);
+
+        if (resumeRes.data && resumeRes.data.id) {
+          setCurrentResumeId(resumeRes.data.id);
+        }
+
+        const draftKey = `instarepo_resume_draft_${(resumeRes.data && resumeRes.data.id) || currentResumeId || resumeIdParam || 'new'}`;
+        try {
+          localStorage.removeItem(draftKey);
+          localStorage.removeItem('instarepo_resume_draft_new');
+        } catch (_) {}
+        setHasUnsavedChanges(false);
+        setPendingDraft(null);
+
+        setMessage({
+          type: 'success',
+          text: `Resume "${resumeTitle || 'Untitled Resume'}" saved successfully!`,
+        });
+      } catch (err) {
+        console.error('Error saving resume:', err);
+        const detail = err.response?.data?.detail;
+        const errorMsg = typeof detail === 'string' ? detail : (Array.isArray(detail) ? detail.map(e => e.msg || JSON.stringify(e)).join(', ') : 'Failed to save resume document.');
+        setMessage({
+          type: 'error',
+          text: errorMsg,
+        });
+      }
+    }, 220, 280);
+
+    setSaving(false);
   };
 
   // State Mutators for Personal Info
@@ -1152,12 +1058,11 @@ const Dashboard = () => {
 
   if (loading) {
     return (
-      <div className="min-h-[450px] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3 text-zinc-600 dark:text-zinc-400">
-          <Loader2 className="w-10 h-10 animate-spin text-indigo-600 dark:text-indigo-400" />
-          <p className="text-zinc-700 dark:text-zinc-300 text-sm font-semibold">Loading AI Resume Builder...</p>
-        </div>
-      </div>
+      <UniqueLoadingState
+        variant="inline"
+        sectionName="AI Resume Builder"
+        customMessage="Hydrating neural resume profile & parsed data..."
+      />
     );
   }
 
@@ -1188,9 +1093,9 @@ const Dashboard = () => {
 
       {/* Unsaved Local Draft Restoration Banner */}
       {pendingDraft && (
-        <div className="p-3 rounded border border-amber-300 bg-amber-50 text-amber-900 flex items-center justify-between text-xs shadow-xs shrink-0">
+        <div className="p-3 rounded border border-amber-300 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 flex items-center justify-between text-xs shadow-xs shrink-0">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
+            <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
             <span>
               <strong>Unsaved Draft Detected:</strong> We found uncommitted changes saved on{' '}
               {new Date(pendingDraft.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}{' '}
@@ -1208,7 +1113,7 @@ const Dashboard = () => {
             <button
               type="button"
               onClick={handleDiscardDraft}
-              className="px-2 py-1 text-amber-800 hover:text-amber-950 text-[11px] font-medium transition-colors cursor-pointer"
+              className="px-2 py-1 text-amber-800 dark:text-amber-300 hover:text-amber-950 dark:hover:text-amber-100 text-[11px] font-medium transition-colors cursor-pointer"
             >
               Discard
             </button>
@@ -1221,8 +1126,8 @@ const Dashboard = () => {
         <div
           className={`p-3 rounded border flex items-center justify-between text-xs shrink-0 ${
             message.type === 'error'
-              ? 'bg-rose-50 border-rose-200 text-rose-700'
-              : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+              ? 'bg-rose-50 border-rose-200 text-rose-700 dark:bg-rose-950/40 dark:border-rose-800/60 dark:text-rose-300'
+              : 'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-800/60 dark:text-emerald-300'
           }`}
         >
           <div className="flex items-center gap-2 font-medium">
@@ -1340,9 +1245,9 @@ const Dashboard = () => {
             </div>
 
             {uploading && (
-              <div className="mt-3 p-2 rounded bg-blue-50 border border-blue-200 flex items-center gap-2 animate-pulse">
+              <div className="mt-3 p-2 rounded bg-blue-50 border border-blue-200 dark:bg-blue-950/40 dark:border-blue-800/60 flex items-center gap-2 animate-pulse">
                 <Loader2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400 animate-spin shrink-0" />
-                <p className="text-[11px] font-medium text-blue-800">
+                <p className="text-[11px] font-medium text-blue-800 dark:text-blue-200">
                   Extracting profile data...
                 </p>
               </div>

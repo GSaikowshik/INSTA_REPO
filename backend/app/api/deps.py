@@ -4,6 +4,7 @@ from typing import AsyncGenerator, Optional
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -21,10 +22,10 @@ async def get_current_user(
     token: Optional[str] = Depends(oauth2_scheme)
 ) -> User:
     """
-    Validates Clerk or local JWT token and returns the authenticated User instance.
+    Validates Clerk JWT token and returns the authenticated User instance.
     If a valid Clerk user is authenticated but not yet provisioned in PostgreSQL,
     this dependency automatically creates the User and initial Profile record.
-    In local development mode, falls back to dev user if token is missing or unverified.
+    Strict production authentication: unauthenticated or invalid requests are rejected with 401.
     """
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -32,26 +33,11 @@ async def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
 
-    payload = decode_access_token(token) if token else None
+    if not token:
+        raise credentials_exception
 
-    if not token or payload is None:
-        if settings.ENVIRONMENT.lower() in ("development", "local", "dev", "test"):
-            # Provide or auto-provision local default dev user so development and testing never block
-            result = await db.execute(select(User).where(User.email == "test@instarepo.me"))
-            dev_user = result.scalar_one_or_none()
-            if not dev_user:
-                dev_user = User(
-                    email="test@instarepo.me",
-                    clerk_id="dev_user_local",
-                    is_active=True
-                )
-                db.add(dev_user)
-                await db.flush()
-                profile = Profile(user_id=dev_user.id, parsed_data=default_parsed_data())
-                db.add(profile)
-                await db.commit()
-                await db.refresh(dev_user)
-            return dev_user
+    payload = decode_access_token(token)
+    if payload is None:
         raise credentials_exception
 
     sub: Optional[str] = payload.get("sub")
@@ -87,22 +73,42 @@ async def get_current_user(
     if user is None:
         email = (user_email or f"{sub}@clerk.user").lower()
         logger.info(f"Auto-provisioning missing DB User & Profile for Clerk user sub={sub}")
-        
-        user = User(
-            clerk_id=sub,
-            email=email,
-            is_active=True
-        )
-        db.add(user)
-        await db.flush()  # Populate user.id
+        try:
+            user = User(
+                clerk_id=sub,
+                email=email,
+                is_active=True
+            )
+            db.add(user)
+            await db.flush()  # Populate user.id
 
-        profile = Profile(
-            user_id=user.id,
-            parsed_data=default_parsed_data()
-        )
-        db.add(profile)
-        await db.commit()
-        await db.refresh(user)
+            profile = Profile(
+                user_id=user.id,
+                parsed_data=default_parsed_data()
+            )
+            db.add(profile)
+            await db.commit()
+            await db.refresh(user)
+        except IntegrityError:
+            await db.rollback()
+            # Concurrently provisioned by another parallel request: re-fetch cleanly
+            stmt = select(User).where((User.clerk_id == sub) | (User.email == email))
+            result = await db.execute(stmt)
+            user = result.scalars().first()
+            if not user:
+                raise
+
+    # Ensure profile exists for this user
+    if user:
+        try:
+            prof_stmt = select(Profile).where(Profile.user_id == user.id)
+            prof_res = await db.execute(prof_stmt)
+            if not prof_res.scalar_one_or_none():
+                user_prof = Profile(user_id=user.id, parsed_data=default_parsed_data())
+                db.add(user_prof)
+                await db.commit()
+        except IntegrityError:
+            await db.rollback()
 
     if not user.is_active:
         raise HTTPException(

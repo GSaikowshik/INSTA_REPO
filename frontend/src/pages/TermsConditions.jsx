@@ -9,9 +9,7 @@ const TermsConditions = () => {
       {/* Header */}
       <header className="h-14 border-b border-zinc-200 bg-white sticky top-0 z-50 px-4 sm:px-8 flex items-center justify-between shadow-xs">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="w-6 h-6 bg-zinc-900 text-white rounded flex items-center justify-center font-semibold text-xs">
-            IR
-          </div>
+          <img src="/favicon.png" alt="InstaRepo Logo" className="w-6 h-6 rounded-md object-contain" />
           <span className="font-semibold text-sm text-zinc-900 tracking-tight">InstaRepo</span>
         </Link>
 
@@ -102,14 +100,14 @@ const TermsConditions = () => {
             <span className="font-bold text-slate-900">InstaRepo</span>
             <span className="hidden md:inline text-slate-300">•</span>
             <span className="max-w-[280px] md:max-w-none text-balance">
-              &copy; 2026 Developed by{" "}
+              &copy; {new Date().getFullYear()} Developed by{" "}
               <a 
-                href="https://www.linkedin.com/in/gandikotasaikowshik/" 
+                href="https://gsaikowshik.is-a.dev/" 
                 target="_blank" 
                 rel="noopener noreferrer" 
-                className="text-blue-500 hover:text-blue-600 hover:underline font-medium transition-colors"
+                className="text-blue-500 hover:text-blue-600 hover:underline font-semibold transition-colors"
               >
-                Gandikota Sai Kowshik
+                GANDIKOTA SAIKOWSHIK
               </a>
               . All rights reserved.
             </span>

@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useAuth, useClerk, SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from '@clerk/clerk-react';
 import api from '../api';
 import {
   FileText,
@@ -17,10 +18,10 @@ import {
   X,
   Menu,
   ExternalLink,
-  Zap,
-  Loader2
+  Zap
 } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
+import { prefetchRoute } from '../utils/routePreloader';
 
 // Original Brand InstaRepo Logo Mark
 function InstaRepoLogo({ className = "w-8 h-8" }) {
@@ -103,25 +104,37 @@ const ATS_DEMO_ROLES = [
 
 export default function LandingPage() {
   const navigate = useNavigate();
-  const hasLocalToken = !!localStorage.getItem('token');
+  const [searchParams] = useSearchParams();
+  const { isSignedIn } = useAuth();
+  const { signOut, openSignIn, openSignUp } = useClerk();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isLoggingIn, setIsLoggingIn] = useState(false);
 
-  const handleQuickLogin = async () => {
-    setIsLoggingIn(true);
-    try {
-      const response = await api.post('/auth/dev-login');
-      if (response.data && response.data.access_token) {
-        localStorage.setItem('token', response.data.access_token);
-        navigate('/dashboard');
-      }
-    } catch (err) {
-      console.error('Quick login error:', err);
-      navigate('/auth');
-    } finally {
-      setIsLoggingIn(false);
+  // Automatically redirect authenticated users straight into the workspace
+  useEffect(() => {
+    if (isSignedIn) {
+      navigate('/dashboard');
     }
+  }, [isSignedIn, navigate]);
+
+  // Automatically trigger Clerk modal popup if redirected from a protected route
+  useEffect(() => {
+    if (isSignedIn) return;
+    const redirectOpts = { forceRedirectUrl: '/dashboard', fallbackRedirectUrl: '/dashboard' };
+    if (searchParams.get('sign_in') === 'true' && typeof openSignIn === 'function') {
+      openSignIn(redirectOpts);
+    } else if (searchParams.get('sign_up') === 'true' && typeof openSignUp === 'function') {
+      openSignUp(redirectOpts);
+    }
+  }, [searchParams, isSignedIn, openSignIn, openSignUp]);
+
+  const handleSignOut = async () => {
+    try {
+      if (typeof signOut === 'function') {
+        await signOut();
+      }
+    } catch (_) {}
+    navigate('/');
   };
 
   // Video / Product Showcase state
@@ -203,91 +216,72 @@ export default function LandingPage() {
           }`}
         >
           <div className="h-16 px-4 sm:px-6 flex items-center justify-between">
-            {/* Logo */}
-            <Link to="/" className="flex items-center gap-3 group shrink-0">
+            {/* Logo - Navigates to Landing Page */}
+            <Link to="/" className="flex items-center gap-2.5 group shrink-0" title="InstaRepo Home">
               <InstaRepoLogo className="w-8 h-8" />
-              <div className="flex items-center gap-2">
-                <span className="font-extrabold tracking-tight text-zinc-900 dark:text-white text-lg">InstaRepo</span>
-                <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-indigo-50 dark:bg-zinc-800/90 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/20">
-                  Dual-Engine
-                </span>
-              </div>
+              <span className="font-extrabold tracking-tight text-zinc-900 dark:text-white text-lg">InstaRepo</span>
             </Link>
 
-            {/* Desktop Pill Nav Links */}
-            <nav className="hidden md:flex items-center gap-1.5 text-sm text-zinc-600 dark:text-zinc-300 font-semibold">
-              <a
-                href="#showcase"
-                className="px-3.5 py-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-all"
-              >
-                Showcase
-              </a>
+            {/* Desktop Simplified Nav Links: Features, Compare, FAQs */}
+            <nav className="hidden md:flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300 font-semibold">
               <a
                 href="#features"
-                className="px-3.5 py-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-all"
+                className="px-4 py-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-all"
               >
                 Features
               </a>
               <a
-                href="#ats-simulator"
-                className="px-3.5 py-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-all"
-              >
-                ATS Matcher
-              </a>
-              <a
-                href="#templates"
-                className="px-3.5 py-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-all"
-              >
-                Templates
-              </a>
-              <a
                 href="#comparison"
-                className="px-3.5 py-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-all"
+                className="px-4 py-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-all"
               >
                 Compare
               </a>
               <a
                 href="#faq"
-                className="px-3.5 py-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-all"
+                className="px-4 py-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-all"
               >
-                FAQ
+                FAQs
               </a>
             </nav>
 
-            {/* Right Action / Auth Button / Theme Switcher */}
+            {/* Right Action / Auth: Sign In, Sign Out, or Register */}
             <div className="hidden md:flex items-center gap-3">
               <ThemeToggle />
 
-              {hasLocalToken ? (
-                <Link
-                  to="/dashboard"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 text-sm font-bold hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-all shadow-md hover:scale-[1.02]"
-                >
-                  Dashboard <ArrowRight className="w-4 h-4" />
-                </Link>
-              ) : (
+              <SignedIn>
                 <div className="flex items-center gap-2.5">
                   <Link
-                    to="/auth"
-                    className="text-sm font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white px-3.5 py-2 rounded-full transition-colors"
+                    to="/dashboard"
+                    onMouseEnter={() => prefetchRoute('/dashboard')}
+                    onFocus={() => prefetchRoute('/dashboard')}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 text-xs sm:text-sm font-bold hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-all shadow-md hover:scale-[1.02]"
                   >
-                    Sign In
+                    Dashboard <ArrowRight className="w-4 h-4" />
                   </Link>
-                  <button
-                    type="button"
-                    onClick={handleQuickLogin}
-                    disabled={isLoggingIn}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 text-sm font-bold hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-all shadow-md hover:scale-[1.02] cursor-pointer disabled:opacity-50"
-                  >
-                    {isLoggingIn ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Zap className="w-4 h-4 fill-amber-400 text-amber-500" />
-                    )}
-                    1-Click Test Login
-                  </button>
+                  <UserButton afterSignOutUrl="/" />
                 </div>
-              )}
+              </SignedIn>
+
+              <SignedOut>
+                <div className="flex items-center gap-2">
+                  <SignInButton mode="modal" forceRedirectUrl="/dashboard" fallbackRedirectUrl="/dashboard">
+                    <button
+                      type="button"
+                      className="text-xs sm:text-sm font-semibold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white px-3.5 py-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                    >
+                      Sign In
+                    </button>
+                  </SignInButton>
+                  <SignUpButton mode="modal" forceRedirectUrl="/dashboard" fallbackRedirectUrl="/dashboard">
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold transition-all shadow-sm hover:scale-[1.02] cursor-pointer"
+                    >
+                      Register
+                    </button>
+                  </SignUpButton>
+                </div>
+              </SignedOut>
             </div>
 
             {/* Mobile Hamburger */}
@@ -307,72 +301,59 @@ export default function LandingPage() {
           {mobileMenuOpen && (
             <div className="md:hidden border-t border-zinc-200 dark:border-zinc-800/80 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-2xl rounded-b-3xl px-6 py-6 space-y-3 shadow-2xl transition-colors">
               <a
-                href="#showcase"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-base font-semibold text-zinc-700 dark:text-zinc-200 hover:text-indigo-600 dark:hover:text-white py-2"
-              >
-                Product Showcase
-              </a>
-              <a
                 href="#features"
                 onClick={() => setMobileMenuOpen(false)}
                 className="block text-base font-semibold text-zinc-700 dark:text-zinc-200 hover:text-indigo-600 dark:hover:text-white py-2"
               >
-                Dual Generation Features
-              </a>
-              <a
-                href="#ats-simulator"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-base font-semibold text-zinc-700 dark:text-zinc-200 hover:text-indigo-600 dark:hover:text-white py-2"
-              >
-                ATS Match Simulator
-              </a>
-              <a
-                href="#templates"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-base font-semibold text-zinc-700 dark:text-zinc-200 hover:text-indigo-600 dark:hover:text-white py-2"
-              >
-                14+ Templates & Portfolios
+                Features
               </a>
               <a
                 href="#comparison"
                 onClick={() => setMobileMenuOpen(false)}
                 className="block text-base font-semibold text-zinc-700 dark:text-zinc-200 hover:text-indigo-600 dark:hover:text-white py-2"
               >
-                Comparison Matrix
+                Compare
+              </a>
+              <a
+                href="#faq"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block text-base font-semibold text-zinc-700 dark:text-zinc-200 hover:text-indigo-600 dark:hover:text-white py-2"
+              >
+                FAQs
               </a>
               <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800 flex flex-col gap-3">
-                {hasLocalToken ? (
+                <SignedIn>
                   <Link
                     to="/dashboard"
+                    onClick={() => setMobileMenuOpen(false)}
                     className="w-full text-center py-3 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-bold text-sm shadow-md"
                   >
                     Go to Dashboard
                   </Link>
-                ) : (
-                  <>
+                  <div className="flex items-center justify-center py-1">
+                    <UserButton afterSignOutUrl="/" />
+                  </div>
+                </SignedIn>
+                <SignedOut>
+                  <SignInButton mode="modal" forceRedirectUrl="/dashboard" fallbackRedirectUrl="/dashboard">
                     <button
                       type="button"
-                      onClick={handleQuickLogin}
-                      disabled={isLoggingIn}
-                      className="w-full py-3 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-bold text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-                    >
-                      {isLoggingIn ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <Zap className="w-4 h-4 fill-amber-400 text-amber-500" />
-                      )}
-                      1-Click Test Login
-                    </button>
-                    <Link
-                      to="/auth"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-center py-2.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-sm font-semibold"
+                      className="w-full text-center py-2.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-sm font-semibold cursor-pointer"
                     >
-                      Sign In with Email
-                    </Link>
-                  </>
-                )}
+                      Sign In
+                    </button>
+                  </SignInButton>
+                  <SignUpButton mode="modal" forceRedirectUrl="/dashboard" fallbackRedirectUrl="/dashboard">
+                    <button
+                      type="button"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full text-center py-3 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-md cursor-pointer"
+                    >
+                      Register (Create Free Account)
+                    </button>
+                  </SignUpButton>
+                </SignedOut>
               </div>
             </div>
           )}
@@ -382,60 +363,63 @@ export default function LandingPage() {
       {/* --- HERO SECTION --- */}
       <section className="relative z-10 pt-36 pb-16 md:pt-44 md:pb-24 text-center px-4 max-w-5xl mx-auto">
         <Reveal>
-          {/* Dual Engine Announcement Pill */}
-          <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full text-xs sm:text-sm font-mono bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-700/70 text-zinc-700 dark:text-zinc-200 mb-6 shadow-sm dark:shadow-md hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-zinc-600 dark:text-zinc-300">Dual-Engine Release · Generate</span>
-            <span className="font-bold text-zinc-900 dark:text-white">Both Resumes & Portfolios</span>
+          {/* Announcement Pill */}
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-zinc-100 dark:bg-zinc-800/80 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700/70 mb-6 shadow-xs">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span>Create your Resume & Portfolio in one place</span>
           </div>
         </Reveal>
 
         <Reveal delay={100}>
           {/* Hero Headline */}
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-zinc-900 dark:text-white mb-6 leading-[1.15] max-w-4xl mx-auto">
-            Generate both an ATS-proof resume and a live developer portfolio.
+            Build your resume and portfolio in minutes.
           </h1>
         </Reveal>
 
         <Reveal delay={200}>
           {/* Subtitle */}
           <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-300 max-w-2xl mx-auto mb-8 font-normal leading-relaxed">
-            InstaRepo turns your experience and GitHub repositories into <span className="text-zinc-900 dark:text-zinc-100 font-semibold">both recruiter-vetted resumes</span> (LaTeX & Vector PDF) and <span className="text-zinc-900 dark:text-zinc-100 font-semibold">deployed interactive portfolios</span> in under 60 seconds.
+            Create clean, ATS-ready resumes and a personal portfolio website from your work experience and projects.
           </p>
         </Reveal>
 
         <Reveal delay={300}>
-          {/* Dual CTAs */}
+          {/* Action CTAs */}
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <button
-              type="button"
-              onClick={hasLocalToken ? () => navigate('/dashboard') : handleQuickLogin}
-              disabled={isLoggingIn}
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base transition-all shadow-xl hover:shadow-indigo-500/30 hover:scale-[1.02] cursor-pointer disabled:opacity-50"
-            >
-              {isLoggingIn ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  Entering Workspace...
-                </>
-              ) : (
-                <>
-                  {hasLocalToken ? 'Open Dashboard Workspace' : '1-Click Free Workspace Access'}
+            {isSignedIn ? (
+              <button
+                type="button"
+                onClick={() => navigate('/dashboard')}
+                onMouseEnter={() => prefetchRoute('/dashboard')}
+                onFocus={() => prefetchRoute('/dashboard')}
+                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base transition-all shadow-xl hover:shadow-indigo-500/30 hover:scale-[1.02] cursor-pointer"
+              >
+                <span>Open Dashboard</span>
+                <ArrowRight className="w-5 h-5" />
+              </button>
+            ) : (
+              <SignUpButton mode="modal" forceRedirectUrl="/dashboard" fallbackRedirectUrl="/dashboard">
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base transition-all shadow-xl hover:shadow-indigo-500/30 hover:scale-[1.02] cursor-pointer"
+                >
+                  <span>Get Started Free</span>
                   <ArrowRight className="w-5 h-5" />
-                </>
-              )}
-            </button>
+                </button>
+              </SignUpButton>
+            )}
             <a
               href="#showcase"
               className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 font-semibold text-base hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-all shadow-md"
             >
               <Play className="w-4 h-4 fill-current text-indigo-600 dark:text-indigo-400" />
-              Watch Dual-Engine Demo
+              Watch Demo
             </a>
           </div>
 
           <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mt-6">
-            ✓ Overleaf LaTeX & Vector PDF &nbsp;·&nbsp; ✓ Live Web Portfolio &nbsp;·&nbsp; ✓ 100% Free Tier
+            ✓ PDF & LaTeX Downloads &nbsp;·&nbsp; ✓ Web Portfolio &nbsp;·&nbsp; ✓ Free to Use
           </p>
         </Reveal>
       </section>
@@ -464,7 +448,7 @@ export default function LandingPage() {
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                   }`}
                 >
-                  ⚡ Dual Generation
+                  Overview
                 </button>
                 <button
                   onClick={() => setActiveTab('parser')}
@@ -474,7 +458,7 @@ export default function LandingPage() {
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                   }`}
                 >
-                  Resume Ingestion
+                  Resume Builder
                 </button>
                 <button
                   onClick={() => setActiveTab('ats')}
@@ -494,7 +478,7 @@ export default function LandingPage() {
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                   }`}
                 >
-                  Web Portfolio
+                  Portfolio
                 </button>
               </div>
             </div>
@@ -677,7 +661,7 @@ export default function LandingPage() {
                     >
                       {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
                     </button>
-                    <span className="text-xs sm:text-sm font-mono text-zinc-200 font-semibold">InstaRepo Dual Walkthrough</span>
+                    <span className="text-xs sm:text-sm font-mono text-zinc-200 font-semibold">InstaRepo Overview</span>
                   </div>
                   <button
                     onClick={handleFullscreen}
@@ -692,16 +676,16 @@ export default function LandingPage() {
         </Reveal>
       </section>
 
-      {/* --- CORE FEATURES: BOTH RESUME & PORTFOLIO ENGINE --- */}
+      {/* --- CORE FEATURES --- */}
       <section id="features" className="max-w-6xl mx-auto px-4 py-20 border-t border-zinc-200 dark:border-zinc-900 transition-colors">
         <Reveal>
           <div className="max-w-2xl mb-14">
-            <span className="text-xs sm:text-sm font-mono font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Dual Generation</span>
+            <span className="text-xs sm:text-sm font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Features</span>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white mt-2 mb-3">
-              Generate both in parallel. Never duplicate work.
+              Everything you need for job applications.
             </h2>
             <p className="text-zinc-600 dark:text-zinc-400 text-base sm:text-lg leading-relaxed">
-              Why build your resume in one tool and your developer portfolio in another? InstaRepo connects to your career history and GitHub to build both simultaneously.
+              Create an ATS-friendly resume and a personal portfolio website from your experience and projects.
             </p>
           </div>
         </Reveal>
@@ -714,9 +698,9 @@ export default function LandingPage() {
                 <div className="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-zinc-800 flex items-center justify-center text-indigo-600 dark:text-indigo-400 mb-5">
                   <FileText className="w-5 h-5" />
                 </div>
-                <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-2.5">1. ATS Resume Generation</h3>
+                <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-2.5">1. Resume Builder</h3>
                 <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-5">
-                  Extract messy PDFs or enter experience once. Generate 14+ recruiter-tested resumes formatted for ATS scanners.
+                  Import an existing PDF or fill out your details once. Export clean, ATS-tested resumes ready for recruiters.
                 </p>
               </div>
               <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800/60 flex items-center justify-between text-xs font-mono font-bold text-zinc-500">
@@ -733,7 +717,7 @@ export default function LandingPage() {
                 <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-zinc-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-5">
                   <Globe className="w-5 h-5" />
                 </div>
-                <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-2.5">2. Web Portfolio Generation</h3>
+                <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-2.5">2. Portfolio Generator</h3>
                 <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-5">
                   Turn your resume and GitHub repositories into a responsive personal portfolio with interactive project showcases.
                 </p>
@@ -752,14 +736,14 @@ export default function LandingPage() {
                 <div className="w-11 h-11 rounded-2xl bg-amber-50 dark:bg-zinc-800 flex items-center justify-center text-amber-600 dark:text-amber-400 mb-5">
                   <BarChart3 className="w-5 h-5" />
                 </div>
-                <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-2.5">3. Live ATS Match Diagnostics</h3>
+                <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-2.5">3. ATS Keyword Matcher</h3>
                 <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-5">
-                  Compare your resume against any job description in real-time. Instantly see missing technical keywords and advice.
+                  Compare your resume against any job description in real-time. Instantly see missing keywords and suggestions.
                 </p>
               </div>
               <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800/60 flex items-center justify-between text-xs font-mono font-bold text-zinc-500">
-                <span>Keyword density</span>
-                <span className="text-amber-600 dark:text-zinc-300">Live score</span>
+                <span>Keyword Check</span>
+                <span className="text-amber-600 dark:text-zinc-300">Instant Score</span>
               </div>
             </div>
           </Reveal>
@@ -771,14 +755,14 @@ export default function LandingPage() {
                 <div className="w-11 h-11 rounded-2xl bg-violet-50 dark:bg-zinc-800 flex items-center justify-center text-violet-600 dark:text-violet-400 mb-5">
                   <FileCode2 className="w-5 h-5" />
                 </div>
-                <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-2.5">4. Overleaf & LaTeX Source</h3>
+                <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-2.5">4. Export LaTeX & PDF</h3>
                 <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-5">
-                  Download 100% clean, compilable LaTeX code or standard vector PDF. Full ownership with zero platform lock-in.
+                  Download clean LaTeX source code (.tex) or standard PDF. Easy to edit, save, or compile on Overleaf.
                 </p>
               </div>
               <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800/60 flex items-center justify-between text-xs font-mono font-bold text-zinc-500">
-                <span>Zero lock-in</span>
-                <span className="text-violet-600 dark:text-zinc-300">Pure .tex code</span>
+                <span>Overleaf Ready</span>
+                <span className="text-violet-600 dark:text-zinc-300">Clean .tex & PDF</span>
               </div>
             </div>
           </Reveal>
@@ -1094,24 +1078,26 @@ export default function LandingPage() {
               Free to use. Export clean LaTeX, test your ATS score, and deploy your personal portfolio in under 2 minutes.
             </p>
             <div className="pt-2">
-              <button
-                type="button"
-                onClick={hasLocalToken ? () => navigate('/dashboard') : handleQuickLogin}
-                disabled={isLoggingIn}
-                className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base transition-all shadow-xl hover:shadow-indigo-500/30 hover:scale-[1.02] cursor-pointer disabled:opacity-50"
-              >
-                {isLoggingIn ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    Entering Workspace...
-                  </>
-                ) : (
-                  <>
-                    {hasLocalToken ? 'Go to Dashboard' : '1-Click Free Workspace Access'}
+              {isSignedIn ? (
+                <button
+                  type="button"
+                  onClick={() => navigate('/dashboard')}
+                  className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base transition-all shadow-xl hover:shadow-indigo-500/30 hover:scale-[1.02] cursor-pointer"
+                >
+                  <span>Go to Dashboard</span>
+                  <ArrowRight className="w-5 h-5" />
+                </button>
+              ) : (
+                <SignUpButton mode="modal" forceRedirectUrl="/dashboard" fallbackRedirectUrl="/dashboard">
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base transition-all shadow-xl hover:shadow-indigo-500/30 hover:scale-[1.02] cursor-pointer"
+                  >
+                    <span>Get Started Free</span>
                     <ArrowRight className="w-5 h-5" />
-                  </>
-                )}
-              </button>
+                  </button>
+                </SignUpButton>
+              )}
             </div>
           </div>
         </Reveal>
@@ -1120,10 +1106,24 @@ export default function LandingPage() {
       {/* --- MINIMAL FOOTER --- */}
       <footer className="border-t border-zinc-200 dark:border-zinc-900 py-10 px-4 text-sm font-medium text-zinc-500 dark:text-zinc-400 transition-colors">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-5">
-          <div className="flex items-center gap-3">
-            <InstaRepoLogo className="w-6 h-6" />
-            <span className="text-zinc-900 dark:text-zinc-200 font-bold font-sans">InstaRepo</span>
-            <span>© {new Date().getFullYear()}</span>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-center sm:text-left">
+            <div className="flex items-center gap-2">
+              <InstaRepoLogo className="w-6 h-6" />
+              <span className="text-zinc-900 dark:text-zinc-200 font-bold font-sans">InstaRepo</span>
+              <span>© {new Date().getFullYear()}</span>
+            </div>
+            <span className="hidden sm:inline text-zinc-300 dark:text-zinc-700">•</span>
+            <span>
+              Developed by{" "}
+              <a
+                href="https://gsaikowshik.is-a.dev/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-zinc-900 dark:text-zinc-100 font-semibold hover:underline transition-colors"
+              >
+                GANDIKOTA SAIKOWSHIK
+              </a>
+            </span>
           </div>
 
           <div className="flex items-center gap-7">

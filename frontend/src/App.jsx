@@ -4,6 +4,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import InstaRepoDashboardLayout from './components/InstaRepoDashboardLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import ErrorBoundary from './components/ErrorBoundary';
+import UniqueLoadingState from './components/UniqueLoadingState';
 
 const LandingPage = lazy(() => import('./pages/LandingPage'));
 const Auth = lazy(() => import('./pages/Auth'));
@@ -18,14 +19,46 @@ const Profile = lazy(() => import('./pages/Profile'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const TermsConditions = lazy(() => import('./pages/TermsConditions'));
 
+// Pre-warm dashboard section chunks so route transitions are near-instantaneous (0ms latency)
+const prewarmRoutes = () => {
+  if (typeof window === 'undefined') return;
+  const lazyImports = [
+    () => import('./pages/DashboardOverview'),
+    () => import('./pages/Dashboard'),
+    () => import('./pages/PortfolioGenerator'),
+    () => import('./pages/CoverLetterWriter'),
+    () => import('./pages/AtsScoreEvaluator'),
+    () => import('./pages/Profile'),
+    () => import('./pages/Settings'),
+    () => import('./pages/Support'),
+  ];
+
+  const runWarmup = () => {
+    lazyImports.forEach((fn) => {
+      try {
+        const res = fn();
+        if (res && typeof res.catch === 'function') {
+          res.catch(() => {});
+        }
+      } catch (_) {}
+    });
+  };
+
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(runWarmup, { timeout: 2000 });
+  } else {
+    setTimeout(runWarmup, 800);
+  }
+};
+
 const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-zinc-100 dark:bg-[#09090b]">
-    <div className="w-8 h-8 border-3 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-  </div>
+  <UniqueLoadingState variant="fullscreen" sectionName="InstaRepo Workspace" />
 );
 
 function App() {
   useEffect(() => {
+    prewarmRoutes();
+
     // Only schedule reminder if browser notifications were previously granted by user
     if ('Notification' in window && Notification.permission === 'granted') {
       const timer = setInterval(() => {

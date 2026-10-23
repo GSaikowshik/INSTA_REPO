@@ -91,6 +91,8 @@ class AdditionalInfoSchema(BaseModel):
     bullet_points: Optional[list[str]] = Field(default_factory=list)
 
 class ParsedDataSchema(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
     personal_info: Optional[PersonalInfoSchema] = Field(default_factory=PersonalInfoSchema)
     experiences: Optional[list[ExperienceItemSchema]] = Field(default_factory=list)
     experience: Optional[list[ExperienceItemSchema]] = Field(default_factory=list)
@@ -101,6 +103,8 @@ class ParsedDataSchema(BaseModel):
     achievements: Optional[list[Any]] = Field(default_factory=list)
     leadership: Optional[list[Any]] = Field(default_factory=list)
     additional_info: Optional[Union[list[Any], dict[str, Any]]] = Field(default_factory=list)
+    sectionOrder: Optional[list[str]] = Field(default_factory=list)
+    section_order: Optional[list[str]] = Field(default_factory=list)
 
 class ProfileCreate(BaseModel):
     parsed_data: Optional[ParsedDataSchema] = None

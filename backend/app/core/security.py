@@ -50,11 +50,17 @@ def hash_password(password: str) -> str:
     hashed = bcrypt.hashpw(pwd_bytes, salt)
     return hashed.decode("utf-8")
 
-def verify_password(plain_password: str, hashed_password: str) -> bool:
-    """Verifies a plain password against a bcrypt hashed password."""
-    pwd_bytes = plain_password.encode("utf-8")
-    hash_bytes = hashed_password.encode("utf-8")
-    return bcrypt.checkpw(pwd_bytes, hash_bytes)
+def verify_password(plain_password: str, hashed_password: Optional[str]) -> bool:
+    """Verifies a plain password against a bcrypt hashed password, safely handling None or empty hashes."""
+    if not hashed_password or not plain_password:
+        return False
+    try:
+        pwd_bytes = plain_password.encode("utf-8")
+        hash_bytes = hashed_password.encode("utf-8")
+        return bcrypt.checkpw(pwd_bytes, hash_bytes)
+    except Exception as e:
+        logger.warning(f"Password verification encountered error: {e}")
+        return False
 
 def create_access_token(subject: Any, expires_delta: Optional[timedelta] = None) -> str:
     """Generates a signed JWT access token for local authentication (HS256)."""

@@ -1,6 +1,7 @@
 import asyncio
 import sys
 import jwt
+from app.core.config import settings
 from app.core.security import create_access_token, decode_access_token
 from app.core.database import AsyncSessionLocal
 from app.api.deps import get_current_user
@@ -15,10 +16,13 @@ async def test_auth_flows():
     assert local_payload is not None
     assert local_payload.get("sub") == "12345678-1234-5678-1234-567812345678"
 
-    # 2. Test mock Clerk RS256 token decoding
-    # Create unverified RS256 token structure as Clerk emits
+    # 2. Test mock token decoding
     clerk_user_id = "user_clerk_auth_test_8888"
-    mock_clerk_token = jwt.encode({"sub": clerk_user_id, "email": "clerk_auth_test@example.com"}, "secret", algorithm="HS256")
+    mock_clerk_token = jwt.encode(
+        {"sub": clerk_user_id, "email": "clerk_auth_test@example.com"},
+        settings.SECRET_KEY,
+        algorithm="HS256"
+    )
     
     clerk_payload = decode_access_token(mock_clerk_token)
     print("Clerk token decoded payload:", clerk_payload)

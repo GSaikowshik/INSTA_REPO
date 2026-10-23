@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth, useUser } from '@clerk/clerk-react';
 import api, { getAuthHeaders } from '../api';
 import { compressImageToWebP } from '../utils/imageCompressor';
+import UniqueLoadingState from '../components/UniqueLoadingState';
 import { 
   User as UserIcon, 
   Mail, 
@@ -95,6 +96,9 @@ const Profile = () => {
     if (!fullName.trim()) {
       errors.fullName = 'Full name is required.';
     }
+    if (email && email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      errors.email = 'Please enter a valid email address.';
+    }
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
   };
@@ -133,16 +137,21 @@ const Profile = () => {
       const headers = await getAuthHeaders(getToken);
 
       // 1. Send PUT to /users/me
-      await api.put('/users/me', {
+      const cleanEmail = email && email.trim() ? email.trim() : undefined;
+      const userPayload = {
         name: fullName,
-        email: email,
         title: title,
         bio: bio,
         github_url: githubUrl,
         linkedin_url: linkedinUrl,
         website_url: websiteUrl,
         photo_url: photoUrl
-      }, headers);
+      };
+      if (cleanEmail) {
+        userPayload.email = cleanEmail;
+      }
+
+      await api.put('/users/me', userPayload, headers);
 
       // 2. Also fetch existing profile structure & sync to /profile
       const profileRes = await api.get('/profile', headers).catch(() => null);
@@ -153,7 +162,7 @@ const Profile = () => {
           personal_info: {
             ...existingData.personal_info,
             full_name: fullName,
-            email: email,
+            email: cleanEmail || existingData.personal_info?.email || '',
             title: title,
             summary: bio,
             github_url: githubUrl,
@@ -232,10 +241,7 @@ const Profile = () => {
       )}
 
       {isLoading ? (
-        <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl py-12 flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-500 gap-2 shadow-sm transition-colors">
-          <Loader2 className="w-6 h-6 animate-spin text-indigo-600 dark:text-indigo-400" />
-          <span className="text-xs sm:text-sm font-medium">Loading profile management hub...</span>
-        </div>
+        <UniqueLoadingState variant="skeleton" sectionName="Profile Settings" />
       ) : (
         <form onSubmit={handleSaveProfile} noValidate className="space-y-6 text-xs sm:text-sm">
           

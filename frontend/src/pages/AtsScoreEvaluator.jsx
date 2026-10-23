@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@clerk/clerk-react';
 import api, { getAuthHeaders } from '../api';
 import { BarChart3, Loader2, Check, X, ShieldAlert, Terminal, ArrowRight } from 'lucide-react';
+import { ensureVisualWindow } from '../components/UniqueLoadingState';
 
 
 const getScoreStatus = (score) => {
@@ -54,8 +55,9 @@ const ScoreDonutRing = ({ score }) => {
         <path
           d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
           fill="none"
-          stroke="#e2e8f0"
+          stroke="currentColor"
           strokeWidth="3"
+          className="text-zinc-200 dark:text-zinc-800"
         />
         {/* Foreground Score Dash Circle */}
         <path
@@ -69,7 +71,7 @@ const ScoreDonutRing = ({ score }) => {
         />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">
-        <span className="font-sans font-bold text-lg text-slate-900">{score}%</span>
+        <span className="font-sans font-bold text-lg text-zinc-900 dark:text-white">{score}%</span>
       </div>
     </div>
   );
@@ -146,7 +148,7 @@ const AtsScoreEvaluator = () => {
 
     // 4. Map to strict UI schema & evaluate match against candidate profile
     const userSkills = profData?.skills?.flatMap((s) => (Array.isArray(s.items) ? s.items : [])) || [];
-    const experiences = profData?.experiences || [];
+    const experiences = profData?.experiences || profData?.experience || [];
     const summary = profData?.personal_info?.summary || '';
     const expText = experiences.map((ex) => `${ex.role || ''} ${ex.company || ''} ${ex.description || ''}`).join(' ');
     const fullProfileText = `${summary} ${expText} ${userSkills.join(' ')}`.toLowerCase();
@@ -203,31 +205,33 @@ const AtsScoreEvaluator = () => {
 
     setIsEvaluating(true);
 
-    try {
-      const headers = await getAuthHeaders(getToken);
-      // Call backend API endpoint /profile/evaluate-ats if available
-      const response = await api.post('/profile/evaluate-ats', {
-        jobDescription: jobDescription,
-        resumeData: profile || {},
-      }, headers);
+    await ensureVisualWindow(async () => {
+      try {
+        const headers = await getAuthHeaders(getToken);
+        // Call backend API endpoint /profile/evaluate-ats if available
+        const response = await api.post('/profile/evaluate-ats', {
+          jobDescription: jobDescription,
+          resumeData: profile || {},
+        }, headers);
 
-      if (response.data && Array.isArray(response.data.technicalKeywords) && response.data.technicalKeywords.length > 0) {
-        const aiData = response.data;
-        setAuditData({
-          score: typeof aiData.score === 'number' ? aiData.score : 0,
-          targetStack: aiData.targetStack || 'Software Engineering',
-          technicalKeywords: Array.isArray(aiData.technicalKeywords) ? aiData.technicalKeywords : [],
-          formatting: Array.isArray(aiData.formatting) ? aiData.formatting : [],
-          actionItems: Array.isArray(aiData.actionItems) ? aiData.actionItems : [],
-        });
-      } else {
+        if (response.data && Array.isArray(response.data.technicalKeywords) && response.data.technicalKeywords.length > 0) {
+          const aiData = response.data;
+          setAuditData({
+            score: typeof aiData.score === 'number' ? aiData.score : 0,
+            targetStack: aiData.targetStack || 'Software Engineering',
+            technicalKeywords: Array.isArray(aiData.technicalKeywords) ? aiData.technicalKeywords : [],
+            formatting: Array.isArray(aiData.formatting) ? aiData.formatting : [],
+            actionItems: Array.isArray(aiData.actionItems) ? aiData.actionItems : [],
+          });
+        } else {
+          runAudit(profile, jobDescription);
+        }
+      } catch (error) {
         runAudit(profile, jobDescription);
       }
-    } catch (error) {
-      runAudit(profile, jobDescription);
-    } finally {
-      setIsEvaluating(false);
-    }
+    }, 220, 280);
+
+    setIsEvaluating(false);
   };
 
   const status = getScoreStatus(auditData.score);
@@ -420,7 +424,8 @@ const AtsScoreEvaluator = () => {
             {auditData.actionItems.length > 0 ? (
               <div className="space-y-3.5">
                 {auditData.actionItems.map((item, idx) => {
-                  const isHigh = item.priority && item.priority.toUpperCase().includes('HIGH');
+                  const isHigh = (item?.priority || '').toUpperCase().includes('HIGH');
+                  const priorityText = item?.priority || 'MEDIUM';
                   return (
                     <div
                       key={idx}
@@ -436,7 +441,7 @@ const AtsScoreEvaluator = () => {
                               : 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-500/30'
                           }`}
                         >
-                          {item.priority.includes('PRIORITY') ? item.priority : `${item.priority} Priority`}
+                          {(priorityText || '').toUpperCase().includes('PRIORITY') ? priorityText : `${priorityText} Priority`}
                         </span>
                         <span className="text-xs font-mono text-zinc-400">TICKET-0{idx + 1}</span>
                       </div>

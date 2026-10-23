@@ -102,6 +102,7 @@ async def _handle_user_created(data: Dict[str, Any], db: AsyncSession) -> None:
     first_name = data.get("first_name") or ""
     last_name = data.get("last_name") or ""
     full_name = f"{first_name} {last_name}".strip()
+    image_url = data.get("image_url") or ""
 
     if not clerk_id or not primary_email:
         logger.warning(f"user.created skipped: missing clerk_id ({clerk_id}) or email ({primary_email})")
@@ -137,6 +138,8 @@ async def _handle_user_created(data: Dict[str, Any], db: AsyncSession) -> None:
         if full_name:
             parsed["personal_info"]["full_name"] = full_name
         parsed["personal_info"]["email"] = primary_email
+        if image_url:
+            parsed["personal_info"]["photo_url"] = image_url
         profile = Profile(
             user_id=user.id,
             parsed_data=parsed
@@ -148,6 +151,8 @@ async def _handle_user_created(data: Dict[str, Any], db: AsyncSession) -> None:
         if full_name and not personal.get("full_name"):
             personal["full_name"] = full_name
         personal["email"] = primary_email
+        if image_url and not personal.get("photo_url"):
+            personal["photo_url"] = image_url
         parsed["personal_info"] = personal
         profile.parsed_data = parsed
         db.add(profile)
@@ -166,6 +171,7 @@ async def _handle_user_updated(data: Dict[str, Any], db: AsyncSession) -> None:
     first_name = data.get("first_name") or ""
     last_name = data.get("last_name") or ""
     full_name = f"{first_name} {last_name}".strip()
+    image_url = data.get("image_url") or ""
 
     if not clerk_id:
         logger.warning("user.updated skipped: missing clerk_id")
@@ -199,6 +205,8 @@ async def _handle_user_updated(data: Dict[str, Any], db: AsyncSession) -> None:
                 personal["full_name"] = full_name
             if primary_email:
                 personal["email"] = primary_email.lower()
+            if image_url:
+                personal["photo_url"] = image_url
             parsed["personal_info"] = personal
             profile.parsed_data = parsed
             db.add(profile)

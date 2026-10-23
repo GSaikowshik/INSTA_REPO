@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '@clerk/clerk-react';
 import api, { getAuthHeaders } from '../api';
+import { getCachedItem, setCachedItem } from '../utils/workspaceCache';
 import { Sparkles, Copy, Download, Check, Loader2, FileText } from 'lucide-react';
 import { useReactToPrint } from 'react-to-print';
+import { ensureVisualWindow } from '../components/UniqueLoadingState';
 
 const CoverLetterWriter = () => {
   const { getToken } = useAuth();
@@ -19,19 +21,31 @@ const CoverLetterWriter = () => {
   const documentRef = useRef(null);
 
   useEffect(() => {
+    // 1. Instant Cache Hydration
+    const rawCached = getCachedItem('profile');
+    const cached = rawCached?.parsed_data || rawCached;
+    if (cached) {
+      setProfile(cached);
+      generateLetterText(cached, companyName, jobTitle, jobDescription);
+    }
+
     const fetchProfile = async () => {
       try {
         const headers = await getAuthHeaders(getToken);
         const response = await api.get('/profile', headers);
-        if (response.data && response.data.parsed_data) {
-          setProfile(response.data.parsed_data);
-          generateLetterText(response.data.parsed_data, companyName, jobTitle, jobDescription);
-        } else {
+        const resolvedData = response?.data?.parsed_data || response?.data;
+        if (resolvedData && (resolvedData.personal_info || resolvedData.experiences || resolvedData.skills)) {
+          setProfile(resolvedData);
+          setCachedItem('profile', response.data);
+          generateLetterText(resolvedData, companyName, jobTitle, jobDescription);
+        } else if (!cached) {
           generateLetterText(null, companyName, jobTitle, jobDescription);
         }
       } catch (err) {
         console.error('Error loading profile for cover letter:', err);
-        generateLetterText(null, companyName, jobTitle, jobDescription);
+        if (!cached) {
+          generateLetterText(null, companyName, jobTitle, jobDescription);
+        }
       }
     };
     fetchProfile();
@@ -43,7 +57,7 @@ const CoverLetterWriter = () => {
     const email = personal.email || 'alex.morgan@example.com';
     const phone = personal.phone || '+1 (555) 019-2834';
     const location = personal.location || 'San Francisco, CA';
-    const experiences = profData?.experiences || [];
+    const experiences = profData?.experiences || profData?.experience || [];
     const skillsList = profData?.skills?.flatMap((s) => (Array.isArray(s.items) ? s.items : [])) || [];
     const topSkills = skillsList.slice(0, 5).join(', ') || 'React, Node.js, Python, TypeScript, REST APIs';
 
@@ -86,26 +100,28 @@ ${name}`;
     e.preventDefault();
     setGenerating(true);
 
-    try {
-      const headers = await getAuthHeaders(getToken);
-      const response = await api.post('/profile/generate-cover-letter', {
-        companyName: companyName,
-        jobTitle: jobTitle,
-        jobDescription: jobDescription,
-        resumeData: profile || {},
-      }, headers);
+    await ensureVisualWindow(async () => {
+      try {
+        const headers = await getAuthHeaders(getToken);
+        const response = await api.post('/profile/generate-cover-letter', {
+          companyName: companyName,
+          jobTitle: jobTitle,
+          jobDescription: jobDescription,
+          resumeData: profile || {},
+        }, headers);
 
-      if (response.data && response.data.coverLetterText) {
-        setCoverLetterText(response.data.coverLetterText);
-      } else {
+        if (response.data && response.data.coverLetterText) {
+          setCoverLetterText(response.data.coverLetterText);
+        } else {
+          generateLetterText(profile, companyName, jobTitle, jobDescription);
+        }
+      } catch (err) {
+        console.error('Error generating AI cover letter, using fallback:', err);
         generateLetterText(profile, companyName, jobTitle, jobDescription);
       }
-    } catch (err) {
-      console.error('Error generating AI cover letter, using fallback:', err);
-      generateLetterText(profile, companyName, jobTitle, jobDescription);
-    } finally {
-      setGenerating(false);
-    }
+    }, 220, 280);
+
+    setGenerating(false);
   };
 
   const handleCopy = async () => {
