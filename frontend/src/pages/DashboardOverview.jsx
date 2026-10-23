@@ -153,7 +153,7 @@ const DashboardOverview = () => {
     <div className="max-w-7xl mx-auto space-y-8 font-sans text-zinc-900 dark:text-zinc-100 pb-12 animate-section-enter">
       
       {/* Radiant Bento Welcome Hero */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-900/90 via-zinc-900 to-zinc-950 text-white p-7 sm:p-9 border border-indigo-500/30 shadow-[0_20px_50px_rgba(79,70,229,0.18)]">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-indigo-900/90 via-zinc-900 to-zinc-950 text-white p-5 sm:p-8 border border-indigo-500/30 shadow-[0_20px_50px_rgba(79,70,229,0.18)]">
         {/* Subtle Ambient Radial Lighting */}
         <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-indigo-500/20 via-violet-500/15 to-transparent rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />

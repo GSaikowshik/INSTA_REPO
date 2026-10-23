@@ -767,7 +767,7 @@ const PortfolioGenerator = () => {
   const additionalInfo = data.additionalInfo || data.additional_info || [];
 
   return (
-    <div className={`space-y-6 bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 min-h-[calc(100vh-80px)] transition-colors ${isPreviewMode ? 'p-0 sm:p-4' : 'p-6'}`}>
+    <div className="space-y-6 text-zinc-900 dark:text-zinc-100 w-full max-w-full overflow-x-hidden transition-colors">
       {/* Dynamic Live Preview Frosted Blur Overlay with Candidate Name Display */}
       {isPreviewMode && (
         <>
@@ -827,25 +827,25 @@ const PortfolioGenerator = () => {
       {!isPreviewMode && (
         isOptionsCollapsed ? (
           /* Sleek Collapsed HUD Mode */
-          <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 px-5 border border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/90 backdrop-blur-xl rounded-2xl shadow-sm transition-all duration-300">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3 sm:px-5 border border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/90 backdrop-blur-xl rounded-2xl shadow-sm transition-all duration-300 w-full max-w-full">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               <AvatarImage 
                 src={personal.photo_url} 
                 name={personal.full_name} 
                 sizeClass="w-9 h-9 shrink-0" 
                 onSelectFile={handleSelectFileToCrop}
               />
-              <div className="flex items-center gap-2">
-                <span className="font-extrabold text-xs sm:text-sm text-zinc-900 dark:text-white">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <span className="font-extrabold text-xs sm:text-sm text-zinc-900 dark:text-white shrink-0">
                   Vibe #{String(currentVibe.index).padStart(3, '0')}
                 </span>
-                <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-full border border-emerald-500/20 font-bold">
+                <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-500/20 font-bold truncate max-w-[140px] sm:max-w-none">
                   {currentVibe.name}
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={fetchGeneratePortfolio}
@@ -900,7 +900,7 @@ const PortfolioGenerator = () => {
           </div>
         ) : (
           /* Full Expanded Control Panel */
-          <div className="flex flex-col gap-5 p-6 border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 rounded-3xl shadow-sm transition-all duration-300">
+          <div className="flex flex-col gap-5 p-4 sm:p-6 border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 rounded-2xl sm:rounded-3xl shadow-sm transition-all duration-300 w-full max-w-full">
             
             {/* Top Row: Identity, Naming & Minimize Button */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 w-full max-w-full overflow-hidden">
@@ -910,12 +910,12 @@ const PortfolioGenerator = () => {
                 <AvatarImage 
                   src={personal.photo_url} 
                   name={personal.full_name} 
-                  sizeClass="w-14 h-14 shrink-0" 
+                  sizeClass="w-12 h-12 sm:w-14 sm:h-14 shrink-0" 
                   onSelectFile={handleSelectFileToCrop}
                 />
                 <div className="min-w-0">
                   <h2 className="text-zinc-900 dark:text-white font-extrabold text-base sm:text-lg flex flex-wrap items-center gap-2">
-                    <span>Portfolio Architecture Engine</span>
+                    <span>Portfolio Generator</span>
                     <span className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-xs px-2.5 py-0.5 rounded-full border border-emerald-500/30 font-mono font-bold">
                       Vibe #{String(currentVibe.index).padStart(3, '0')} / 200
                     </span>
@@ -924,7 +924,7 @@ const PortfolioGenerator = () => {
                     </span>
                   </h2>
                   <p className="text-zinc-500 dark:text-zinc-400 text-xs sm:text-sm mt-0.5 font-normal">
-                    200 Adaptive Aesthetics Engine · Interactive terminal & direct email dispatch
+                    Choose from 200 themes with interactive terminal and direct contact features.
                   </p>
                 </div>
               </div>

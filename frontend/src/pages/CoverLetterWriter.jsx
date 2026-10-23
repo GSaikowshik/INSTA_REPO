@@ -165,9 +165,9 @@ ${name}`;
   });
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6 h-full p-4 sm:p-6 bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 min-h-[calc(100vh-80px)] transition-colors">
+    <div className="flex flex-col lg:flex-row gap-6 h-full w-full max-w-full text-zinc-900 dark:text-zinc-100 transition-colors">
       {/* Left Column (Input - 40% width) */}
-      <div className="w-full lg:w-[40%] bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-xl p-5 sm:p-6 flex flex-col gap-4 transition-colors">
+      <div className="w-full lg:w-[40%] bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-xl p-4 sm:p-6 flex flex-col gap-4 transition-colors">
         <div className="flex items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
           <FileText className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
           <h2 className="text-zinc-900 dark:text-white font-bold text-sm sm:text-base">Target Role Details</h2>

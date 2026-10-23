@@ -429,17 +429,17 @@ export default function LandingPage() {
         <Reveal delay={150}>
           <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-zinc-950/80 shadow-2xl overflow-hidden backdrop-blur-sm transition-colors">
             {/* Window Header */}
-            <div className="h-14 border-b border-zinc-200 dark:border-zinc-800/80 px-5 flex items-center justify-between bg-zinc-100/70 dark:bg-zinc-900/60">
+            <div className="h-14 border-b border-zinc-200 dark:border-zinc-800/80 px-3 sm:px-5 flex items-center justify-between gap-2 bg-zinc-100/70 dark:bg-zinc-900/60 overflow-x-auto custom-scrollbar">
               {/* macOS Window Controls */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <span className="w-3.5 h-3.5 rounded-full bg-rose-500/80" />
                 <span className="w-3.5 h-3.5 rounded-full bg-amber-500/80" />
                 <span className="w-3.5 h-3.5 rounded-full bg-emerald-500/80" />
-                <span className="ml-2 text-xs font-mono text-zinc-500 hidden sm:inline">instarepo.app/builder</span>
+                <span className="ml-2 text-xs font-mono text-zinc-500 hidden md:inline">instarepo.app/builder</span>
               </div>
 
               {/* Feature Tabs */}
-              <div className="flex items-center gap-1.5 bg-zinc-200/70 dark:bg-zinc-900/90 p-1.5 rounded-full border border-zinc-300/60 dark:border-zinc-800 text-xs sm:text-sm">
+              <div className="flex items-center gap-1 bg-zinc-200/70 dark:bg-zinc-900/90 p-1 rounded-full border border-zinc-300/60 dark:border-zinc-800 text-[11px] sm:text-xs shrink-0">
                 <button
                   onClick={() => setActiveTab('both')}
                   className={`px-3.5 py-1.5 rounded-full font-semibold transition-colors cursor-pointer ${
@@ -949,8 +949,8 @@ export default function LandingPage() {
         </Reveal>
 
         <Reveal delay={150}>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm border border-zinc-200 dark:border-zinc-800 rounded-3xl overflow-hidden shadow-lg">
+          <div className="overflow-x-auto pb-4 custom-scrollbar">
+            <table className="w-full min-w-[650px] text-left text-sm border border-zinc-200 dark:border-zinc-800 rounded-3xl overflow-hidden shadow-lg">
               <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 font-mono border-b border-zinc-200 dark:border-zinc-800">
                 <tr>
                   <th className="p-4 sm:p-5 font-bold">Capability</th>

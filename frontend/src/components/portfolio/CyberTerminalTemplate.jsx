@@ -71,7 +71,7 @@ export const CyberTerminalTemplate = ({ data = {}, onSelectFile, AvatarComponent
   const badgeStyle = vibe.badgeStyle || 'bg-emerald-950/80 text-emerald-300 border-emerald-500/30';
 
   return (
-    <div className={`min-h-screen ${appBg} ${textColor} font-mono text-xs selection:bg-white/20 selection:text-white p-4 sm:p-8 relative`}>
+    <div className={`min-h-screen ${appBg} ${textColor} font-mono text-xs selection:bg-white/20 selection:text-white p-4 sm:p-8 relative overflow-x-hidden`}>
       
       {/* Background Matrix Grid */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#0f172a15_1px,transparent_1px),linear-gradient(to_bottom,#0f172a15_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>

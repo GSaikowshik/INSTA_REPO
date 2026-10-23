@@ -158,13 +158,13 @@ const InstaRepoDashboardLayout = () => {
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 flex flex-col font-sans pt-16 transition-colors duration-200 selection:bg-indigo-500/30 selection:text-indigo-600 dark:selection:text-indigo-200">
       {/* Fixed Top Navigation Bar */}
-      <header className="fixed top-0 left-0 right-0 h-16 bg-white/85 dark:bg-zinc-950/85 backdrop-blur-xl border-b border-zinc-200/90 dark:border-zinc-800/80 px-4 sm:px-6 flex items-center justify-between z-40 text-zinc-900 dark:text-zinc-100 shadow-xs transition-colors">
-        <div className="flex items-center gap-3">
+      <header className="fixed top-0 left-0 right-0 h-16 bg-white/85 dark:bg-zinc-950/85 backdrop-blur-xl border-b border-zinc-200/90 dark:border-zinc-800/80 px-3 sm:px-6 flex items-center justify-between z-40 text-zinc-900 dark:text-zinc-100 shadow-xs transition-colors">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           {/* Universal Sidebar Toggle Button (See / Unsee) */}
           <button
             type="button"
             onClick={() => setIsSidebarOpen((prev) => !prev)}
-            className="p-2 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900 rounded-xl transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="p-2 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900 rounded-xl transition-colors cursor-pointer flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             aria-label={isSidebarOpen ? "Hide sidebar menu" : "Show sidebar menu"}
             title={isSidebarOpen ? "Hide sidebar menu (Unsee)" : "Show sidebar menu (See)"}
           >
@@ -175,9 +175,9 @@ const InstaRepoDashboardLayout = () => {
             )}
           </button>
 
-          <Link to="/" className="flex items-center gap-2.5 group cursor-pointer" title="Go to Landing Page (Home)">
+          <Link to="/" className="flex items-center gap-2 group cursor-pointer shrink-0" title="Go to Landing Page (Home)">
             <img src="/favicon.png" alt="InstaRepo Logo" className="w-7 h-7 rounded-lg object-contain shadow-xs shrink-0 group-hover:scale-105 transition-transform duration-200" />
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <span className="font-bold text-base text-zinc-900 dark:text-white tracking-tight group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">InstaRepo</span>
               <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-indigo-50 dark:bg-zinc-900 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-zinc-800">
                 Workspace
@@ -186,22 +186,22 @@ const InstaRepoDashboardLayout = () => {
           </Link>
         </div>
 
-        <div className="flex items-center gap-3 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {/* Theme Switcher Toggle */}
           <ThemeToggle />
 
           {/* User Profile Pill */}
           <Link
             to="/dashboard/profile"
-            className="flex items-center gap-2.5 cursor-pointer hover:opacity-90 transition-opacity p-1 rounded-lg"
+            className="flex items-center gap-2 cursor-pointer hover:opacity-90 transition-opacity p-1 rounded-lg"
             title="Manage Profile"
           >
             {displayName && (
-              <span className="text-sm font-semibold text-zinc-700 dark:text-zinc-200 hover:text-indigo-600 dark:hover:text-white hidden sm:inline transition-colors">
+              <span className="text-xs sm:text-sm font-semibold text-zinc-700 dark:text-zinc-200 hover:text-indigo-600 dark:hover:text-white hidden sm:inline max-w-[120px] truncate transition-colors">
                 {displayName}
               </span>
             )}
-            <div className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-zinc-800 border border-indigo-200 dark:border-zinc-700 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold text-xs shadow-xs">
+            <div className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-zinc-800 border border-indigo-200 dark:border-zinc-700 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
               {userInitials}
             </div>
           </Link>
@@ -210,7 +210,7 @@ const InstaRepoDashboardLayout = () => {
           <button
             type="button"
             onClick={handleSignOut}
-            className="px-3.5 py-1.5 bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer shadow-xs"
+            className="px-2.5 sm:px-3.5 py-1.5 bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer shadow-xs shrink-0"
           >
             Sign Out
           </button>
@@ -429,7 +429,7 @@ const InstaRepoDashboardLayout = () => {
 
         {/* Nested Route Main Content Area */}
         <main
-          className={`flex-1 p-5 sm:p-8 bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 min-w-0 transition-all duration-200 ease-in-out ${
+          className={`flex-1 p-3.5 sm:p-6 lg:p-8 bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 min-w-0 w-full overflow-x-hidden transition-all duration-200 ease-in-out ${
             isSidebarOpen ? 'md:ml-64' : 'md:ml-0'
           }`}
         >

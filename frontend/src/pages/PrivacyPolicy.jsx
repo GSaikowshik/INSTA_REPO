@@ -23,7 +23,7 @@ const PrivacyPolicy = () => {
       </header>
 
       {/* Main Container */}
-      <main className="max-w-3xl mx-auto py-12 px-6 space-y-8">
+      <main className="max-w-3xl mx-auto py-8 sm:py-12 px-4 sm:px-6 space-y-8">
         <div className="border-b border-zinc-200 pb-6 space-y-2">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-zinc-700 text-[11px] font-medium">
             <Shield className="w-3.5 h-3.5 text-zinc-700" />

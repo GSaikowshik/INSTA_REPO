@@ -190,10 +190,10 @@ const Profile = () => {
   const initials = getInitials(fullName || email);
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto p-4 sm:p-6 text-zinc-900 dark:text-zinc-100 font-sans transition-colors">
+    <div className="space-y-6 max-w-4xl mx-auto text-zinc-900 dark:text-zinc-100 font-sans transition-colors w-full">
       
       {/* Header Toolbar */}
-      <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors">
+      <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors">
         <div>
           <h1 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white tracking-tight flex items-center gap-2">
             <UserIcon className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />

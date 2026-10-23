@@ -238,9 +238,9 @@ const AtsScoreEvaluator = () => {
   const applicantName = profile?.personal_info?.full_name || 'Candidate';
 
   return (
-    <div className="flex flex-col gap-6 p-6 sm:p-8 bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 w-full min-h-[calc(100vh-80px)] font-sans text-sm transition-colors">
+    <div className="space-y-6 text-zinc-900 dark:text-zinc-100 w-full max-w-full font-sans text-sm transition-colors">
       {/* Top Section (The Master Scorecard) */}
-      <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-2xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 transition-colors">
+      <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-2xl p-4 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 transition-colors">
         {/* SVG Circular Donut Ring & Score Display */}
         <div className="flex items-center gap-6">
           <ScoreDonutRing score={auditData.score} />
