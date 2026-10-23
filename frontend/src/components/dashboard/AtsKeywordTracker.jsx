@@ -290,10 +290,10 @@ const ROLE_INTELLIGENCE = {
   }
 };
 
-const AtsKeywordTracker = ({ profileData = {}, onAddSkill, onAddProject }) => {
+const AtsKeywordTracker = ({ profileData = {}, onAddSkill, onAddProject, defaultExpanded = false }) => {
   const [selectedRole, setSelectedRole] = useState('Full Stack Developer');
   const [customRoleInput, setCustomRoleInput] = useState('');
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const [customKeyword, setCustomKeyword] = useState('');
   const [extraKeywords, setExtraKeywords] = useState([]);
   const [copiedProjectTitle, setCopiedProjectTitle] = useState(null);
@@ -474,8 +474,18 @@ const AtsKeywordTracker = ({ profileData = {}, onAddSkill, onAddProject }) => {
     <div className="bg-white dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-xs overflow-hidden transition-all">
       {/* Header Bar */}
       <div
+        role="button"
+        tabIndex={0}
+        aria-expanded={isExpanded}
         onClick={() => setIsExpanded(!isExpanded)}
-        className="px-4 py-3 bg-zinc-900 dark:bg-zinc-950 text-white flex items-center justify-between cursor-pointer select-none transition-colors"
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setIsExpanded(!isExpanded);
+          }
+        }}
+        title={isExpanded ? "Click to collapse ATS keyword tracker" : "Click to expand ATS keyword tracker"}
+        className="px-4 py-3 bg-zinc-900 dark:bg-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-900 text-white flex items-center justify-between cursor-pointer select-none transition-colors"
       >
         <div className="flex items-center gap-2.5 flex-wrap">
           <div className="flex items-center gap-2">
