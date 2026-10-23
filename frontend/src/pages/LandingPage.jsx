@@ -6,10 +6,6 @@ import {
   FileText,
   Globe,
   Play,
-  Pause,
-  Volume2,
-  VolumeX,
-  Maximize,
   ArrowRight,
   ChevronDown,
   FileCode2,
@@ -137,8 +133,8 @@ export default function LandingPage() {
     navigate('/');
   };
 
-  // Product Showcase state
-  const [activeTab, setActiveTab] = useState('demo'); // 'demo' | 'parser' | 'portfolio' | 'ats'
+  // Product Showcase state: 'demo' | 'parser' | 'portfolio' | 'ats'
+  const [activeTab, setActiveTab] = useState('demo');
 
   // ATS Playground state
   const [selectedRoleIndex, setSelectedRoleIndex] = useState(0);
@@ -418,18 +414,18 @@ export default function LandingPage() {
               <div className="flex items-center gap-1 bg-zinc-200/70 dark:bg-zinc-900/90 p-1 rounded-full border border-zinc-300/60 dark:border-zinc-800 text-[11px] sm:text-xs shrink-0">
                 <button
                   onClick={() => setActiveTab('demo')}
-                  className={`px-3 sm:px-3.5 py-1.5 rounded-full font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-3.5 py-1.5 rounded-full font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
                     activeTab === 'demo'
                       ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                   }`}
                 >
-                  <Play className="w-3 h-3 fill-current text-indigo-500" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   <span>Live Demo</span>
                 </button>
                 <button
                   onClick={() => setActiveTab('parser')}
-                  className={`px-3 sm:px-3.5 py-1.5 rounded-full font-semibold transition-colors cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full font-semibold transition-colors cursor-pointer ${
                     activeTab === 'parser'
                       ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -439,7 +435,7 @@ export default function LandingPage() {
                 </button>
                 <button
                   onClick={() => setActiveTab('ats')}
-                  className={`px-3 sm:px-3.5 py-1.5 rounded-full font-semibold transition-colors cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full font-semibold transition-colors cursor-pointer ${
                     activeTab === 'ats'
                       ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -449,7 +445,7 @@ export default function LandingPage() {
                 </button>
                 <button
                   onClick={() => setActiveTab('portfolio')}
-                  className={`px-3 sm:px-3.5 py-1.5 rounded-full font-semibold transition-colors cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full font-semibold transition-colors cursor-pointer ${
                     activeTab === 'portfolio'
                       ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -460,34 +456,25 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Window Body: Real GIF Player or Interactive UI Tabs */}
-            <div className="relative min-h-[360px] sm:min-h-[480px] bg-zinc-950 flex flex-col justify-between overflow-hidden">
+            {/* Window Body: Product Demo GIF Showcase & Walkthrough */}
+            <div className="relative min-h-[360px] sm:min-h-[480px] bg-zinc-50 dark:bg-zinc-950 flex flex-col justify-between">
               {activeTab === 'demo' ? (
-                <div className="relative w-full aspect-[16/10] bg-zinc-950 flex items-center justify-center overflow-hidden group">
+                <div className="relative w-full bg-zinc-950 flex flex-col items-center justify-center overflow-hidden">
                   <img
                     src="/demo.gif"
-                    alt="InstaRepo Interactive Product Demo"
-                    className="w-full h-full object-cover select-none"
+                    alt="InstaRepo AI Resume Builder & Portfolio Generator Live Demo"
+                    className="w-full h-auto object-cover object-top block"
                     loading="eager"
                   />
-                  {/* Overlay Badge */}
-                  <div className="absolute top-3 left-3 sm:top-4 sm:left-4 flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-950/80 backdrop-blur-md border border-white/10 text-white text-xs font-mono font-medium shadow-lg pointer-events-none">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                    <span>Live Workflow Demo</span>
+                  <div className="w-full bg-zinc-900/95 border-t border-zinc-800 px-4 py-2.5 flex items-center justify-between text-xs font-mono text-zinc-400">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                      <span className="text-zinc-200 font-semibold">Live Product Walkthrough</span>
+                    </div>
+                    <span className="hidden sm:inline text-zinc-500">Auto-looping Demo Recording</span>
                   </div>
-                  {/* View Full GIF Button */}
-                  <a
-                    href="/demo.gif"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 opacity-90 sm:opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900/90 text-white text-xs font-medium border border-white/20 hover:bg-zinc-800 shadow-xl"
-                  >
-                    <span>Full Screen</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
                 </div>
               ) : (
-                /* Feature Breakdown Tabs */
                 <div className="p-4 sm:p-6 md:p-8 grid md:grid-cols-12 gap-5 sm:gap-6 items-stretch">
                   {/* Left Column: Interactive Tab Preview */}
                   <div className="md:col-span-7 bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-4 sm:p-6 flex flex-col justify-between shadow-sm">
@@ -582,11 +569,11 @@ export default function LandingPage() {
 
                     <div className="p-5 rounded-2xl bg-zinc-100 dark:bg-zinc-900/30 border border-zinc-200 dark:border-zinc-800/60">
                       <div className="flex items-center justify-between text-xs font-mono text-zinc-600 dark:text-zinc-400 mb-2">
-                        <span className="font-bold">Instant 1-Click Exports</span>
-                        <span className="text-zinc-500">PDF & LaTeX</span>
+                        <span className="font-bold">Live Product Walkthrough</span>
+                        <span className="text-emerald-500 font-bold">/demo.gif</span>
                       </div>
                       <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                        Export your validated profile as compilable LaTeX (.tex), print-vector PDF, or responsive HTML portfolio.
+                        Switch to the <button type="button" onClick={() => setActiveTab('demo')} className="text-indigo-600 dark:text-indigo-400 underline font-semibold cursor-pointer">Live Demo</button> tab to view the live recording.
                       </p>
                     </div>
                   </div>
