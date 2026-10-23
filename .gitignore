@@ -19,3 +19,4 @@ backend/uploads/*
 !backend/uploads/.gitkeep
 backend/app/uploads/*
 !backend/app/uploads/.gitkeep
+uploads/
