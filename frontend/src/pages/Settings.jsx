@@ -149,7 +149,7 @@ const Settings = () => {
       )}
 
       {/* Profile Information Form Card */}
-      <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 shadow-sm space-y-5 transition-colors">
+      <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 sm:p-6 shadow-sm space-y-5 transition-colors">
         <div className="border-b border-zinc-200 dark:border-zinc-800 pb-3 flex items-center gap-2">
           <User className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
           <h2 className="text-sm font-bold text-zinc-900 dark:text-white">Profile Information</h2>
@@ -238,7 +238,7 @@ const Settings = () => {
       </div>
 
       {/* Danger Zone Section */}
-      <div className="bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50 rounded-xl p-6 shadow-sm space-y-4 transition-colors">
+      <div className="bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50 rounded-xl p-4 sm:p-6 shadow-sm space-y-4 transition-colors">
         <div className="border-b border-rose-200 dark:border-rose-900/50 pb-3 flex items-center gap-2">
           <ShieldAlert className="w-4 h-4 text-rose-600 dark:text-rose-400" />
           <h2 className="text-sm font-bold text-rose-950 dark:text-rose-200">Danger Zone</h2>
@@ -266,7 +266,7 @@ const Settings = () => {
       {/* Account Deletion Modal */}
       {isDeleteModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-4 transition-colors">
+          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl space-y-4 transition-colors">
             <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400">
               <AlertTriangle className="w-5 h-5" />
               <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">Confirm Account Deletion</h3>

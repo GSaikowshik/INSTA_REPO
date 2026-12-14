@@ -246,7 +246,7 @@ const Profile = () => {
         <form onSubmit={handleSaveProfile} noValidate className="space-y-6 text-xs sm:text-sm">
           
           {/* Avatar Section */}
-          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 shadow-sm flex flex-col sm:flex-row items-center gap-6 transition-colors">
+          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 sm:p-6 shadow-sm flex flex-col sm:flex-row items-center gap-5 sm:gap-6 transition-colors">
             <div className="relative group shrink-0">
               {(photoUrl || user?.imageUrl) && !imgError ? (
                 <img 
@@ -282,7 +282,7 @@ const Profile = () => {
               <p className="text-zinc-500 dark:text-zinc-400 text-xs font-normal leading-relaxed">
                 Upload a professional headshot or photo (PNG, JPG max 2MB). If no custom photo is provided, dynamic initials (<strong>{initials}</strong>) will be rendered.
               </p>
-              <div className="pt-2 flex justify-center sm:justify-start gap-2.5">
+              <div className="pt-2 flex flex-wrap justify-center sm:justify-start gap-2.5">
                 <label 
                   htmlFor="avatar-upload"
                   className="px-3.5 py-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-semibold rounded-lg text-xs cursor-pointer border border-zinc-300 dark:border-zinc-700 transition-colors"
@@ -303,7 +303,7 @@ const Profile = () => {
           </div>
 
           {/* Basic Information Form Card */}
-          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 shadow-sm space-y-4 transition-colors">
+          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 sm:p-6 shadow-sm space-y-4 transition-colors">
             <div className="border-b border-zinc-200 dark:border-zinc-800 pb-3 flex items-center gap-2">
               <UserIcon className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               <h2 className="text-xs font-bold text-zinc-900 dark:text-white uppercase tracking-wider">Basic Information</h2>
@@ -443,7 +443,7 @@ const Profile = () => {
           </div>
 
           {/* Action Bar / Save Button */}
-          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 sm:p-5 shadow-sm flex items-center justify-between sticky bottom-4 z-10 transition-colors backdrop-blur-md">
+          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 sticky bottom-4 z-10 transition-colors backdrop-blur-md">
             <p className="text-zinc-500 dark:text-zinc-400 text-xs font-normal">
               Click <strong>Save Profile</strong> to persist your updated identity to PostgreSQL.
             </p>
@@ -451,7 +451,7 @@ const Profile = () => {
             <button
               type="submit"
               disabled={isSaving}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 px-6 rounded-lg text-xs sm:text-sm flex items-center gap-2 cursor-pointer shadow-md disabled:opacity-50 transition-colors shrink-0"
+              className="w-full sm:w-auto justify-center bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 px-6 rounded-lg text-xs sm:text-sm flex items-center gap-2 cursor-pointer shadow-md disabled:opacity-50 transition-colors shrink-0"
             >
               {isSaving ? (
                 <>

@@ -336,7 +336,7 @@ export default function LandingPage() {
                 14+ A4 resume styles · PDF, DOCX & LaTeX · Web portfolio
               </p>
 
-              <h1 className="text-[40px] sm:text-[50px] lg:text-[58px] font-medium tracking-[-0.04em] leading-[1.05] text-[#0f1419] dark:text-[#e9edf3]">
+              <h1 className="text-[32px] sm:text-[48px] lg:text-[58px] font-medium tracking-[-0.04em] leading-[1.06] text-[#0f1419] dark:text-[#e9edf3]">
                 Build your resume and portfolio in minutes.
               </h1>
 
@@ -381,11 +381,11 @@ export default function LandingPage() {
             <div className="lg:col-span-7">
               <div className="rounded-2xl bg-[#f4f6f9] dark:bg-[#131824] p-2 sm:p-3 overflow-hidden shadow-lg">
                 {/* Inline Tab Switcher */}
-                <div className="flex flex-wrap items-center justify-between gap-2 px-2 pb-2.5">
-                  <span className="text-[12px] font-mono-code text-[#525a69] dark:text-[#8891a1]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1 sm:px-2 pb-2.5">
+                  <span className="text-[12px] font-mono-code text-[#525a69] dark:text-[#8891a1] truncate">
                     instarepo.me/dashboard
                   </span>
-                  <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#ffffff] dark:bg-[#0a0d14] text-[12px] font-medium">
+                  <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#ffffff] dark:bg-[#0a0d14] text-[12px] font-medium w-full sm:w-auto">
                     {[
                       { id: 'demo', label: 'Live Demo' },
                       { id: 'parser', label: 'Resume' },
@@ -424,24 +424,24 @@ export default function LandingPage() {
                       loading="eager"
                     />
                   ) : (
-                    <div className="p-5 sm:p-7 bg-[#ffffff] dark:bg-[#0a0d14] space-y-5 min-h-[320px] flex flex-col justify-between">
+                    <div className="p-4 sm:p-7 bg-[#ffffff] dark:bg-[#0a0d14] space-y-5 min-h-[260px] sm:min-h-[320px] flex flex-col justify-between">
                       {activeTab === 'parser' && (
                         <div className="space-y-4">
-                          <div className="flex items-center justify-between text-sm font-mono-code text-[#525a69] dark:text-[#8891a1]">
-                            <span className="flex items-center gap-2">
-                              <FileText className="w-4 h-4 text-[#1a4be0] dark:text-[#5ab9fc]" />
-                              resume_2026.pdf · 42 KB
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-mono-code text-[#525a69] dark:text-[#8891a1]">
+                            <span className="flex items-center gap-2 min-w-0">
+                              <FileText className="w-4 h-4 shrink-0 text-[#1a4be0] dark:text-[#5ab9fc]" />
+                              <span className="truncate">resume_2026.pdf · 42 KB</span>
                             </span>
                             <span className="text-emerald-600 dark:text-emerald-400 font-medium">Parsed in 840ms</span>
                           </div>
-                          <div className="space-y-3 text-sm font-mono-code">
-                            <div className="p-3.5 rounded-xl bg-[#f4f6f9] dark:bg-[#131824]">
+                          <div className="space-y-3 text-xs sm:text-sm font-mono-code">
+                            <div className="p-3.5 rounded-xl bg-[#f4f6f9] dark:bg-[#131824] break-words">
                               <span className="text-[#525a69] dark:text-[#8891a1]">personal_info: </span>
                               <span className="text-[#0f1419] dark:text-[#e9edf3] font-medium">Alex Rivera · Senior Systems Engineer</span>
                             </div>
                             <div className="p-3.5 rounded-xl bg-[#f4f6f9] dark:bg-[#131824] space-y-1.5">
                               <div className="text-[#0f1419] dark:text-[#e9edf3] font-medium">Staff Backend Engineer @ Datadog</div>
-                              <p className="text-[#525a69] dark:text-[#8891a1] text-[14px] font-sans">
+                              <p className="text-[#525a69] dark:text-[#8891a1] text-[13px] sm:text-[14px] font-sans">
                                 Built distributed telemetry ingestion processing 1.4M events/sec in Go & Kafka.
                               </p>
                             </div>
@@ -451,20 +451,20 @@ export default function LandingPage() {
 
                       {activeTab === 'ats' && (
                         <div className="space-y-4">
-                          <div className="flex items-center justify-between text-sm font-mono-code text-[#525a69] dark:text-[#8891a1]">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-mono-code text-[#525a69] dark:text-[#8891a1]">
                             <span>Target: Senior Engineer @ Stripe</span>
                             <span className="text-emerald-600 dark:text-emerald-400 font-medium">94% Match</span>
                           </div>
-                          <div className="space-y-2.5 text-sm">
-                            <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#f4f6f9] dark:bg-[#131824]">
+                          <div className="space-y-2.5 text-xs sm:text-sm">
+                            <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl bg-[#f4f6f9] dark:bg-[#131824]">
                               <span className="font-mono-code font-medium text-[#0f1419] dark:text-[#e9edf3]">Kubernetes & Docker</span>
                               <span className="text-emerald-600 dark:text-emerald-400 font-mono-code font-medium flex items-center gap-1.5">
-                                <Check className="w-4 h-4" /> Exact match
+                                <Check className="w-4 h-4 shrink-0" /> Exact match
                               </span>
                             </div>
-                            <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#f4f6f9] dark:bg-[#131824]">
+                            <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl bg-[#f4f6f9] dark:bg-[#131824]">
                               <span className="font-mono-code font-medium text-[#0f1419] dark:text-[#e9edf3]">Terraform / IaC</span>
-                              <span className="text-amber-600 dark:text-amber-400 font-mono-code text-[13px] font-medium">Recommended</span>
+                              <span className="text-amber-600 dark:text-amber-400 font-mono-code text-[12px] sm:text-[13px] font-medium">Recommended</span>
                             </div>
                           </div>
                         </div>
@@ -472,23 +472,23 @@ export default function LandingPage() {
 
                       {activeTab === 'portfolio' && (
                         <div className="space-y-4">
-                          <div className="flex items-center justify-between text-sm font-mono-code text-[#525a69] dark:text-[#8891a1]">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-mono-code text-[#525a69] dark:text-[#8891a1]">
                             <span>Personal Web Portfolio</span>
                             <span className="text-[#1a4be0] dark:text-[#5ab9fc] font-medium">Static Export Ready</span>
                           </div>
                           <div className="p-4 rounded-xl bg-[#f4f6f9] dark:bg-[#131824] space-y-2">
-                            <div className="flex items-center justify-between text-sm">
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                               <span className="font-medium text-[#0f1419] dark:text-[#e9edf3]">alexrivera.me</span>
                               <span className="font-mono-code text-[13px] text-[#525a69] dark:text-[#8891a1]">200+ themes</span>
                             </div>
-                            <p className="text-[15px] text-[#525a69] dark:text-[#8891a1] leading-relaxed">
+                            <p className="text-[14px] sm:text-[15px] text-[#525a69] dark:text-[#8891a1] leading-relaxed">
                               Showcase work highlights, case studies, or optional GitHub projects with dark and light theme modes.
                             </p>
                           </div>
                         </div>
                       )}
 
-                      <div className="flex items-center justify-between text-[13px] font-mono-code text-[#525a69] dark:text-[#8891a1]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] sm:text-[13px] font-mono-code text-[#525a69] dark:text-[#8891a1]">
                         <span>Single-page A4 & Portfolio Ready</span>
                         <button
                           type="button"
@@ -568,7 +568,7 @@ export default function LandingPage() {
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between text-[13px] font-mono-code">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] sm:text-[13px] font-mono-code">
                       <span className="text-[#525a69] dark:text-[#8891a1]">{feature.metaLeft}</span>
                       <span className="text-[#1a4be0] dark:text-[#5ab9fc] font-medium">{feature.metaRight}</span>
                     </div>
@@ -619,7 +619,7 @@ export default function LandingPage() {
               <div className="grid md:grid-cols-12 gap-8 items-start">
                 {/* Skill Chips */}
                 <div className="md:col-span-8 space-y-4">
-                  <div className="flex items-center justify-between text-[13px] font-mono-code text-[#525a69] dark:text-[#8891a1]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] sm:text-[13px] font-mono-code text-[#525a69] dark:text-[#8891a1]">
                     <span>Target Role Keywords ({currentRole.company})</span>
                     <span>Click chip to toggle</span>
                   </div>
@@ -727,7 +727,7 @@ export default function LandingPage() {
                   <Reveal key={tpl.name} delay={idx * 70}>
                     <div className="taste-card h-full p-6 rounded-2xl bg-[#f4f6f9] dark:bg-[#131824] flex flex-col justify-between gap-6">
                       <div className="space-y-3">
-                        <div className="flex items-center justify-between gap-2 text-[13px] font-mono-code">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] font-mono-code">
                           <span className="text-[#0f1419] dark:text-[#e9edf3] font-medium">{tpl.name}</span>
                           <span className="text-[#1a4be0] dark:text-[#5ab9fc]">{tpl.badge}</span>
                         </div>

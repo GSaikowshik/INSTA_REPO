@@ -144,9 +144,9 @@ const GitHubRepoImporterModal = ({ isOpen, onClose, onImport, defaultUsername = 
         </div>
 
         {/* Search Bar */}
-        <div className="p-4 bg-zinc-50 dark:bg-zinc-950/80 border-b border-zinc-200 dark:border-zinc-800">
-          <form onSubmit={fetchRepos} className="flex gap-2">
-            <div className="relative flex-1">
+        <div className="p-3.5 sm:p-4 bg-zinc-50 dark:bg-zinc-950/80 border-b border-zinc-200 dark:border-zinc-800">
+          <form onSubmit={fetchRepos} className="flex flex-col sm:flex-row gap-2">
+            <div className="relative flex-1 min-w-0">
               <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-zinc-400 dark:text-zinc-500 text-xs font-mono">
                 github.com/
               </span>
@@ -155,13 +155,13 @@ const GitHubRepoImporterModal = ({ isOpen, onClose, onImport, defaultUsername = 
                 placeholder="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full pl-24 pr-3 py-1.5 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-hidden focus:border-indigo-600 shadow-2xs"
+                className="w-full pl-24 pr-3 py-2 sm:py-1.5 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-hidden focus:border-indigo-600 shadow-2xs"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 shrink-0 shadow-2xs"
+              className="px-3.5 py-2 sm:py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 shrink-0 shadow-2xs"
             >
               {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <GithubIcon className="w-3.5 h-3.5" />}
               Fetch Repos

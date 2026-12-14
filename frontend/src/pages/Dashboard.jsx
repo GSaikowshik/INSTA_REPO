@@ -1093,16 +1093,16 @@ const Dashboard = () => {
 
       {/* Unsaved Local Draft Restoration Banner */}
       {pendingDraft && (
-        <div className="p-3 rounded border border-amber-300 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 flex items-center justify-between text-xs shadow-xs shrink-0">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-            <span>
+        <div className="p-3 rounded border border-amber-300 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs shadow-xs shrink-0">
+          <div className="flex items-start sm:items-center gap-2 min-w-0">
+            <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5 sm:mt-0" />
+            <span className="break-words">
               <strong>Unsaved Draft Detected:</strong> We found uncommitted changes saved on{' '}
               {new Date(pendingDraft.savedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}{' '}
               ({new Date(pendingDraft.savedAt).toLocaleDateString()}).
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
             <button
               type="button"
               onClick={handleRestoreDraft}
@@ -1215,7 +1215,7 @@ const Dashboard = () => {
                     htmlFor="resume-file-input"
                     className="w-full flex items-center justify-between bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-300 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-600 rounded-lg px-3.5 py-2 text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 cursor-pointer transition-colors"
                   >
-                    <span className="truncate max-w-[200px]">
+                    <span className="truncate flex-1 min-w-0 pr-2">
                       {selectedFile ? selectedFile.name : 'Choose PDF, JPEG, PNG, or TXT file...'}
                     </span>
                     <span className="bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded px-2 py-0.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300 shrink-0">
@@ -2331,7 +2331,7 @@ const Dashboard = () => {
         <aside
           role="region"
           aria-label="Unsaved resume changes"
-          className="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-40 bg-zinc-900/95 dark:bg-zinc-800/95 text-white px-4 py-2.5 rounded-full shadow-2xl border border-zinc-700 dark:border-zinc-600 flex items-center gap-3 backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 duration-200"
+          className="no-print fixed bottom-4 sm:bottom-5 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-2rem)] w-max bg-zinc-900/95 dark:bg-zinc-800/95 text-white px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full shadow-2xl border border-zinc-700 dark:border-zinc-600 flex items-center gap-2.5 sm:gap-3 backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 duration-200"
         >
           <div className="flex items-center gap-2 text-xs">
             <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />

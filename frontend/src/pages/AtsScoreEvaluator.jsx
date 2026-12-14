@@ -242,29 +242,29 @@ const AtsScoreEvaluator = () => {
       {/* Top Section (The Master Scorecard) */}
       <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-2xl p-4 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 transition-colors">
         {/* SVG Circular Donut Ring & Score Display */}
-        <div className="flex items-center gap-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 min-w-0">
           <ScoreDonutRing score={auditData.score} />
 
-          <div>
-            <div className="flex items-center gap-3">
-              <h2 className="text-zinc-900 dark:text-white font-extrabold text-lg">ATS Compliance Score</h2>
-              <span className={`border px-3 py-1 text-xs font-bold rounded-full ${status.badgeClass}`}>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <h2 className="text-zinc-900 dark:text-white font-extrabold text-base sm:text-lg">ATS Compliance Score</h2>
+              <span className={`border px-3 py-1 text-xs font-bold rounded-full shrink-0 ${status.badgeClass}`}>
                 {status.text}
               </span>
             </div>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1.5 font-normal leading-relaxed">
+            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 mt-1.5 font-normal leading-relaxed">
               Deterministic parsing audit comparing profile against target requirements.
             </p>
           </div>
         </div>
 
         {/* Quick Audit Metadata */}
-        <div className="flex items-center gap-5 text-sm font-mono border-t md:border-t-0 md:border-l border-zinc-200 dark:border-zinc-800 pt-4 md:pt-0 md:pl-6 w-full md:w-auto">
+        <div className="flex flex-wrap items-center gap-4 sm:gap-5 text-xs sm:text-sm font-mono border-t md:border-t-0 md:border-l border-zinc-200 dark:border-zinc-800 pt-4 md:pt-0 md:pl-6 w-full md:w-auto">
           <div>
             <span className="text-zinc-500 dark:text-zinc-400 block text-xs font-bold uppercase tracking-wider">Target Stack</span>
             <span className="text-zinc-900 dark:text-zinc-100 font-bold">{auditData.targetStack || 'Pending Scan'}</span>
           </div>
-          <div className="h-9 w-px bg-zinc-200 dark:bg-zinc-800"></div>
+          <div className="hidden sm:block h-9 w-px bg-zinc-200 dark:bg-zinc-800"></div>
           <div>
             <span className="text-zinc-500 dark:text-zinc-400 block text-xs font-bold uppercase tracking-wider">Keywords Parsed</span>
             <span className="text-zinc-900 dark:text-zinc-100 font-bold">{auditData.technicalKeywords.length} Terms</span>
@@ -273,7 +273,7 @@ const AtsScoreEvaluator = () => {
       </div>
 
       {/* Middle Section (The Input & Context Header) */}
-      <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-2xl p-6 space-y-4 transition-colors">
+      <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-2xl p-4 sm:p-6 space-y-4 transition-colors">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
           <div className="flex items-center gap-2.5">
             <Terminal className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
@@ -302,7 +302,7 @@ const AtsScoreEvaluator = () => {
             <button
               type="submit"
               disabled={isEvaluating || !jobDescription.trim()}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl px-5 py-2.5 text-sm font-bold flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50 shadow-md hover:shadow-indigo-500/25"
+              className="w-full sm:w-auto justify-center bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl px-5 py-2.5 text-sm font-bold flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50 shadow-md hover:shadow-indigo-500/25"
             >
               {isEvaluating ? (
                 <>
@@ -327,8 +327,8 @@ const AtsScoreEvaluator = () => {
         <div className="lg:col-span-7 flex flex-col gap-6">
           
           {/* Technical Keyword Match Table */}
-          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-2xl p-6 space-y-4 transition-colors">
-            <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3">
+          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-2xl p-4 sm:p-6 space-y-4 transition-colors">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-3">
               <h3 className="text-zinc-900 dark:text-zinc-100 font-bold text-sm uppercase tracking-wider">
                 Technical Keyword Match Matrix
               </h3>
@@ -376,7 +376,7 @@ const AtsScoreEvaluator = () => {
           </div>
 
           {/* Formatting & Parsability Checks List */}
-          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-2xl p-6 space-y-4 transition-colors">
+          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-2xl p-4 sm:p-6 space-y-4 transition-colors">
             <div className="border-b border-zinc-200 dark:border-zinc-800 pb-3">
               <h3 className="text-zinc-900 dark:text-zinc-100 font-bold text-sm uppercase tracking-wider">
                 Formatting & Parsability Checks
@@ -413,7 +413,7 @@ const AtsScoreEvaluator = () => {
 
         {/* Right Column (The Action Plan - 40% width / lg:col-span-5) */}
         <div className="lg:col-span-5 flex flex-col gap-5">
-          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-2xl p-6 space-y-5 flex-1 transition-colors">
+          <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 shadow-sm rounded-2xl p-4 sm:p-6 space-y-5 flex-1 transition-colors">
             <div className="flex items-center gap-2.5 border-b border-zinc-200 dark:border-zinc-800 pb-3">
               <ShieldAlert className="w-5 h-5 text-rose-500" />
               <h3 className="text-zinc-900 dark:text-zinc-100 font-bold text-sm uppercase tracking-wider">

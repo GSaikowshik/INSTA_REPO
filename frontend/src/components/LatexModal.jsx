@@ -31,10 +31,10 @@ const LatexModal = ({ isOpen, onClose, latexCode, fileName = 'Resume.tex' }) => 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
-      <div className="relative w-full max-w-4xl max-h-[85vh] bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
+      <div className="relative w-full max-w-4xl max-h-[90vh] sm:max-h-[85vh] bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-800 flex items-center justify-between gap-3 bg-slate-900/90">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-indigo-500/10 border border-indigo-500/20 rounded-xl text-indigo-400">
               <FileCode className="w-5 h-5" />
@@ -54,14 +54,14 @@ const LatexModal = ({ isOpen, onClose, latexCode, fileName = 'Resume.tex' }) => 
         </div>
 
         {/* Code Content Container */}
-        <div className="flex-1 overflow-y-auto p-6 bg-slate-950/80 font-mono text-xs text-slate-300">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-950/80 font-mono text-xs text-slate-300">
           <pre className="whitespace-pre-wrap break-all leading-relaxed select-all">
             <code>{latexCode}</code>
           </pre>
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-4 border-t border-slate-800 bg-slate-900 flex items-center justify-between gap-4">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-slate-800 bg-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <span className="text-xs text-slate-500 hidden sm:inline">
             {latexCode ? `${latexCode.length} characters` : ''}
           </span>

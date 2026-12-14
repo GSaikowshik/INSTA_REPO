@@ -115,27 +115,27 @@ const Support = () => {
       )}
 
       {/* Contact Us Card */}
-      <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 shadow-sm space-y-5 transition-colors">
-        <div className="border-b border-zinc-200 dark:border-zinc-800 pb-3 flex items-center justify-between">
+      <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 sm:p-6 shadow-sm space-y-5 transition-colors">
+        <div className="border-b border-zinc-200 dark:border-zinc-800 pb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Mail className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            <Mail className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
             <h2 className="text-sm font-bold text-zinc-900 dark:text-white">Contact Support</h2>
           </div>
-          <span className="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 px-2.5 py-0.5 rounded-full border border-zinc-200 dark:border-zinc-700">
+          <span className="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 px-2.5 py-0.5 rounded-full border border-zinc-200 dark:border-zinc-700 max-w-full truncate">
             From: {senderEmail}
           </span>
         </div>
 
         <div className="space-y-4 text-xs sm:text-sm">
           {/* User / Sender Info Banner */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-zinc-50 dark:bg-zinc-950/60 p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300">
-            <div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-zinc-50 dark:bg-zinc-950/60 p-3.5 sm:p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300">
+            <div className="min-w-0">
               <span className="font-semibold text-zinc-500 dark:text-zinc-400 block text-xs">From (Authenticated User Email):</span>
-              <span className="font-bold text-zinc-900 dark:text-zinc-100 font-mono text-xs">{senderEmail}</span>
+              <span className="font-bold text-zinc-900 dark:text-zinc-100 font-mono text-xs break-all">{senderEmail}</span>
             </div>
-            <div>
+            <div className="min-w-0">
               <span className="font-semibold text-zinc-500 dark:text-zinc-400 block text-xs">To (Developer & Product Support):</span>
-              <span className="font-bold text-zinc-900 dark:text-zinc-100 font-mono text-xs">saikowshikgandikota@gmail.com</span>
+              <span className="font-bold text-zinc-900 dark:text-zinc-100 font-mono text-xs break-all">saikowshikgandikota@gmail.com</span>
             </div>
           </div>
 
@@ -168,13 +168,13 @@ const Support = () => {
               Messages are sent directly from your authenticated email account (<strong>{senderEmail}</strong>).
             </p>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
               <a
                 href={mailtoUrl}
                 onClick={handleSend}
-                className="px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="flex-1 sm:flex-initial justify-center px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
               >
-                <Mail className="w-4 h-4 text-zinc-600 dark:text-zinc-400" />
+                <Mail className="w-4 h-4 text-zinc-600 dark:text-zinc-400 shrink-0" />
                 <span>Default Mail App</span>
               </a>
 
@@ -183,11 +183,11 @@ const Support = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={handleSend}
-                className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-md transition-colors"
+                className="flex-1 sm:flex-initial justify-center px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-md transition-colors"
               >
-                <Send className="w-4 h-4" />
+                <Send className="w-4 h-4 shrink-0" />
                 <span>Send via Gmail</span>
-                <ExternalLink className="w-3.5 h-3.5 opacity-80 ml-0.5" />
+                <ExternalLink className="w-3.5 h-3.5 opacity-80 ml-0.5 shrink-0" />
               </a>
             </div>
           </div>
@@ -195,7 +195,7 @@ const Support = () => {
       </div>
 
       {/* Frequently Asked Questions Section */}
-      <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 shadow-sm space-y-4 transition-colors">
+      <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-xl p-4 sm:p-6 shadow-sm space-y-4 transition-colors">
         <div className="border-b border-zinc-200 dark:border-zinc-800 pb-3 flex items-center gap-2">
           <MessageSquare className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
           <h2 className="text-sm font-bold text-zinc-900 dark:text-white">Frequently Asked Questions</h2>

@@ -86,7 +86,7 @@ const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', on
     const updateScale = () => {
       if (containerRef.current) {
         const containerWidth = containerRef.current.clientWidth;
-        const calculatedScale = Math.min(1, Math.max(0.3, (containerWidth - 28) / 794));
+        const calculatedScale = Math.min(1, Math.max(0.28, (containerWidth - 20) / 794));
         setScale((prev) => (Math.abs(prev - calculatedScale) > 0.005 ? calculatedScale : prev));
       }
     };
@@ -239,9 +239,9 @@ const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', on
     <div className="flex flex-col h-full min-h-0 space-y-2.5">
       {/* EXPORT TOOLBAR (Clean single bar with active template badge and download options) */}
       <div className="no-print shrink-0 flex flex-wrap items-center justify-between gap-2 sm:gap-4 bg-[#131824] border border-[#e9edf3]/12 p-2 sm:p-2.5 rounded-xl z-20">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 w-full sm:w-auto">
           <span className="text-xs font-semibold text-slate-400">Active Style:</span>
-          <span className="text-xs font-bold text-white bg-slate-800 px-2.5 py-1 rounded-md border border-slate-700">
+          <span className="text-xs font-bold text-white bg-slate-800 px-2.5 py-1 rounded-md border border-slate-700 truncate max-w-[180px] sm:max-w-none">
             {activeTemplateObj.name}
           </span>
           {/* Font Selector */}
@@ -250,7 +250,7 @@ const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', on
             onChange={(e) => setSelectedFontId(e.target.value)}
             aria-label="Resume font family"
             title="Switch Resume Font"
-            className="bg-slate-800 text-slate-200 text-[11px] font-medium rounded-md px-2 py-1 border border-slate-700 outline-none focus:border-[#5ab9fc] cursor-pointer"
+            className="bg-slate-800 text-slate-200 text-[11px] font-medium rounded-md px-2 py-1 border border-slate-700 outline-none focus:border-[#5ab9fc] cursor-pointer max-w-full min-w-0"
           >
             {RESUME_FONT_OPTIONS.map((fontOpt) => (
               <option key={fontOpt.id} value={fontOpt.id}>
@@ -314,7 +314,7 @@ const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', on
 
           {/* Export Menu Dropdown */}
           {showDropdown && (
-            <div className="absolute right-0 mt-2 w-56 bg-slate-900 border border-slate-800 rounded-xl shadow-2xl p-1.5 space-y-1 z-50">
+            <div className="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-full sm:w-56 bg-slate-900 border border-slate-800 rounded-xl shadow-2xl p-1.5 space-y-1 z-50">
               <button
                 onClick={() => {
                   setShowDropdown(false);
@@ -373,7 +373,7 @@ const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', on
       {/* DYNAMIC TEMPLATE AUTO-SCALING RENDER PANE */}
       <div 
         ref={containerRef}
-        className="w-full flex-1 min-h-[350px] bg-slate-900/40 rounded-xl border border-slate-800 overflow-y-auto overflow-x-auto touch-pan-x p-3 flex flex-col items-center justify-start custom-scrollbar"
+        className="w-full flex-1 min-h-[420px] sm:min-h-[350px] bg-slate-900/40 rounded-xl border border-slate-800 overflow-y-auto overflow-x-auto touch-pan-x p-2 sm:p-3 flex flex-col items-center justify-start custom-scrollbar"
       >
         <div 
           className="flex justify-center items-start shrink-0"

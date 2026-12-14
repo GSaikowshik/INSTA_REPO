@@ -248,11 +248,11 @@ ${name}`;
             <p className="text-xs text-zinc-500 dark:text-zinc-400">Real-time preview formatted for export</p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={handleCopy}
-              className="text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="flex-1 sm:flex-initial justify-center text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Copied!' : 'Copy Text'}</span>
@@ -261,7 +261,7 @@ ${name}`;
             <button
               type="button"
               onClick={handlePrint}
-              className="text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="flex-1 sm:flex-initial justify-center text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download PDF</span>
@@ -270,10 +270,10 @@ ${name}`;
         </div>
 
         {/* Paper Document Preview Area */}
-        <div className="bg-zinc-100/70 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 rounded-xl p-2 sm:p-6 flex justify-center overflow-y-auto overflow-x-auto max-h-[60vh] lg:max-h-[calc(100vh-200px)] min-h-0 min-w-0 w-full">
+        <div className="bg-zinc-100/70 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 rounded-xl p-2 sm:p-6 flex justify-center overflow-y-auto overflow-x-auto max-h-[65vh] lg:max-h-[calc(100vh-200px)] min-h-[320px] min-w-0 w-full">
           <div
             ref={documentRef}
-            className="w-full max-w-full lg:max-w-[210mm] bg-white border border-zinc-200 dark:border-zinc-700/60 shadow-md p-6 sm:p-12 text-[12px] sm:text-[13px] text-zinc-900 leading-relaxed font-sans whitespace-pre-wrap overflow-x-auto rounded-sm"
+            className="w-full max-w-full lg:max-w-[210mm] bg-white border border-zinc-200 dark:border-zinc-700/60 shadow-md p-4 sm:p-12 text-[12px] sm:text-[13px] text-zinc-900 leading-relaxed font-sans whitespace-pre-wrap overflow-x-auto rounded-sm"
           >
             {coverLetterText}
           </div>

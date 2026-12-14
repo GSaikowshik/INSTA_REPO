@@ -186,7 +186,7 @@ const InstaRepoDashboardLayout = () => {
           </Link>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {/* Theme Switcher Toggle */}
           <ThemeToggle />
 
@@ -210,7 +210,7 @@ const InstaRepoDashboardLayout = () => {
           <button
             type="button"
             onClick={handleSignOut}
-            className="taste-btn px-3 sm:px-3.5 py-1.5 bg-[#f4f6f9] dark:bg-[#131824] border border-[#0f1419]/12 dark:border-[#e9edf3]/12 hover:border-[#0f1419]/25 dark:hover:border-[#e9edf3]/25 text-[#0f1419] dark:text-[#e9edf3] rounded-lg text-xs sm:text-sm font-medium cursor-pointer shrink-0"
+            className="taste-btn px-2.5 sm:px-3.5 py-1.5 bg-[#f4f6f9] dark:bg-[#131824] border border-[#0f1419]/12 dark:border-[#e9edf3]/12 hover:border-[#0f1419]/25 dark:hover:border-[#e9edf3]/25 text-[#0f1419] dark:text-[#e9edf3] rounded-lg text-xs sm:text-sm font-medium cursor-pointer shrink-0 whitespace-nowrap"
           >
             Sign Out
           </button>
@@ -336,7 +336,7 @@ const InstaRepoDashboardLayout = () => {
             />
 
             {/* Sidebar Sheet Panel */}
-            <aside className="relative w-72 max-w-[85vw] bg-[#ffffff] dark:bg-[#0a0d14] border-r border-[#0f1419]/12 dark:border-[#e9edf3]/12 p-5 flex flex-col justify-between h-full shadow-2xl z-10 text-[#0f1419] dark:text-[#e9edf3]">
+            <aside className="relative w-72 max-w-[85vw] bg-[#ffffff] dark:bg-[#0a0d14] border-r border-[#0f1419]/12 dark:border-[#e9edf3]/12 p-5 flex flex-col justify-between h-full overflow-y-auto shadow-2xl z-10 text-[#0f1419] dark:text-[#e9edf3]">
               <div className="space-y-5">
                 <div className="flex items-center justify-between border-b border-[#0f1419]/12 dark:border-[#e9edf3]/12 pb-4">
                   <Link to="/" onClick={() => setIsSidebarOpen(false)} className="flex items-center gap-2.5" title="Go to Landing Page (Home)">
