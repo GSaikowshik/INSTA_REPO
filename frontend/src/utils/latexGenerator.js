@@ -1,6 +1,14 @@
+import {
+  TEMPLATE_STYLE_MAP,
+  SERIF_FONT_IDS,
+  normalizeUrl,
+  extractBullets,
+  formatDateRange,
+  normalizeResumeData,
+} from '../components/templates/resumeDataUtils.js';
+
 /**
  * Safely escapes special LaTeX reserved characters to prevent compilation errors.
- * Replaces \, &, %, $, #, _, {, }, ~, and ^ with their proper LaTeX equivalents.
  */
 export function escapeLatex(str) {
   if (str === null || str === undefined) return '';
@@ -33,540 +41,347 @@ export function escapeLatex(str) {
   });
 }
 
+function escapeLatexUrl(url) {
+  const normalized = normalizeUrl(url);
+  if (!normalized) return '';
+  return normalized.replace(/[%#]/g, (ch) => `\\${ch}`);
+}
+
 /**
- * Generates a clean, compilable LaTeX document string from structured resume data.
- * Dynamically aligns layout (single-column ATS vs split-column minipage) based on templateId.
+ * Generates an exact single-page A4 LaTeX document matching StandardA4ResumeSheet spacing (1px = 0.75pt).
  */
-export function generateLatex(data, templateId = 'classic') {
-  const personal = data?.personal_info || data?.basics || {};
-  const experiences = data?.experiences || data?.experience || data?.work_experience || [];
-  const education = data?.education || [];
-  const skills = data?.skills || [];
-  const projects = data?.projects || [];
-  const certifications = data?.certifications || [];
-  const achievements = data?.achievements || [];
-  const leadership = data?.leadership || data?.leadership_activities || [];
-  const additionalInfo = data?.additional_info || data?.additionalInfo || [];
+export function generateLatex(data = {}, templateId = 'template1', fontId = 'template-default') {
+  const {
+    personal,
+    expList,
+    eduList,
+    projList,
+    certList,
+    skillList,
+    summaryText,
+    leadershipList,
+    achievementsList,
+    additionalInfoList,
+    sectionOrder,
+  } = normalizeResumeData(data);
 
-  const name = escapeLatex(personal.full_name || personal.name || 'Your Full Name');
-  const title = escapeLatex(personal.title || personal.headline || '');
-  const email = escapeLatex(personal.email || '');
-  const phone = escapeLatex(personal.phone || '');
-  const location = escapeLatex(personal.location || '');
-  const summary = escapeLatex(personal.summary || personal.bio || '');
-  const github = personal.github_url || personal.github || '';
-  const linkedin = personal.linkedin_url || personal.linkedin || '';
-  const website = personal.website_url || personal.website || '';
+  const templateStyle = TEMPLATE_STYLE_MAP[templateId] || TEMPLATE_STYLE_MAP.template1;
+  const useMono = fontId === 'jetbrains-mono';
+  const useSerif =
+    fontId && fontId !== 'template-default'
+      ? SERIF_FONT_IDS.has(fontId)
+      : templateStyle.serif;
 
-  const isSplitColumn = ['modern', 'modern-split', 'modern-ats', 'templateModern'].includes(templateId);
+  const fontSetup = useMono
+    ? `\\usepackage{inconsolata}
+\\renewcommand{\\familydefault}{\\ttdefault}`
+    : useSerif
+      ? `\\usepackage{mathptmx}`
+      : `\\usepackage[scaled=0.95]{helvet}
+\\renewcommand{\\familydefault}{\\sfdefault}`;
 
-  // Build contact row
+  const name = escapeLatex(personal.full_name || personal.name || 'Your Name');
+
+  // Build centered single-line Contact Bar matching preview order & labels
   const contactParts = [];
-  if (email) contactParts.push(`\\href{mailto:${escapeLatex(personal.email)}}{${email}}`);
-  if (phone) contactParts.push(phone);
-  if (location) contactParts.push(location);
-  if (github) contactParts.push(`\\href{${github}}{GitHub}`);
-  if (linkedin) contactParts.push(`\\href{${linkedin}}{LinkedIn}`);
-  if (website) contactParts.push(`\\href{${website}}{Portfolio}`);
+  if (personal.phone) {
+    const cleanTel = String(personal.phone).replace(/[^0-9+]/g, '');
+    contactParts.push(`\\href{tel:${cleanTel}}{${escapeLatex(personal.phone)}}`);
+  }
+  if (personal.email) {
+    contactParts.push(`\\href{mailto:${escapeLatex(personal.email)}}{${escapeLatex(personal.email)}}`);
+  }
+  if (personal.linkedin_url) {
+    contactParts.push(`\\href{${escapeLatexUrl(personal.linkedin_url)}}{LinkedIn}`);
+  }
+  if (personal.github_url) {
+    contactParts.push(`\\href{${escapeLatexUrl(personal.github_url)}}{GitHub}`);
+  }
+  const portfolioHref = personal.portfolio_url || personal.website_url || personal.website;
+  if (portfolioHref) {
+    contactParts.push(`\\href{${escapeLatexUrl(portfolioHref)}}{Portfolio}`);
+  }
+  if (personal.location) {
+    contactParts.push(escapeLatex(personal.location));
+  }
   const contactLine = contactParts.join(' $|$ ');
 
-  if (isSplitColumn) {
-    // --- SPLIT-COLUMN MINIPAGE TEMPLATE ---
-    let latex = `\\documentclass[a4paper,10pt]{article}
-\\usepackage[utf8]{utf8}
-\\usepackage[margin=0.5in]{geometry}
-\\usepackage{hyperref}
-\\usepackage{enumitem}
-\\usepackage{titlesec}
-\\usepackage{xcolor}
-\\usepackage{parskip}
-
-\\definecolor{primary}{RGB}{37, 99, 235}
-\\definecolor{darktext}{RGB}{30, 41, 59}
-\\hypersetup{colorlinks=true, linkcolor=primary, urlcolor=primary}
-
-\\titleformat{\\section}{\\bfseries\\color{primary}\\uppercase}{}{0em}{}[\\titlerule]
-\\titlespacing*{\\section}{0pt}{8pt}{4pt}
-\\pagestyle{empty}
-
-\\begin{document}
-
-% --- HEADER ---
-{\\LARGE \\bfseries ${name}} \\\\[2pt]
-${title ? `{\\small \\bfseries \\color{primary} ${title}} \\\\[2pt]` : ''}
-{\\footnotesize ${contactLine}} \\\\[6pt]
-\\hrule
-\\vspace{6pt}
-
-% --- TWO COLUMN LAYOUT ---
-\\noindent
-\\begin{minipage}[t]{0.32\\textwidth}
-\\raggedright
-
-% LEFT: EDUCATION
-${education.length > 0 ? `\\section*{Education}
-` + education.map(edu => {
-  const deg = escapeLatex(edu.degree || 'Degree');
-  const field = escapeLatex(edu.field_of_study || edu.area || '');
-  const inst = escapeLatex(edu.institution || edu.school || '');
-  const start = escapeLatex(edu.start_date || edu.startDate || '');
-  const end = escapeLatex(edu.end_date || edu.endDate || '');
-  const gpa = escapeLatex(edu.gpa || '');
-  return `\\textbf{${deg}${field ? ` in ${field}` : ''}} \\\\
-{\\footnotesize ${inst}} \\\\
-{\\scriptsize ${start}${start && end ? ' -- ' : ''}${end}${gpa ? ` $|$ GPA: ${gpa}` : ''}} \\\\[4pt]`;
-}).join('\n') : ''}
-
-% LEFT: SKILLS
-${skills.length > 0 ? `\\section*{Skills}
-` + skills.map(sk => {
-  const cat = escapeLatex(sk.category || sk.name || 'Skills');
-  const items = escapeLatex(Array.isArray(sk.items || sk.keywords) ? (sk.items || sk.keywords).filter(Boolean).join(', ') : (sk.items || sk.keywords || ''));
-  return `\\textbf{${cat}:} \\\\
-{\\footnotesize ${items}} \\\\[4pt]`;
-}).join('\n') : ''}
-
-% LEFT: CERTIFICATIONS
-${certifications.length > 0 ? `\\section*{Certifications}
-` + certifications.map(cert => {
-  const cName = escapeLatex(cert.name || cert.title || 'Certification');
-  const cIssuer = escapeLatex(cert.issuer || '');
-  const cUrl = cert.credential_url || '';
-  const nameStr = cUrl ? `\\href{${cUrl}}{${cName}}` : cName;
-  return `\\textbf{${nameStr}} ${cIssuer ? `\\\\ {\\footnotesize ${cIssuer}}` : ''} \\\\[3pt]`;
-}).join('\n') : ''}
-
-% LEFT: ADDITIONAL INFO
-${Array.isArray(additionalInfo) && additionalInfo.length > 0 ? `\\section*{Additional Info}
-` + additionalInfo.map(item => {
-  const label = escapeLatex(typeof item === 'object' ? (item.label || item.category || item.name || item.title || 'Details') : '');
-  const bullets = (typeof item === 'object' && item !== null)
-    ? ((Array.isArray(item.bulletPoints) && item.bulletPoints.length > 0)
-        ? item.bulletPoints
-        : (Array.isArray(item.highlights) && item.highlights.length > 0
-            ? item.highlights
-            : (Array.isArray(item.details)
-                ? item.details
-                : (Array.isArray(item.description)
-                    ? item.description
-                    : ((item.details || item.description) ? [item.details || item.description] : [])))))
-    : [String(item)];
-  let str = label ? `\\textbf{${label}:} \\\\\n` : '';
-  if (bullets.length > 0) {
-    str += `{\\footnotesize ${bullets.map(b => escapeLatex(String(b))).join(', ')}} \\\\[3pt]`;
-  }
-  return str;
-}).join('\n') : ''}
-
-\\end{minipage}%
-\\hfill
-\\vrule
-\\hfill
-\\begin{minipage}[t]{0.64\\textwidth}
-
-% RIGHT: SUMMARY
-${summary ? `\\section*{Summary}
-{\\small ${summary}} \\\\[4pt]
-` : ''}
-
-% RIGHT: EXPERIENCE
-${experiences.length > 0 ? `\\section*{Experience}
-` + experiences.map(exp => {
-  const expRole = escapeLatex(exp.role || exp.title || 'Role');
-  const expCompany = escapeLatex(exp.company || exp.organization || 'Company');
-  const expStart = escapeLatex(exp.start_date || exp.startDate || '');
-  const expEnd = escapeLatex(exp.end_date || exp.endDate || '');
-  const bullets = (Array.isArray(exp.bulletPoints) && exp.bulletPoints.length > 0)
-    ? exp.bulletPoints
-    : (Array.isArray(exp.highlights) && exp.highlights.length > 0)
-      ? exp.highlights
-      : (Array.isArray(exp.description)
-          ? exp.description
-          : (typeof exp.description === 'string' && exp.description.trim() ? exp.description.split('\n') : []));
-  let str = `\\textbf{${expCompany}} \\hfill {\\footnotesize ${expStart}${expStart && expEnd ? ' -- ' : ''}${expEnd}} \\\\
-{\\small \\textit{${expRole}}} \\\\\n`;
-  if (bullets.length > 0) {
-    str += `\\begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]\n`;
-    bullets.forEach(b => {
-      if (b) str += `  \\item {\\footnotesize ${escapeLatex(String(b))}}\n`;
-    });
-    str += `\\end{itemize}\\vspace{2pt}\n`;
-  }
-  return str;
-}).join('\n') : ''}
-
-% RIGHT: PROJECTS
-${projects.length > 0 ? `\\section*{Projects}
-` + projects.map(proj => {
-  const pTitle = escapeLatex(proj.title || proj.name || 'Project');
-  const pDesc = escapeLatex(proj.description || '');
-  const bullets = (Array.isArray(proj.bulletPoints) && proj.bulletPoints.length > 0)
-    ? proj.bulletPoints
-    : (Array.isArray(proj.highlights) && proj.highlights.length > 0
-        ? proj.highlights
-        : (Array.isArray(proj.description) ? proj.description : []));
-  let str = `\\textbf{${pTitle}} \\\\\n`;
-  if (pDesc && typeof proj.description === 'string') str += `{\\footnotesize ${pDesc}} \\\\\n`;
-  if (Array.isArray(bullets) && bullets.length > 0) {
-    str += `\\begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]\n`;
-    bullets.forEach(b => {
-      if (b) str += `  \\item {\\footnotesize ${escapeLatex(String(b))}}\n`;
-    });
-    str += `\\end{itemize}\\vspace{2pt}\n`;
-  }
-  return str;
-}).join('\n') : ''}
-
-% RIGHT: ACHIEVEMENTS
-${achievements.length > 0 ? `\\section*{Honors \\& Achievements}
-` + achievements.map(ach => {
-  const aTitle = escapeLatex(typeof ach === 'string' ? ach : (ach.title || ach.name || ''));
-  const bullets = (typeof ach === 'object' && ach !== null)
-    ? ((Array.isArray(ach.bulletPoints) && ach.bulletPoints.length > 0)
-        ? ach.bulletPoints
-        : (Array.isArray(ach.highlights) && ach.highlights.length > 0
-            ? ach.highlights
-            : (Array.isArray(ach.description)
-                ? ach.description
-                : (ach.description ? [ach.description] : []))))
-    : [];
-  let str = aTitle ? `\\textbf{${aTitle}} \\\\\n` : '';
-  if (bullets.length > 0) {
-    str += `\\begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]\n`;
-    bullets.forEach(b => {
-      if (b) str += `  \\item {\\footnotesize ${escapeLatex(String(b))}}\n`;
-    });
-    str += `\\end{itemize}\\vspace{2pt}\n`;
-  }
-  return str;
-}).join('\n') : ''}
-
-% RIGHT: LEADERSHIP
-${leadership.length > 0 ? `\\section*{Leadership}
-` + leadership.map(lead => {
-  const org = escapeLatex(lead.organization || lead.company || lead.institution || '');
-  const role = escapeLatex(lead.role || lead.title || lead.position || '');
-  const start = escapeLatex(lead.startDate || lead.start_date || '');
-  const end = escapeLatex(lead.endDate || lead.end_date || '');
-  const bullets = (Array.isArray(lead.bulletPoints) && lead.bulletPoints.length > 0)
-    ? lead.bulletPoints
-    : (Array.isArray(lead.highlights) && lead.highlights.length > 0)
-      ? lead.highlights
-      : (Array.isArray(lead.description)
-          ? lead.description
-          : (lead.description ? [lead.description] : []));
-  let str = `\\textbf{${org}} ${role ? `--- \\textit{${role}}` : ''} \\hfill {\\footnotesize ${start}${start && end ? ' -- ' : ''}${end}} \\\\\n`;
-  if (bullets.length > 0) {
-    str += `\\begin{itemize}[leftmargin=*, noitemsep, topsep=1pt]\n`;
-    bullets.forEach(b => {
-      if (b) str += `  \\item {\\footnotesize ${escapeLatex(String(b))}}\n`;
-    });
-    str += `\\end{itemize}\\vspace{2pt}\n`;
-  }
-  return str;
-}).join('\n') : ''}
-
-\\end{minipage}
-
-\\end{document}
-`;
-    return latex;
-  }
-
-  // --- STANDARD ATS / CLASSIC / MINIMAL / EXECUTIVE SINGLE-COLUMN ---
   let latex = `\\documentclass[a4paper,10pt]{article}
-\\usepackage[utf8]{utf8}
-\\usepackage[margin=0.75in]{geometry}
-\\usepackage{hyperref}
+\\usepackage[utf8]{inputenc}
+\\usepackage[T1]{fontenc}
+\\usepackage[top=10mm, bottom=10mm, left=12mm, right=12mm]{geometry}
+\\usepackage[hidelinks]{hyperref}
 \\usepackage{enumitem}
 \\usepackage{titlesec}
 \\usepackage{xcolor}
+${fontSetup}
 
-\\definecolor{primary}{RGB}{79, 70, 229}
-\\hypersetup{colorlinks=true, linkcolor=primary, urlcolor=primary}
+\\definecolor{accent}{RGB}{${templateStyle.rgb}}
+\\definecolor{bodyink}{RGB}{17, 17, 17}
 
-\\titleformat{\\section}{\\large\\bfseries\\color{primary}\\uppercase}{}{0em}{}[\\titlerule]
-\\titlespacing*{\\section}{0pt}{12pt}{6pt}
+% Exact A4 typography & spacing matching live preview (1px = 0.75pt)
+\\titleformat{\\section}{\\fontsize{10.5}{12.5}\\selectfont\\bfseries\\color{accent}\\uppercase}{}{0em}{}[\\vspace{1.5pt}\\color{accent}\\titlerule]
+\\titlespacing*{\\section}{0pt}{6.75pt}{3pt}
 \\pagestyle{empty}
+\\setlength{\\parindent}{0pt}
+\\setlength{\\parskip}{0pt}
+\\setlist[itemize]{leftmargin=10.5pt, itemsep=1.5pt, parsep=0pt, topsep=1.5pt, partopsep=0pt}
 
 \\begin{document}
+\\color{bodyink}
+\\fontsize{9.5}{11.875}\\selectfont
 
-% --- HEADER ---
-\\begin{center}
-    {\\LARGE \\bfseries ${name}} \\\\ [3pt]
-    ${title ? `{\\small \\bfseries \\color{primary} ${title}} \\\\[3pt]` : ''}
-    {\\small ${contactLine}}
-\\end{center}
-\\vspace{-5pt}
+% --- HEADER & CONTACT BAR ---
+{\\centering
+  {\\fontsize{18}{20.7}\\selectfont\\bfseries\\color{accent} ${name}}\\par
+  ${contactLine ? `\\vspace{3pt}{\\fontsize{9}{10.8}\\selectfont ${contactLine}}\\par` : ''}
+}
+\\vspace{4pt}
 `;
 
-  const sectionOrder = data?.sectionOrder || [
-    'summary',
-    'experience',
-    'projects',
-    'education',
-    'certifications',
-    'skills',
-    'leadership',
-    'achievements',
-    'additionalInfo'
-  ];
-
-  // Helper generators for single-column layout
-  const renderSummaryTex = () => {
-    if (!summary) return '';
-    return `
-\\section{Executive Summary}
-${summary}
+  const renderBulletsTex = (bullets) => {
+    if (!bullets || bullets.length === 0) return '';
+    return `\\begin{itemize}
+${bullets.map((pt) => `  \\item ${escapeLatex(pt)}`).join('\n')}
+\\end{itemize}
 `;
   };
 
-  const renderExperienceTex = () => {
-    if (experiences.length === 0) return '';
-    let res = `
-\\section{Work Experience}
+  const renderSummaryTex = () => {
+    if (!summaryText) return '';
+    return `\\section*{Summary}
+${escapeLatex(summaryText)}\\par
 `;
-    experiences.forEach((exp) => {
-      const expRole = escapeLatex(exp.role || exp.title || 'Role');
-      const expCompany = escapeLatex(exp.company || exp.organization || 'Company');
-      const expStart = escapeLatex(exp.start_date || exp.startDate || '');
-      const expEnd = escapeLatex(exp.end_date || exp.endDate || '');
-      const bullets = (Array.isArray(exp.bulletPoints) && exp.bulletPoints.length > 0)
-        ? exp.bulletPoints
-        : (Array.isArray(exp.highlights) && exp.highlights.length > 0)
-          ? exp.highlights
-          : (Array.isArray(exp.description)
-              ? exp.description
-              : (typeof exp.description === 'string' && exp.description.trim() ? exp.description.split('\n') : []));
-
-      res += `\\noindent
-\\textbf{${expRole}} \\hfill {\\small \\textbf{${expStart}${expStart && expEnd ? ' -- ' : ''}${expEnd}}} \\\\
-{\\small \\textit{${expCompany}}} \\\\
-`;
-      if (Array.isArray(bullets) && bullets.length > 0) {
-        res += `\\begin{itemize}[leftmargin=*, noitemsep, topsep=2pt]\n`;
-        bullets.forEach((item) => {
-          if (item) res += `  \\item ${escapeLatex(String(item))}\n`;
-        });
-        res += `\\end{itemize}\n\\vspace{4pt}\n`;
-      }
-    });
-    return res;
   };
 
   const renderEducationTex = () => {
-    if (education.length === 0) return '';
-    let res = `
-\\section{Education}
-`;
-    education.forEach((edu) => {
-      const degree = escapeLatex(edu.degree || 'Degree');
-      const field = escapeLatex(edu.field_of_study || edu.area || '');
-      const inst = escapeLatex(edu.institution || edu.school || '');
-      const eduStart = escapeLatex(edu.start_date || edu.startDate || '');
-      const eduEnd = escapeLatex(edu.end_date || edu.endDate || '');
-      const gpa = escapeLatex(edu.gpa || '');
+    if (!eduList || eduList.length === 0) return '';
+    const entries = eduList
+      .map((edu, idx) => {
+        const institution = escapeLatex(edu.institution || edu.school || '');
+        const location = escapeLatex(edu.location || '');
+        const degreeBase = (edu.degree || edu.area || '').trim();
+        const studyType = (edu.studyType || edu.branch || '').trim();
+        const degreeParts = [
+          degreeBase,
+          studyType ? `${degreeBase ? 'in ' : ''}${studyType}` : '',
+          edu.gpa ? `GPA: ${edu.gpa}` : '',
+        ]
+          .filter(Boolean)
+          .join(' · ');
+        const degreeLine = escapeLatex(degreeParts);
+        const dateStr = escapeLatex(
+          formatDateRange(
+            edu.start_date || edu.startDate,
+            edu.end_date || edu.endDate,
+            edu.date || edu.year
+          )
+        );
 
-      res += `\\noindent
-\\textbf{${degree}${field ? ` in ${field}` : ''}} \\hfill {\\small ${eduStart}${eduStart && eduEnd ? ' -- ' : ''}${eduEnd}} \\\\
-{\\small \\textit{${inst}}${gpa ? ` $|$ GPA: ${gpa}` : ''}} \\\\[4pt]
-`;
-    });
-    return res;
-  };
+        let block = idx > 0 ? `\\vspace{3pt}\n` : '';
+        block += `{\\fontsize{10}{12}\\selectfont\\textbf{${institution}}}${location ? ` \\hfill ${location}` : ''}\\par\n`;
+        if (degreeLine || dateStr) {
+          block += `\\textit{${degreeLine}}${dateStr ? ` \\hfill ${dateStr}` : ''}\\par\n`;
+        }
+        return block;
+      })
+      .join('');
 
-  const renderProjectsTex = () => {
-    if (projects.length === 0) return '';
-    let res = `
-\\section{Key Projects}
-`;
-    projects.forEach((proj) => {
-      const projTitle = escapeLatex(proj.title || proj.name || 'Project');
-      const projDesc = escapeLatex(typeof proj.description === 'string' ? proj.description : '');
-      const repoUrl = proj.repo_url || proj.github_url || '';
-      const liveUrl = proj.live_url || proj.demo_url || '';
-
-      const projectLinks = [];
-      if (repoUrl) projectLinks.push(`\\href{${repoUrl}}{Code}`);
-      if (liveUrl) projectLinks.push(`\\href{${liveUrl}}{Demo}`);
-      const linksStr = projectLinks.length > 0 ? ` \\hfill {\\small [${projectLinks.join(' | ')}]}` : '';
-
-      res += `\\noindent
-\\textbf{${projTitle}}${linksStr} \\\\
-`;
-      if (projDesc) {
-        res += `{\\small ${projDesc}} \\\\\n`;
-      }
-
-      const bullets = (Array.isArray(proj.bulletPoints) && proj.bulletPoints.length > 0)
-        ? proj.bulletPoints
-        : (Array.isArray(proj.highlights) && proj.highlights.length > 0
-            ? proj.highlights
-            : (Array.isArray(proj.description) ? proj.description : []));
-
-      if (Array.isArray(bullets) && bullets.length > 0) {
-        res += `\\begin{itemize}[leftmargin=*, noitemsep, topsep=2pt]\n`;
-        bullets.forEach((pt) => {
-          if (pt) res += `  \\item ${escapeLatex(String(pt))}\n`;
-        });
-        res += `\\end{itemize}\n`;
-      }
-
-      if (Array.isArray(proj.technologies) && proj.technologies.length > 0) {
-        const techStr = escapeLatex(proj.technologies.filter(Boolean).join(', '));
-        res += `{\\small \\textbf{Technologies:} ${techStr}} \\\\[4pt]\n`;
-      } else if (typeof proj.technologies === 'string' && proj.technologies.trim()) {
-        res += `{\\small \\textbf{Technologies:} ${escapeLatex(proj.technologies)}} \\\\[4pt]\n`;
-      }
-    });
-    return res;
-  };
-
-  const renderCertificationsTex = () => {
-    if (certifications.length === 0) return '';
-    let res = `
-\\section{Certifications}
-`;
-    certifications.forEach((cert) => {
-      const certName = escapeLatex(cert.name || cert.title || 'Certification');
-      const certIssuer = escapeLatex(cert.issuer || '');
-      const certIssueDate = escapeLatex(cert.issue_date || cert.date || '');
-      const certExpDate = escapeLatex(cert.expiration_date || '');
-      const credUrl = cert.credential_url || '';
-
-      const dateStr = certIssueDate && certExpDate ? `${certIssueDate} -- ${certExpDate}` : certIssueDate || certExpDate;
-      const nameStr = credUrl ? `\\href{${credUrl}}{${certName}}` : certName;
-
-      res += `\\noindent
-\\textbf{${nameStr}} ${certIssuer ? `--- \\textit{${certIssuer}}` : ''} \\hfill {\\small ${dateStr}} \\\\[3pt]
-`;
-    });
-    return res;
-  };
-
-  const renderAchievementsTex = () => {
-    if (achievements.length === 0) return '';
-    let res = `
-\\section{Honors \\& Key Achievements}
-`;
-    achievements.forEach((ach) => {
-      const title = escapeLatex(typeof ach === 'string' ? ach : (ach.title || ach.name || ''));
-      const bullets = (typeof ach === 'object' && ach !== null)
-        ? ((Array.isArray(ach.bulletPoints) && ach.bulletPoints.length > 0)
-            ? ach.bulletPoints
-            : (Array.isArray(ach.highlights) && ach.highlights.length > 0
-                ? ach.highlights
-                : (Array.isArray(ach.description)
-                    ? ach.description
-                    : (ach.description ? [ach.description] : []))))
-        : [];
-      if (title) {
-        res += `\\noindent
-\\textbf{${title}} \\\\[2pt]
-`;
-      }
-      if (bullets.length > 0) {
-        res += `\\begin{itemize}[leftmargin=15pt, itemsep=1pt, topsep=1pt]\n`;
-        bullets.filter(Boolean).forEach((pt) => {
-          res += `  \\item ${escapeLatex(String(pt))}\n`;
-        });
-        res += `\\end{itemize}\n`;
-      } else if (typeof ach === 'object' && ach.description && typeof ach.description === 'string') {
-        res += `\\begin{itemize}[leftmargin=15pt, itemsep=1pt, topsep=1pt]\n  \\item ${escapeLatex(ach.description)}\n\\end{itemize}\n`;
-      }
-    });
-    return res;
+    return `\\section*{Education}
+${entries}`;
   };
 
   const renderSkillsTex = () => {
-    if (skills.length === 0) return '';
-    let res = `
-\\section{Technical Skills}
-\\begin{description}[leftmargin=0pt, itemsep=2pt]
+    if (!skillList || skillList.length === 0) return '';
+    const rows = skillList
+      .map((skill, idx) => {
+        const category = escapeLatex(skill.category || skill.name || 'Skills');
+        const rawItems = skill.items || skill.keywords;
+        const formatted = escapeLatex(
+          Array.isArray(rawItems) ? rawItems.filter(Boolean).join(', ') : rawItems || ''
+        );
+        return `${idx > 0 ? '\\vspace{1.5pt}\n' : ''}\\textbf{${category}:} ${formatted}\\par\n`;
+      })
+      .join('');
+
+    return `\\section*{Skills}
+${rows}`;
+  };
+
+  const renderExperienceTex = () => {
+    if (!expList || expList.length === 0) return '';
+    const blocks = expList.map((exp, idx) => {
+      const role = (exp.role || exp.position || '').trim();
+      const company = (exp.company || exp.organization || '').trim();
+      const location = exp.location ? ` (${exp.location.trim()})` : '';
+      const leftHeader = escapeLatex(
+        [role, company ? `${company}${location}` : ''].filter(Boolean).join(' | ')
+      );
+      const dateStr = escapeLatex(
+        formatDateRange(exp.start_date || exp.startDate, exp.end_date || exp.endDate, exp.date)
+      );
+      const bullets = extractBullets(exp);
+
+      let block = `\\vspace{${idx === 0 ? '1.5pt' : '3pt'}}
+{\\fontsize{10}{12}\\selectfont\\textbf{${leftHeader}}}${dateStr ? ` \\hfill ${dateStr}` : ''}\\par
 `;
-    skills.forEach((sk) => {
-      const cat = escapeLatex(sk.category || sk.name || 'Skills');
-      const items = escapeLatex(Array.isArray(sk.items || sk.keywords) ? (sk.items || sk.keywords).filter(Boolean).join(', ') : (sk.items || sk.keywords || ''));
-      res += `  \\item[${cat}:] ${items}\n`;
+      block += renderBulletsTex(bullets);
+      return block;
     });
-    res += `\\end{description}\n`;
-    return res;
+
+    return `\\section*{Work Experience}
+${blocks.join('')}`;
+  };
+
+  const renderProjectsTex = () => {
+    if (!projList || projList.length === 0) return '';
+    const blocks = projList.map((proj, idx) => {
+      const title = escapeLatex(proj.title || proj.name || '');
+      const repoUrl = proj.githubUrl || proj.repo_url || proj.github || proj.url;
+      const demoUrl = proj.liveUrl || proj.live_url || proj.link || proj.demo_url || proj.website;
+      const dateStr = escapeLatex(
+        formatDateRange(
+          proj.start_date || proj.startDate,
+          proj.end_date || proj.endDate,
+          proj.date || proj.year
+        )
+      );
+      const rawTech = proj.techStack || proj.technologies;
+      const techStr = escapeLatex(
+        Array.isArray(rawTech) ? rawTech.filter(Boolean).join(', ') : rawTech || ''
+      );
+      const bullets = extractBullets(proj);
+
+      let headerLeft = `{\\fontsize{10}{12}\\selectfont\\textbf{${title}}`;
+      if (repoUrl) {
+        headerLeft += ` $|$ {\\normalfont\\href{${escapeLatexUrl(repoUrl)}}{GitHub}}`;
+      }
+      if (demoUrl) {
+        headerLeft += ` $|$ {\\normalfont\\href{${escapeLatexUrl(demoUrl)}}{Live Link}}`;
+      }
+      headerLeft += '}';
+
+      let block = `\\vspace{${idx === 0 ? '1.5pt' : '3pt'}}
+${headerLeft}${dateStr ? ` \\hfill ${dateStr}` : ''}\\par
+`;
+      if (techStr) {
+        block += `\\vspace{1.5pt}\\textbf{Tech Stack:} ${techStr}\\par
+`;
+      }
+      block += renderBulletsTex(bullets);
+      return block;
+    });
+
+    return `\\section*{Projects}
+${blocks.join('')}`;
   };
 
   const renderLeadershipTex = () => {
-    if (leadership.length === 0) return '';
-    let res = `
-\\section{Leadership & Activities}
-`;
-    leadership.forEach((lead) => {
-      const org = escapeLatex(lead.organization || lead.company || lead.institution || '');
-      const role = escapeLatex(lead.role || lead.title || lead.position || '');
-      const start = escapeLatex(lead.startDate || lead.start_date || '');
-      const end = escapeLatex(lead.endDate || lead.end_date || '');
-      const dateStr = start || end ? `${start}${start && end ? ' -- ' : ''}${end}` : '';
+    if (!leadershipList || leadershipList.length === 0) return '';
+    const blocks = leadershipList.map((item, idx) => {
+      const role = (item.role || item.title || item.position || '').trim();
+      const org = (item.organization || item.company || item.institution || item.label || '').trim();
+      const location = item.location ? ` (${item.location.trim()})` : '';
+      const leftHeader = escapeLatex(
+        [role, org ? `${org}${location}` : ''].filter(Boolean).join(' | ')
+      );
+      const dateStr = escapeLatex(
+        formatDateRange(item.startDate || item.start_date, item.endDate || item.end_date, item.date)
+      );
+      const bullets = extractBullets(item);
 
-      res += `\\noindent
-\\textbf{${org}} ${role ? `--- \\textit{${role}}` : ''} \\hfill {\\small ${dateStr}} \\\\
+      let block = `\\vspace{${idx === 0 ? '1.5pt' : '3pt'}}
+{\\fontsize{10}{12}\\selectfont\\textbf{${leftHeader}}}${dateStr ? ` \\hfill ${dateStr}` : ''}\\par
 `;
-      const bullets = (Array.isArray(lead.bulletPoints) && lead.bulletPoints.length > 0)
-        ? lead.bulletPoints
-        : (Array.isArray(lead.highlights) && lead.highlights.length > 0)
-          ? lead.highlights
-          : (Array.isArray(lead.description)
-              ? lead.description
-              : (lead.description ? [lead.description] : []));
-
-      if (bullets.length > 0) {
-        res += `\\begin{itemize}[leftmargin=15pt, itemsep=1pt, topsep=1pt]\n`;
-        bullets.filter(Boolean).forEach((pt) => {
-          res += `  \\item ${escapeLatex(String(pt))}\n`;
-        });
-        res += `\\end{itemize}\n`;
-      }
+      block += renderBulletsTex(bullets);
+      return block;
     });
-    return res;
+
+    return `\\section*{Positions of Responsibility}
+${blocks.join('')}`;
+  };
+
+  const renderCertificationsTex = () => {
+    if (!certList || certList.length === 0) return '';
+    const formatCertCell = (c) => {
+      const cLink = c.link || c.url || c.credentialUrl || c.credential_url;
+      const title = escapeLatex(c.name || c.title || '');
+      const issuer = c.issuer ? ` --- ${escapeLatex(c.issuer)}` : '';
+      const linked = cLink ? `\\href{${escapeLatexUrl(cLink)}}{${title}}` : title;
+      return `\\textbf{${linked}}${issuer}`;
+    };
+
+    const rows = [];
+    for (let i = 0; i < certList.length; i += 2) {
+      const left = formatCertCell(certList[i]);
+      const right = certList[i + 1] ? formatCertCell(certList[i + 1]) : '';
+      rows.push(`  ${left} & ${right} \\\\`);
+    }
+
+    return `\\section*{Certifications}
+\\renewcommand{\\arraystretch}{1.1}
+\\begin{tabular*}{\\textwidth}{@{}p{0.48\\textwidth}@{\\hspace{0.04\\textwidth}}p{0.48\\textwidth}@{}}
+${rows.join('\n')}
+\\end{tabular*}\\par
+`;
+  };
+
+  const renderAchievementsTex = () => {
+    if (!Array.isArray(achievementsList) || achievementsList.length === 0) return '';
+    const items = achievementsList
+      .map((ach) => {
+        if (typeof ach === 'string') return `  \\item ${escapeLatex(ach)}`;
+        const title = escapeLatex(ach?.title || ach?.name || '');
+        const bullets = extractBullets(ach).map((b) => escapeLatex(b));
+        const head = title ? `\\textbf{${title}${bullets.length > 0 ? ': ' : ''}}` : '';
+        return `  \\item ${head}${bullets.join(' · ')}`;
+      })
+      .join('\n');
+
+    return `\\section*{Achievements}
+\\begin{itemize}
+${items}
+\\end{itemize}
+`;
   };
 
   const renderAdditionalInfoTex = () => {
-    if (!Array.isArray(additionalInfo) || additionalInfo.length === 0) return '';
-    let res = `
-\\section{Additional Information}
-`;
-    additionalInfo.forEach((item) => {
-      const label = escapeLatex(typeof item === 'object' ? (item.label || item.category || item.name || item.title || 'Details') : '');
-      const bullets = (typeof item === 'object' && item !== null)
-        ? ((Array.isArray(item.bulletPoints) && item.bulletPoints.length > 0)
-            ? item.bulletPoints
-            : (Array.isArray(item.highlights) && item.highlights.length > 0
-                ? item.highlights
-                : (Array.isArray(item.details)
-                    ? item.details
-                    : (Array.isArray(item.description)
-                        ? item.description
-                        : ((item.details || item.description) ? [item.details || item.description] : [])))))
-        : [String(item)];
+    const hasArray = Array.isArray(additionalInfoList) && additionalInfoList.length > 0;
+    const hasObject =
+      !Array.isArray(additionalInfoList) &&
+      additionalInfoList &&
+      typeof additionalInfoList === 'object' &&
+      Object.keys(additionalInfoList).length > 0;
+    if (!hasArray && !hasObject) return '';
 
-      if (label) {
-        res += `\\noindent
-\\textbf{${label}} \\\\[2pt]
-`;
-      }
-      if (bullets.length > 0) {
-        res += `\\begin{itemize}[leftmargin=15pt, itemsep=1pt, topsep=1pt]\n`;
-        bullets.filter(Boolean).forEach((pt) => {
-          res += `  \\item ${escapeLatex(String(pt))}\n`;
+    const rows = hasArray
+      ? additionalInfoList.map((item, idx) => {
+          const prefix = idx > 0 ? '\\vspace{1.5pt}\n' : '';
+          if (typeof item !== 'object' || item === null) return `${prefix}${escapeLatex(String(item))}\\par\n`;
+          const label = escapeLatex(item.category || item.label || item.name || item.title || '');
+          const bullets = extractBullets(item).map((b) => escapeLatex(b));
+          return `${prefix}${label ? `\\textbf{${label}:} ` : ''}${bullets.join(', ')}\\par\n`;
+        })
+      : Object.entries(additionalInfoList).map(([key, val], idx) => {
+          const prefix = idx > 0 ? '\\vspace{1.5pt}\n' : '';
+          const formatted = Array.isArray(val) ? val.join(', ') : val;
+          return `${prefix}\\textbf{${escapeLatex(key)}:} ${escapeLatex(formatted)}\\par\n`;
         });
-        res += `\\end{itemize}\n`;
-      }
-    });
-    return res;
+
+    return `\\section*{Additional Information}
+${rows.join('')}`;
   };
 
-  // --- DYNAMICALLY APPEND ORDERED SECTIONS ---
   sectionOrder.forEach((secKey) => {
     switch (secKey) {
       case 'summary':
         latex += renderSummaryTex();
+        break;
+      case 'education':
+        latex += renderEducationTex();
+        break;
+      case 'skills':
+        latex += renderSkillsTex();
         break;
       case 'experience':
       case 'experiences':
@@ -575,18 +390,12 @@ ${summary}
       case 'projects':
         latex += renderProjectsTex();
         break;
-      case 'education':
-        latex += renderEducationTex();
-        break;
-      case 'certifications':
-        latex += renderCertificationsTex();
-        break;
-      case 'skills':
-        latex += renderSkillsTex();
-        break;
       case 'leadership':
       case 'leadership_activities':
         latex += renderLeadershipTex();
+        break;
+      case 'certifications':
+        latex += renderCertificationsTex();
         break;
       case 'achievements':
         latex += renderAchievementsTex();
@@ -600,8 +409,7 @@ ${summary}
     }
   });
 
-  latex += `
-\\end{document}
+  latex += `\\end{document}
 `;
 
   return latex;

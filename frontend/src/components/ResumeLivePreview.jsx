@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import { toJpeg } from 'html-to-image';
 import { saveAs } from 'file-saver';
@@ -10,6 +10,7 @@ import TemplateModern from './templates/TemplateModern';
 import TemplateExecutive from './templates/TemplateExecutive';
 import SignatureTemplate from './templates/SignatureTemplate';
 import AtsTemplateLibrary from './templates/AtsTemplateLibrary';
+import { RESUME_FONT_OPTIONS } from './templates/resumeHelpers';
 
 import {
   Download,
@@ -51,8 +52,11 @@ const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', on
   const [exporting, setExporting] = useState(false);
   const [exportType, setExportType] = useState('');
   const [showLatexModal, setShowLatexModal] = useState(false);
-  const [latexCode, setLatexCode] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
+  const [selectedFontId, setSelectedFontId] = useState('template-default');
+
+  const activeFontFamily =
+    RESUME_FONT_OPTIONS.find((f) => f.id === selectedFontId)?.family || '';
 
   const currentScale = zoomOverride !== null ? zoomOverride : scale;
 
@@ -110,7 +114,7 @@ const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', on
     return () => cancelAnimationFrame(rafId);
   }, [data, selectedTemplate]);
 
-  // Native Vector PDF Export (Strict Single-Page Scaling)
+  // Native Vector PDF Export (Strict Single-Page A4)
   const handleDownloadPDF = useReactToPrint({
     contentRef: resumeRef,
     documentTitle: `${baseFileName}_Resume`,
@@ -122,28 +126,36 @@ const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', on
       @media print {
         html, body {
           width: 210mm !important;
-          min-height: 297mm !important;
+          height: 297mm !important;
+          max-height: 297mm !important;
           margin: 0 !important;
           padding: 0 !important;
-          background: transparent !important;
+          background: #ffffff !important;
           -webkit-print-color-adjust: exact !important;
           print-color-adjust: exact !important;
         }
-        .resume-a4-container, .w-\\[210mm\\] {
+        .resume-a4-container {
           width: 210mm !important;
-          min-height: 297mm !important;
+          height: 297mm !important;
+          max-height: 297mm !important;
           margin: 0 !important;
           padding: 0 !important;
           box-shadow: none !important;
           border: none !important;
-        }
-        section, .mb-4, .mb-3, .mb-3.5, .mb-2, .mb-2.5, article, .space-y-4 > div, .space-y-3 > div {
-          page-break-inside: avoid !important;
+          overflow: hidden !important;
+          page-break-after: avoid !important;
           break-inside: avoid !important;
         }
-        h1, h2, h3, h4 {
+        .resume-page {
+          width: 210mm !important;
+          height: 297mm !important;
+          max-height: 297mm !important;
+          margin: 0 !important;
+          padding: 10mm 12mm !important;
+          box-shadow: none !important;
+          border: none !important;
           page-break-after: avoid !important;
-          break-after: avoid !important;
+          break-inside: avoid !important;
         }
         ::-webkit-scrollbar, .no-print {
           display: none !important;
@@ -179,7 +191,7 @@ const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', on
     setExporting(true);
     setExportType('Word');
     try {
-      await exportToDocx(data);
+      await exportToDocx(data, selectedTemplate, selectedFontId);
     } catch (error) {
       console.error('DOCX Export Error:', error);
       alert('Failed to export Word document: ' + error.message);
@@ -189,33 +201,35 @@ const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', on
     }
   };
 
+  const latexCode = useMemo(() => {
+    try {
+      return generateLatex(data, selectedTemplate, selectedFontId);
+    } catch (error) {
+      console.error('LaTeX Generation Error:', error);
+      return '';
+    }
+  }, [data, selectedTemplate, selectedFontId]);
+
   // LaTeX Source Modal
   const handleOpenLatex = () => {
     setShowDropdown(false);
-    try {
-      const code = generateLatex(data, selectedTemplate);
-      setLatexCode(code);
-      setShowLatexModal(true);
-    } catch (error) {
-      console.error('LaTeX Generation Error:', error);
-      alert('Failed to generate LaTeX code: ' + error.message);
-    }
+    setShowLatexModal(true);
   };
 
   // Render Template Router
   const renderTemplateComponent = () => {
     switch (selectedTemplate) {
       case 'template11':
-        return <SignatureTemplate data={data} />;
+        return <SignatureTemplate data={data} fontOverride={activeFontFamily} />;
       case 'minimal':
-        return <TemplateMinimal data={data} />;
+        return <TemplateMinimal data={data} fontOverride={activeFontFamily} />;
       case 'modern-split':
       case 'modern':
-        return <TemplateModern data={data} />;
+        return <TemplateModern data={data} fontOverride={activeFontFamily} />;
       case 'executive':
-        return <TemplateExecutive data={data} />;
+        return <TemplateExecutive data={data} fontOverride={activeFontFamily} />;
       default:
-        return <AtsTemplateLibrary data={data} templateId={selectedTemplate || 'template1'} />;
+        return <AtsTemplateLibrary data={data} templateId={selectedTemplate || 'template1'} fontOverride={activeFontFamily} />;
     }
   };
 
@@ -224,12 +238,27 @@ const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', on
   return (
     <div className="flex flex-col h-full min-h-0 space-y-2.5">
       {/* EXPORT TOOLBAR (Clean single bar with active template badge and download options) */}
-      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 sm:gap-4 bg-slate-900 border border-slate-800 p-2 sm:p-2.5 rounded-xl z-20">
+      <div className="no-print shrink-0 flex flex-wrap items-center justify-between gap-2 sm:gap-4 bg-[#131824] border border-[#e9edf3]/12 p-2 sm:p-2.5 rounded-xl z-20">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-slate-400">Active Style:</span>
           <span className="text-xs font-bold text-white bg-slate-800 px-2.5 py-1 rounded-md border border-slate-700">
             {activeTemplateObj.name}
           </span>
+          {/* Font Selector */}
+          <select
+            value={selectedFontId}
+            onChange={(e) => setSelectedFontId(e.target.value)}
+            aria-label="Resume font family"
+            title="Switch Resume Font"
+            className="bg-slate-800 text-slate-200 text-[11px] font-medium rounded-md px-2 py-1 border border-slate-700 outline-none focus:border-[#5ab9fc] cursor-pointer"
+          >
+            {RESUME_FONT_OPTIONS.map((fontOpt) => (
+              <option key={fontOpt.id} value={fontOpt.id}>
+                Font: {fontOpt.label}
+              </option>
+            ))}
+          </select>
+
           {/* Interactive Zoom Controls */}
           <div className="flex items-center gap-1 bg-slate-800/90 rounded-md p-0.5 border border-slate-700">
             <button
@@ -267,7 +296,7 @@ const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', on
           <button
             onClick={() => setShowDropdown(!showDropdown)}
             disabled={exporting}
-            className="w-full sm:w-auto px-3.5 py-1.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer disabled:opacity-50"
+            className="taste-btn w-full sm:w-auto px-3.5 py-1.5 bg-[#1a4be0] dark:bg-[#5ab9fc] text-white dark:text-[#0a0d14] rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             {exporting ? (
               <>
@@ -362,7 +391,7 @@ const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', on
           >
             <div 
               ref={resumeRef} 
-              className="resume-a4-container w-[210mm] min-h-[297mm] bg-white shadow-2xl border border-slate-200 shrink-0 break-words text-slate-900 overflow-hidden rounded-xs"
+              className="resume-a4-container w-[210mm] min-h-[297mm] max-h-[297mm] bg-white shadow-2xl border border-slate-200 shrink-0 break-words text-[#111111] overflow-hidden"
             >
               {renderTemplateComponent()}
             </div>
@@ -375,7 +404,7 @@ const ResumeLivePreview = ({ resumeData = {}, selectedTemplate = 'template1', on
         isOpen={showLatexModal}
         onClose={() => setShowLatexModal(false)}
         latexCode={latexCode}
-        resumeName={baseFileName}
+        fileName={`${baseFileName.replace(/\s+/g, '_')}_Resume.tex`}
       />
     </div>
   );

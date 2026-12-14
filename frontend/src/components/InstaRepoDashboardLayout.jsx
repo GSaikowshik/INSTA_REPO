@@ -156,15 +156,15 @@ const InstaRepoDashboardLayout = () => {
   const userEmail = user?.primaryEmailAddress?.emailAddress || dbUser?.email || personalInfo?.email || 'No Email';
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 flex flex-col font-sans pt-16 transition-colors duration-200 selection:bg-indigo-500/30 selection:text-indigo-600 dark:selection:text-indigo-200">
+    <div className="min-h-screen bg-[#ffffff] dark:bg-[#0a0d14] text-[#0f1419] dark:text-[#e9edf3] flex flex-col font-sans pt-16 transition-colors duration-200 selection:bg-[#1a4be0]/20 dark:selection:bg-[#5ab9fc]/25">
       {/* Fixed Top Navigation Bar */}
-      <header className="fixed top-0 left-0 right-0 h-16 bg-white/85 dark:bg-zinc-950/85 backdrop-blur-xl border-b border-zinc-200/90 dark:border-zinc-800/80 px-3 sm:px-6 flex items-center justify-between z-40 text-zinc-900 dark:text-zinc-100 shadow-xs transition-colors">
+      <header className="no-print fixed top-0 left-0 right-0 h-16 bg-[#ffffff] dark:bg-[#0a0d14] border-b border-[#0f1419]/12 dark:border-[#e9edf3]/12 px-3 sm:px-6 flex items-center justify-between z-40 text-[#0f1419] dark:text-[#e9edf3] transition-colors">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           {/* Universal Sidebar Toggle Button (See / Unsee) */}
           <button
             type="button"
             onClick={() => setIsSidebarOpen((prev) => !prev)}
-            className="p-2 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900 rounded-xl transition-colors cursor-pointer flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="p-2 text-[#525a69] dark:text-[#8891a1] hover:text-[#0f1419] dark:hover:text-[#e9edf3] hover:bg-[#f4f6f9] dark:hover:bg-[#131824] rounded-xl transition-colors cursor-pointer flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1a4be0] dark:focus-visible:ring-[#5ab9fc]"
             aria-label={isSidebarOpen ? "Hide sidebar menu" : "Show sidebar menu"}
             title={isSidebarOpen ? "Hide sidebar menu (Unsee)" : "Show sidebar menu (See)"}
           >
@@ -175,11 +175,11 @@ const InstaRepoDashboardLayout = () => {
             )}
           </button>
 
-          <Link to="/" className="flex items-center gap-2 group cursor-pointer shrink-0" title="Go to Landing Page (Home)">
-            <img src="/favicon.png" alt="InstaRepo Logo" className="w-7 h-7 rounded-lg object-contain shadow-xs shrink-0 group-hover:scale-105 transition-transform duration-200" />
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <span className="font-bold text-base text-zinc-900 dark:text-white tracking-tight group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">InstaRepo</span>
-              <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-indigo-50 dark:bg-zinc-900 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-zinc-800">
+          <Link to="/" className="flex items-center gap-2.5 group cursor-pointer shrink-0" title="Go to Landing Page (Home)">
+            <img src="/favicon.png" alt="InstaRepo Logo" className="w-7 h-7 rounded-lg object-contain shrink-0 group-hover:scale-105 transition-transform duration-200" />
+            <div className="flex items-center gap-2">
+              <span className="font-medium text-base text-[#0f1419] dark:text-[#e9edf3] tracking-tight group-hover:text-[#1a4be0] dark:group-hover:text-[#5ab9fc] transition-colors">InstaRepo</span>
+              <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-md text-xs font-mono-code font-medium bg-[#f4f6f9] dark:bg-[#131824] text-[#1a4be0] dark:text-[#5ab9fc] border border-[#0f1419]/10 dark:border-[#e9edf3]/10">
                 Workspace
               </span>
             </div>
@@ -197,11 +197,11 @@ const InstaRepoDashboardLayout = () => {
             title="Manage Profile"
           >
             {displayName && (
-              <span className="text-xs sm:text-sm font-semibold text-zinc-700 dark:text-zinc-200 hover:text-indigo-600 dark:hover:text-white hidden sm:inline max-w-[120px] truncate transition-colors">
+              <span className="text-xs sm:text-sm font-medium text-[#525a69] dark:text-[#8891a1] hover:text-[#0f1419] dark:hover:text-[#e9edf3] hidden sm:inline max-w-[120px] truncate transition-colors">
                 {displayName}
               </span>
             )}
-            <div className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-zinc-800 border border-indigo-200 dark:border-zinc-700 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
+            <div className="w-8 h-8 rounded-full bg-[#1a4be0]/10 dark:bg-[#5ab9fc]/15 border border-[#1a4be0]/25 dark:border-[#5ab9fc]/25 text-[#1a4be0] dark:text-[#5ab9fc] flex items-center justify-center font-medium text-xs shrink-0">
               {userInitials}
             </div>
           </Link>
@@ -210,7 +210,7 @@ const InstaRepoDashboardLayout = () => {
           <button
             type="button"
             onClick={handleSignOut}
-            className="px-2.5 sm:px-3.5 py-1.5 bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer shadow-xs shrink-0"
+            className="taste-btn px-3 sm:px-3.5 py-1.5 bg-[#f4f6f9] dark:bg-[#131824] border border-[#0f1419]/12 dark:border-[#e9edf3]/12 hover:border-[#0f1419]/25 dark:hover:border-[#e9edf3]/25 text-[#0f1419] dark:text-[#e9edf3] rounded-lg text-xs sm:text-sm font-medium cursor-pointer shrink-0"
           >
             Sign Out
           </button>
@@ -221,25 +221,25 @@ const InstaRepoDashboardLayout = () => {
       <div className="flex-1 flex relative">
         {/* Desktop Fixed Stationary Sidebar (Stays fixed, never moves with scroll) */}
         <aside
-          className={`fixed top-16 left-0 bottom-0 w-64 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border-r border-zinc-200 dark:border-zinc-800/80 p-4 z-30 hidden md:flex md:flex-col justify-between overflow-y-auto transition-transform duration-200 ease-in-out ${
+          className={`no-print fixed top-16 left-0 bottom-0 w-64 bg-[#f4f6f9] dark:bg-[#131824] border-r border-[#0f1419]/12 dark:border-[#e9edf3]/12 p-4 z-30 hidden md:flex md:flex-col justify-between overflow-y-auto transition-transform duration-200 ease-in-out ${
             isSidebarOpen ? 'translate-x-0' : '-translate-x-full pointer-events-none'
           }`}
           aria-label="Workspace Navigation"
         >
           <div className="space-y-4">
-            <div className="flex items-center justify-between px-2 text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-mono">
+            <div className="flex items-center justify-between px-2 text-xs font-medium text-[#525a69] dark:text-[#8891a1] font-mono-code">
               <span>Workspace</span>
               <button
                 type="button"
                 onClick={() => setIsSidebarOpen(false)}
-                className="text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors p-1 rounded-md cursor-pointer"
+                className="text-[#525a69] dark:text-[#8891a1] hover:text-[#0f1419] dark:hover:text-[#e9edf3] hover:bg-[#ffffff] dark:hover:bg-[#0a0d14] transition-colors p-1 rounded-md cursor-pointer"
                 title="Hide sidebar (Unsee)"
                 aria-label="Hide sidebar"
               >
                 <PanelLeftClose className="w-4 h-4" />
               </button>
             </div>
-            <nav className="space-y-1.5">
+            <nav className="space-y-1">
               {sidebarItems.map((item) => (
                 <NavLink
                   key={item.path}
@@ -248,10 +248,10 @@ const InstaRepoDashboardLayout = () => {
                   onMouseEnter={() => handlePrefetch(item.path)}
                   onFocus={() => handlePrefetch(item.path)}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-xl transition-all ${
+                    `flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-xl transition-colors ${
                       isActive
-                        ? 'text-white bg-indigo-600 dark:bg-zinc-800 border border-indigo-500 dark:border-zinc-700/60 shadow-xs font-semibold'
-                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900 font-medium'
+                        ? 'bg-[#1a4be0] dark:bg-[#5ab9fc] text-white dark:text-[#0a0d14] font-medium'
+                        : 'text-[#525a69] dark:text-[#8891a1] hover:text-[#0f1419] dark:hover:text-[#e9edf3] hover:bg-[#ffffff] dark:hover:bg-[#0a0d14] font-medium'
                     }`
                   }
                 >
@@ -263,16 +263,16 @@ const InstaRepoDashboardLayout = () => {
           </div>
 
           {/* Footer / User Actions */}
-          <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800/80 space-y-1 mt-auto">
+          <div className="pt-4 border-t border-[#0f1419]/12 dark:border-[#e9edf3]/12 space-y-1 mt-auto">
             <NavLink
               to="/dashboard/profile"
               onMouseEnter={() => handlePrefetch('/dashboard/profile')}
               onFocus={() => handlePrefetch('/dashboard/profile')}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3.5 py-2 text-sm rounded-xl transition-all cursor-pointer ${
+                `flex items-center gap-3 px-3.5 py-2 text-sm rounded-xl transition-colors cursor-pointer ${
                   isActive
-                    ? 'text-white bg-indigo-600 dark:bg-zinc-800 border border-indigo-500 dark:border-zinc-700/60 shadow-xs font-semibold'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900 font-medium'
+                    ? 'bg-[#1a4be0] dark:bg-[#5ab9fc] text-white dark:text-[#0a0d14] font-medium'
+                    : 'text-[#525a69] dark:text-[#8891a1] hover:text-[#0f1419] dark:hover:text-[#e9edf3] hover:bg-[#ffffff] dark:hover:bg-[#0a0d14] font-medium'
                 }`
               }
             >
@@ -284,10 +284,10 @@ const InstaRepoDashboardLayout = () => {
               onMouseEnter={() => handlePrefetch('/dashboard/settings')}
               onFocus={() => handlePrefetch('/dashboard/settings')}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3.5 py-2 text-sm rounded-xl transition-all cursor-pointer ${
+                `flex items-center gap-3 px-3.5 py-2 text-sm rounded-xl transition-colors cursor-pointer ${
                   isActive
-                    ? 'text-white bg-indigo-600 dark:bg-zinc-800 border border-indigo-500 dark:border-zinc-700/60 shadow-xs font-semibold'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900 font-medium'
+                    ? 'bg-[#1a4be0] dark:bg-[#5ab9fc] text-white dark:text-[#0a0d14] font-medium'
+                    : 'text-[#525a69] dark:text-[#8891a1] hover:text-[#0f1419] dark:hover:text-[#e9edf3] hover:bg-[#ffffff] dark:hover:bg-[#0a0d14] font-medium'
                 }`
               }
             >
@@ -299,10 +299,10 @@ const InstaRepoDashboardLayout = () => {
               onMouseEnter={() => handlePrefetch('/dashboard/support')}
               onFocus={() => handlePrefetch('/dashboard/support')}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3.5 py-2 text-sm rounded-xl transition-all cursor-pointer ${
+                `flex items-center gap-3 px-3.5 py-2 text-sm rounded-xl transition-colors cursor-pointer ${
                   isActive
-                    ? 'text-white bg-indigo-600 dark:bg-zinc-800 border border-indigo-500 dark:border-zinc-700/60 shadow-xs font-semibold'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900 font-medium'
+                    ? 'bg-[#1a4be0] dark:bg-[#5ab9fc] text-white dark:text-[#0a0d14] font-medium'
+                    : 'text-[#525a69] dark:text-[#8891a1] hover:text-[#0f1419] dark:hover:text-[#e9edf3] hover:bg-[#ffffff] dark:hover:bg-[#0a0d14] font-medium'
                 }`
               }
             >
@@ -328,7 +328,7 @@ const InstaRepoDashboardLayout = () => {
 
         {/* Mobile Slide-Over Sidebar Drawer Sheet */}
         {isSidebarOpen && (
-          <div className="fixed inset-0 z-50 flex md:hidden">
+          <div className="no-print fixed inset-0 z-50 flex md:hidden">
             {/* Backdrop */}
             <div
               className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
@@ -336,24 +336,24 @@ const InstaRepoDashboardLayout = () => {
             />
 
             {/* Sidebar Sheet Panel */}
-            <aside className="relative w-72 max-w-[85vw] bg-white dark:bg-zinc-950 border-r border-zinc-200 dark:border-zinc-800 p-5 flex flex-col justify-between h-full shadow-2xl z-10 animate-in slide-in-from-left duration-200 text-zinc-900 dark:text-zinc-100">
+            <aside className="relative w-72 max-w-[85vw] bg-[#ffffff] dark:bg-[#0a0d14] border-r border-[#0f1419]/12 dark:border-[#e9edf3]/12 p-5 flex flex-col justify-between h-full shadow-2xl z-10 text-[#0f1419] dark:text-[#e9edf3]">
               <div className="space-y-5">
-                <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800/80 pb-4">
-                  <div className="flex items-center gap-2.5">
+                <div className="flex items-center justify-between border-b border-[#0f1419]/12 dark:border-[#e9edf3]/12 pb-4">
+                  <Link to="/" onClick={() => setIsSidebarOpen(false)} className="flex items-center gap-2.5" title="Go to Landing Page (Home)">
                     <img src="/favicon.png" alt="InstaRepo" className="w-7 h-7 rounded-lg object-contain shrink-0" />
-                    <span className="font-bold text-base text-zinc-900 dark:text-white">Workspace Menu</span>
-                  </div>
+                    <span className="font-medium text-base text-[#0f1419] dark:text-[#e9edf3]">InstaRepo</span>
+                  </Link>
                   <button
                     type="button"
                     onClick={() => setIsSidebarOpen(false)}
-                    className="p-1.5 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900 rounded-lg cursor-pointer"
+                    className="p-1.5 text-[#525a69] dark:text-[#8891a1] hover:text-[#0f1419] dark:hover:text-[#e9edf3] hover:bg-[#f4f6f9] dark:hover:bg-[#131824] rounded-lg cursor-pointer"
                     aria-label="Close menu"
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
 
-                <div className="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-mono px-2">
+                <div className="text-xs font-medium text-[#525a69] dark:text-[#8891a1] font-mono-code px-2">
                   Navigation
                 </div>
 
@@ -367,8 +367,8 @@ const InstaRepoDashboardLayout = () => {
                       className={({ isActive }) =>
                         `flex items-center gap-3 px-3.5 py-3 text-sm rounded-xl transition-colors ${
                           isActive
-                            ? 'text-white bg-indigo-600 dark:bg-zinc-800 font-semibold border border-indigo-500 dark:border-zinc-700/60 shadow-xs'
-                            : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900 font-medium'
+                            ? 'bg-[#1a4be0] dark:bg-[#5ab9fc] text-white dark:text-[#0a0d14] font-medium'
+                            : 'text-[#525a69] dark:text-[#8891a1] hover:text-[#0f1419] dark:hover:text-[#e9edf3] hover:bg-[#f4f6f9] dark:hover:bg-[#131824] font-medium'
                         }`
                       }
                     >
@@ -429,7 +429,7 @@ const InstaRepoDashboardLayout = () => {
 
         {/* Nested Route Main Content Area */}
         <main
-          className={`flex-1 p-3.5 sm:p-6 lg:p-8 bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 min-w-0 w-full overflow-x-hidden transition-all duration-200 ease-in-out ${
+          className={`flex-1 p-3.5 sm:p-6 lg:p-8 bg-[#ffffff] dark:bg-[#0a0d14] text-[#0f1419] dark:text-[#e9edf3] min-w-0 w-full overflow-x-hidden transition-all duration-200 ease-in-out ${
             isSidebarOpen ? 'md:ml-64' : 'md:ml-0'
           }`}
         >

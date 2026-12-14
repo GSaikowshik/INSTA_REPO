@@ -15,12 +15,19 @@ const Auth = () => {
     );
   }
 
+  const rawRedirect = searchParams.get('redirect');
+  const safeRedirect =
+    rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+      ? rawRedirect
+      : '/dashboard';
+
   if (isSignedIn) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={safeRedirect} replace />;
   }
 
   const isSignUp = searchParams.get('mode') === 'sign-up' || location.pathname === '/signup';
-  return <Navigate to={isSignUp ? "/?sign_up=true" : "/?sign_in=true"} replace />;
+  const redirectQuery = safeRedirect !== '/dashboard' ? `&redirect=${encodeURIComponent(safeRedirect)}` : '';
+  return <Navigate to={`${isSignUp ? '/?sign_up=true' : '/?sign_in=true'}${redirectQuery}`} replace />;
 };
 
 export default Auth;

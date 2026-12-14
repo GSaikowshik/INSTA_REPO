@@ -1071,7 +1071,7 @@ const Dashboard = () => {
       {/* Dedicated AI Parsing Loading State Modal */}
       <AiParsingModal isOpen={uploading} fileName={selectedFile?.name} progress={uploadProgress} currentStep={uploadStep} />
       {/* Action Header & Global Notification */}
-      <div className="flex flex-wrap items-start justify-between gap-4 pb-3 border-b border-zinc-200 dark:border-zinc-800 shrink-0">
+      <div className="no-print flex flex-wrap items-start justify-between gap-4 pb-3 border-b border-zinc-200 dark:border-zinc-800 shrink-0">
         <div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-zinc-900 dark:text-white">AI Resume Builder</h1>
           <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">Edit your parsed resume profile or upload a new file.</p>
@@ -1149,7 +1149,7 @@ const Dashboard = () => {
       )}
 
       {/* Mobile Segmented View Mode Toggle (<1024px) */}
-      <div className="flex lg:hidden bg-zinc-200 dark:bg-zinc-800/80 p-1 rounded-xl border border-zinc-300 dark:border-zinc-700 shadow-2xs mb-2 shrink-0">
+      <div className="no-print flex lg:hidden bg-zinc-200 dark:bg-zinc-800/80 p-1 rounded-xl border border-zinc-300 dark:border-zinc-700 shadow-2xs mb-2 shrink-0">
         <button
           type="button"
           onClick={() => setMobileTab('editor')}
@@ -1179,7 +1179,7 @@ const Dashboard = () => {
       {/* 2-Column Split Screen Layout */}
       <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-5 relative items-start lg:items-stretch">
         {/* LEFT COLUMN: Upload Area & Modular Editor */}
-        <div className={`w-full lg:w-1/2 h-auto lg:h-full lg:overflow-y-auto pr-0 lg:pr-3 pb-8 custom-scrollbar space-y-4 ${
+        <div className={`no-print w-full lg:w-1/2 h-auto lg:h-full lg:overflow-y-auto pr-0 lg:pr-3 pb-8 custom-scrollbar space-y-4 ${
           mobileTab === 'editor' ? 'block' : 'hidden lg:block'
         }`}>
           {/* Real-Time ATS Keyword Tracker Tray */}
@@ -2292,7 +2292,7 @@ const Dashboard = () => {
         <div className={`w-full lg:w-1/2 h-auto lg:h-full flex flex-col min-h-0 space-y-2 ${
           mobileTab === 'preview' ? 'block' : 'hidden lg:flex'
         }`}>
-          <div className="flex items-center justify-between pb-2 border-b border-zinc-200 dark:border-zinc-800 shrink-0">
+          <div className="no-print flex items-center justify-between pb-2 border-b border-zinc-200 dark:border-zinc-800 shrink-0">
             <div className="flex items-center gap-2">
               <Eye className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               <h2 className="text-sm font-bold text-zinc-900 dark:text-white tracking-tight">Live Resume Preview</h2>
@@ -2331,7 +2331,7 @@ const Dashboard = () => {
         <aside
           role="region"
           aria-label="Unsaved resume changes"
-          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 bg-zinc-900/95 dark:bg-zinc-800/95 text-white px-4 py-2.5 rounded-full shadow-2xl border border-zinc-700 dark:border-zinc-600 flex items-center gap-3 backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 duration-200"
+          className="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-40 bg-zinc-900/95 dark:bg-zinc-800/95 text-white px-4 py-2.5 rounded-full shadow-2xl border border-zinc-700 dark:border-zinc-600 flex items-center gap-3 backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 duration-200"
         >
           <div className="flex items-center gap-2 text-xs">
             <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />

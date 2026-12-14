@@ -20,4 +20,5 @@ backend/uploads/*
 backend/app/uploads/*
 !backend/app/uploads/.gitkeep
 uploads/
+.taste-skill/
 

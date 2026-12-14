@@ -5,9 +5,8 @@
  * across all 10 core application sections.
  */
 
-// Dynamic chunk loader registry for all 10 core sections
+// Dynamic chunk loader registry for lazy-loaded routes
 export const routeLoaders = {
-  '/': () => import('../pages/LandingPage'),
   '/auth': () => import('../pages/Auth'),
   '/login': () => import('../pages/Auth'),
   '/signup': () => import('../pages/Auth'),
@@ -19,8 +18,6 @@ export const routeLoaders = {
   '/dashboard/profile': () => import('../pages/Profile'),
   '/dashboard/settings': () => import('../pages/Settings'),
   '/dashboard/support': () => import('../pages/Support'),
-  '/privacy': () => import('../pages/PrivacyPolicy'),
-  '/terms': () => import('../pages/TermsConditions'),
 };
 
 const prefetchedRoutes = new Set();

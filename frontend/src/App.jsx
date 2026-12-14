@@ -4,9 +4,10 @@ import { ThemeProvider } from './context/ThemeContext';
 import InstaRepoDashboardLayout from './components/InstaRepoDashboardLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import ErrorBoundary from './components/ErrorBoundary';
-import UniqueLoadingState from './components/UniqueLoadingState';
+import LandingPage from './pages/LandingPage';
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import TermsConditions from './pages/TermsConditions';
 
-const LandingPage = lazy(() => import('./pages/LandingPage'));
 const Auth = lazy(() => import('./pages/Auth'));
 const DashboardOverview = lazy(() => import('./pages/DashboardOverview'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
@@ -16,8 +17,6 @@ const PortfolioGenerator = lazy(() => import('./pages/PortfolioGenerator'));
 const Settings = lazy(() => import('./pages/Settings'));
 const Support = lazy(() => import('./pages/Support'));
 const Profile = lazy(() => import('./pages/Profile'));
-const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
-const TermsConditions = lazy(() => import('./pages/TermsConditions'));
 
 // Pre-warm dashboard section chunks so route transitions are near-instantaneous (0ms latency)
 const prewarmRoutes = () => {
@@ -52,7 +51,9 @@ const prewarmRoutes = () => {
 };
 
 const PageLoader = () => (
-  <UniqueLoadingState variant="fullscreen" sectionName="InstaRepo Workspace" />
+  <div className="min-h-screen flex items-center justify-center bg-[#ffffff] dark:bg-[#0a0d14]">
+    <div className="w-7 h-7 border-2 border-[#1a4be0] dark:border-[#5ab9fc] border-t-transparent rounded-full animate-spin" />
+  </div>
 );
 
 function App() {
@@ -73,7 +74,7 @@ function App() {
 
   return (
     <ThemeProvider>
-      <div className="overflow-x-hidden min-h-screen bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 font-sans transition-colors duration-200 selection:bg-indigo-500/30 selection:text-indigo-600 dark:selection:text-indigo-200">
+      <div className="overflow-x-hidden min-h-screen bg-[#ffffff] dark:bg-[#0a0d14] text-[#0f1419] dark:text-[#e9edf3] font-sans transition-colors duration-200 selection:bg-[#1a4be0]/20 dark:selection:bg-[#5ab9fc]/25">
         <BrowserRouter>
           <ErrorBoundary>
             <Suspense fallback={<PageLoader />}>
@@ -83,7 +84,11 @@ function App() {
 
               {/* Public Legal Pages */}
               <Route path="/privacy" element={<PrivacyPolicy />} />
+              <Route path="/policy" element={<PrivacyPolicy />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/terms" element={<TermsConditions />} />
+              <Route path="/terms-of-service" element={<TermsConditions />} />
+              <Route path="/terms-and-conditions" element={<TermsConditions />} />
 
               {/* Public Authentication Routes */}
               <Route path="/auth" element={<Auth />} />

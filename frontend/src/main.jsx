@@ -34,6 +34,6 @@ createRoot(document.getElementById('root')).render(
     ) : (
       <App />
     )}
-    <Analytics />
+    {import.meta.env.PROD && <Analytics />}
   </StrictMode>,
 )

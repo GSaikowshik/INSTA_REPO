@@ -12,21 +12,21 @@ export const ThemeToggle = ({ className = '', showLabel = false }) => {
       onClick={toggleTheme}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className={`inline-flex items-center justify-center gap-2 p-2 rounded-xl transition-all duration-200 cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-indigo-500/50 ${
+      className={`taste-btn inline-flex items-center justify-center gap-2 h-10 px-2.5 rounded-xl cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-[#1a4be0]/50 dark:focus:ring-[#5ab9fc]/50 ${
         isDark
-          ? 'bg-zinc-900/80 hover:bg-zinc-800 text-amber-400 border border-zinc-800 hover:border-zinc-700 shadow-sm'
-          : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-700 border border-zinc-300 shadow-sm'
+          ? 'bg-[#131824] hover:bg-[#1a2234] text-amber-400 border border-[#e9edf3]/12'
+          : 'bg-[#f4f6f9] hover:bg-[#e8ecf2] text-[#0f1419] border border-[#0f1419]/12'
       } ${className}`}
     >
       <div className="relative w-5 h-5 flex items-center justify-center">
         {isDark ? (
-          <Sun className="w-4 h-4 text-amber-400 transition-transform duration-300 rotate-0 scale-100" />
+          <Sun className="w-4 h-4 text-amber-400" />
         ) : (
-          <Moon className="w-4 h-4 text-indigo-600 transition-transform duration-300 rotate-0 scale-100" />
+          <Moon className="w-4 h-4 text-[#1a4be0]" />
         )}
       </div>
       {showLabel && (
-        <span className="text-xs font-semibold capitalize tracking-wide">
+        <span className="text-xs font-medium capitalize">
           {isDark ? 'Light' : 'Dark'}
         </span>
       )}

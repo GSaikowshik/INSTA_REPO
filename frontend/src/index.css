@@ -2,6 +2,31 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  --p-bg: #ffffff;
+  --p-surface: #f4f6f9;
+  --p-ink: #0f1419;
+  --p-muted: #525a69;
+  --p-accent: #1a4be0;
+  --p-accent-ink: #ffffff;
+  --p-hairline: rgba(15, 20, 25, 0.12);
+  --font-display: 'Reddit Sans', system-ui, -apple-system, sans-serif;
+  --font-text: 'Reddit Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.dark {
+  --p-bg: #0a0d14;
+  --p-surface: #131824;
+  --p-ink: #e9edf3;
+  --p-muted: #8891a1;
+  --p-accent: #5ab9fc;
+  --p-accent-ink: #0a0d14;
+  --p-hairline: rgba(233, 237, 243, 0.12);
+}
+
 @layer base {
   html {
     color-scheme: light dark;
@@ -10,31 +35,104 @@
     max-width: 100%;
   }
   body {
-    @apply bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-600 dark:selection:text-indigo-200 font-sans;
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-size: 15px;
-    line-height: 1.5;
+    background-color: var(--p-bg);
+    color: var(--p-ink);
+    font-family: var(--font-text);
+    font-size: 16px;
+    line-height: 1.55;
     overflow-x: hidden;
     width: 100%;
     max-width: 100%;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
   }
 }
 
 .font-space {
-  font-family: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-display);
 }
 
 .font-mono-code {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-mono);
+}
+
+/* Taste-skill micro-interactions (transform/opacity/color only, never tilt or bounce) */
+.taste-btn {
+  transition: transform 150ms var(--ease-ui), background-color 150ms var(--ease-ui), border-color 150ms var(--ease-ui), color 150ms var(--ease-ui);
+}
+@media (hover: hover) and (pointer: fine) {
+  .taste-btn:hover {
+    transform: translateY(-1px);
+  }
+}
+.taste-btn:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.taste-card {
+  transition: transform 180ms var(--ease-ui), border-color 180ms var(--ease-ui), background-color 180ms var(--ease-ui);
+}
+@media (hover: hover) and (pointer: fine) {
+  .taste-card:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.taste-link {
+  position: relative;
+  text-decoration: none;
+}
+.taste-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 150ms var(--ease-ui);
+}
+@media (hover: hover) and (pointer: fine) {
+  .taste-link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+}
+
+@keyframes heroRise {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-hero-rise {
+  animation: heroRise 650ms var(--ease-enter) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .taste-btn,
+  .taste-card,
+  .taste-link::after,
+  .animate-hero-rise {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
 }
 
 /* Strict Single-Page A4 Print & Vector PDF Sizing Rules */
-@page {
-  size: A4 portrait;
-  margin: 0;
-}
-
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
   html, body {
     width: 210mm !important;
     height: 297mm !important;
@@ -42,45 +140,35 @@
     margin: 0 !important;
     padding: 0 !important;
     overflow: hidden !important;
-    background: transparent !important;
+    background: #ffffff !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
-
   .resume-a4-container,
-  .resume-a4-preview { 
-    width: 210mm !important; 
-    height: 297mm !important; 
+  .resume-a4-preview {
+    width: 210mm !important;
+    height: 297mm !important;
     max-height: 297mm !important;
-    margin: 0 !important; 
+    margin: 0 !important;
     padding: 0 !important;
-    overflow: hidden !important; 
-    box-shadow: none !important; 
+    overflow: hidden !important;
+    box-shadow: none !important;
     border: none !important;
-    transform: scale(0.95) !important;
-    transform-origin: top center !important;
     page-break-after: avoid !important;
-    page-break-before: avoid !important;
-    break-after: avoid !important;
-  }
-
-  /* Prevent awkward section splitting across pages */
-  section,
-  .section-block,
-  .mb-4,
-  .mb-3,
-  .mb-2,
-  .experience-item,
-  .project-item,
-  .education-item,
-  .certification-item,
-  .leadership-item {
-    page-break-inside: avoid !important;
     break-inside: avoid !important;
   }
-
-  /* Hide scrollbars, non-print UI, headers and buttons */
-  header, nav, aside, button, .no-print, ::-webkit-scrollbar {
+  .resume-page {
+    width: 210mm !important;
+    height: 297mm !important;
+    max-height: 297mm !important;
+    margin: 0 !important;
+    padding: 10mm 12mm !important;
+    box-shadow: none !important;
+    border: none !important;
+    page-break-after: avoid !important;
+    break-inside: avoid !important;
+  }
+  .no-print, ::-webkit-scrollbar {
     display: none !important;
   }
 }

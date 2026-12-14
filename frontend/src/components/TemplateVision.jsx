@@ -73,7 +73,7 @@ const TemplateVision = ({ parsedData }) => {
           -webkit-print-color-adjust: exact !important;
           print-color-adjust: exact !important;
         }
-        .resume-a4-container, .w-\\[210mm\\] {
+        .resume-a4-container {
           width: 210mm !important;
           height: 297mm !important;
           max-height: 297mm !important;
@@ -82,14 +82,20 @@ const TemplateVision = ({ parsedData }) => {
           overflow: hidden !important;
           box-shadow: none !important;
           border: none !important;
-          transform: scale(0.95);
-          transform-origin: top center;
           page-break-after: avoid !important;
           page-break-before: avoid !important;
           break-after: avoid !important;
+          break-inside: avoid !important;
         }
-        section, .mb-4, .mb-3, .mb-3.5, .mb-2, .mb-2.5 {
-          page-break-inside: avoid !important;
+        .resume-page {
+          width: 210mm !important;
+          height: 297mm !important;
+          max-height: 297mm !important;
+          margin: 0 !important;
+          padding: 10mm 12mm !important;
+          box-shadow: none !important;
+          border: none !important;
+          page-break-after: avoid !important;
           break-inside: avoid !important;
         }
         ::-webkit-scrollbar, .no-print {
@@ -148,7 +154,7 @@ const TemplateVision = ({ parsedData }) => {
   return (
     <div className="space-y-3">
       {/* Secondary Toolbar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white border border-gray-200 rounded p-2.5">
+      <div className="no-print flex flex-col sm:flex-row items-center justify-between gap-3 bg-white border border-gray-200 rounded p-2.5">
         <div className="flex items-center gap-2.5">
           <label className="text-[13px] font-medium text-gray-500 tracking-tight">Style:</label>
           <select 
@@ -258,7 +264,7 @@ const TemplateVision = ({ parsedData }) => {
           >
             <div 
               ref={resumeRef} 
-              className="resume-a4-container w-[210mm] min-h-[297mm] bg-white shadow-sm border border-gray-200 shrink-0 break-words text-black overflow-hidden"
+              className="resume-a4-container w-[210mm] min-h-[297mm] max-h-[297mm] bg-white shadow-sm border border-gray-200 shrink-0 break-words text-[#111111] overflow-hidden"
             >
               {selectedAtsId === 'template11' ? (
                 <SignatureTemplate data={parsed_data} />

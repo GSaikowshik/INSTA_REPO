@@ -1,70 +1,73 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth, useClerk, SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from '@clerk/clerk-react';
-import api from '../api';
 import {
   FileText,
   Globe,
-  Play,
   ArrowRight,
-  ChevronDown,
   FileCode2,
   BarChart3,
   Check,
   X,
-  Menu,
-  ExternalLink,
-  Zap
+  Menu
 } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
 import { prefetchRoute } from '../utils/routePreloader';
 
-// Original Brand InstaRepo Logo Mark
-function InstaRepoLogo({ className = "w-8 h-8" }) {
+function InstaRepoLogo({ className = "w-7 h-7" }) {
   return (
-    <div className={`relative ${className} group-hover:scale-105 transition-transform duration-300 shrink-0 flex items-center justify-center`}>
+    <div className={`relative ${className} shrink-0 flex items-center justify-center`}>
       <img
         src="/favicon.png"
-        alt="InstaRepo Original Logo"
-        className="w-full h-full object-contain rounded-xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.15)]"
+        alt="InstaRepo Logo"
+        className="w-full h-full object-contain rounded-lg"
       />
     </div>
   );
 }
 
-// Scroll Reveal Wrapper Component
 function Reveal({ children, className = '', delay = 0 }) {
-  const [isVisible, setIsVisible] = useState(false);
-  const domRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(() => {
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      return true;
+    }
+    return false;
+  });
+  const ref = useRef(null);
 
   useEffect(() => {
+    if (isVisible) return;
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
+        for (const entry of entries) {
+          if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
             setIsVisible(true);
             observer.unobserve(entry.target);
           }
-        });
+        }
       },
-      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
     );
 
-    const current = domRef.current;
-    if (current) observer.observe(current);
-    return () => {
-      if (current) observer.unobserve(current);
-    };
-  }, []);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isVisible]);
 
   return (
     <div
-      ref={domRef}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-out transform ${
-        isVisible
-          ? 'opacity-100 translate-y-0 scale-100'
-          : 'opacity-0 translate-y-8 scale-[0.99]'
+      ref={ref}
+      style={{
+        transitionDelay: `${delay}ms`,
+        transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      }}
+      className={`transition-[opacity,transform] duration-600 will-change-[opacity,transform] ${
+        isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
       } ${className}`}
     >
       {children}
@@ -72,29 +75,50 @@ function Reveal({ children, className = '', delay = 0 }) {
   );
 }
 
-// Sample ATS Roles for interactive playground
 const ATS_DEMO_ROLES = [
   {
+    id: 'product',
+    title: 'Product Manager',
+    company: 'Tech & SaaS',
+    keywords: ['Product Strategy', 'Roadmap', 'User Research', 'SQL', 'A/B Testing', 'Agile', 'Cross-Functional', 'KPIs', 'PRDs', 'Go-to-Market'],
+    initialMatched: ['Product Strategy', 'Roadmap', 'User Research', 'A/B Testing', 'Agile']
+  },
+  {
     id: 'fullstack',
-    title: 'Senior Full-Stack Engineer',
-    company: 'Stripe / Linear',
-    keywords: ['TypeScript', 'React 19', 'Next.js', 'PostgreSQL', 'Docker', 'GraphQL', 'Tailwind CSS', 'Redis', 'CI/CD', 'AWS'],
-    initialMatched: ['TypeScript', 'React 19', 'Next.js', 'PostgreSQL', 'Tailwind CSS']
+    title: 'Software Engineer',
+    company: 'Engineering',
+    keywords: ['TypeScript', 'React', 'PostgreSQL', 'Docker', 'REST APIs', 'Python', 'CI/CD', 'AWS', 'System Design', 'Testing'],
+    initialMatched: ['TypeScript', 'React', 'PostgreSQL', 'Python', 'CI/CD']
   },
   {
-    id: 'backend',
-    idRole: 'devops',
-    title: 'Cloud & Infrastructure Engineer',
-    company: 'Vercel / Datadog',
-    keywords: ['Kubernetes', 'Terraform', 'Go', 'AWS', 'Docker', 'Prometheus', 'CI/CD', 'Python', 'Kafka', 'Linux'],
-    initialMatched: ['Docker', 'AWS', 'Python', 'Linux', 'CI/CD']
+    id: 'analyst',
+    title: 'Business & Data Analyst',
+    company: 'Finance & Ops',
+    keywords: ['SQL', 'Excel', 'Tableau', 'Financial Modeling', 'Forecasting', 'Python', 'Stakeholder Mgmt', 'Power BI', 'ETL', 'Reporting'],
+    initialMatched: ['SQL', 'Excel', 'Tableau', 'Forecasting', 'Reporting']
+  }
+];
+
+const FAQ_ITEMS = [
+  {
+    q: 'Can I generate both a resume and a web portfolio from one profile?',
+    a: 'Yes. Upload a resume once or enter your details manually. From that single profile, InstaRepo generates ATS-ready PDFs, Word (.docx), raw LaTeX (.tex) source, and a responsive personal portfolio site.'
   },
   {
-    id: 'ml',
-    title: 'AI / ML Systems Engineer',
-    company: 'OpenAI / Anthropic',
-    keywords: ['Python', 'PyTorch', 'CUDA', 'FastAPI', 'Distributed Systems', 'LLMs', 'Vector DBs', 'Docker', 'vLLM', 'Triton'],
-    initialMatched: ['Python', 'PyTorch', 'FastAPI', 'LLMs', 'Docker']
+    q: 'How does the ATS keyword matcher evaluate a resume?',
+    a: 'It parses skills and phrasing from your resume, compares them directly against your target job description, and surfaces exact matches alongside missing requirements you can add before applying.'
+  },
+  {
+    q: 'Can I export editable Word (.docx) or LaTeX (.tex) files?',
+    a: 'Yes. Every template exports vector print PDFs, formatted Microsoft Word (.docx) files, and clean LaTeX (.tex) source ready for Overleaf or local compilation.'
+  },
+  {
+    q: 'How does the portfolio generator work?',
+    a: 'Add your projects, case studies, or optionally sync a public GitHub profile to build a clean, customizable portfolio website you can export as standalone HTML/CSS.'
+  },
+  {
+    q: 'Is my resume data kept private?',
+    a: 'Yes. Your parsed career data is tied strictly to your authenticated account and is never sold or shared with third-party advertisers.'
   }
 ];
 
@@ -102,38 +126,33 @@ export default function LandingPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { isSignedIn } = useAuth();
-  const { signOut, openSignIn, openSignUp } = useClerk();
+  const { openSignIn, openSignUp } = useClerk();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
 
-  // Automatically redirect authenticated users straight into the workspace
+  // Trigger Clerk modal popup only when explicitly redirected from a protected route (?sign_in=true / ?sign_up=true)
   useEffect(() => {
+    const rawRedirect = searchParams.get('redirect');
+    const safeRedirect =
+      rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+        ? rawRedirect
+        : '/dashboard';
+
     if (isSignedIn) {
-      navigate('/dashboard');
+      if (rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')) {
+        navigate(rawRedirect, { replace: true });
+      }
+      return;
     }
-  }, [isSignedIn, navigate]);
 
-  // Automatically trigger Clerk modal popup if redirected from a protected route
-  useEffect(() => {
-    if (isSignedIn) return;
-    const redirectOpts = { forceRedirectUrl: '/dashboard', fallbackRedirectUrl: '/dashboard' };
+    const redirectOpts = { forceRedirectUrl: safeRedirect, fallbackRedirectUrl: safeRedirect };
     if (searchParams.get('sign_in') === 'true' && typeof openSignIn === 'function') {
       openSignIn(redirectOpts);
     } else if (searchParams.get('sign_up') === 'true' && typeof openSignUp === 'function') {
       openSignUp(redirectOpts);
     }
-  }, [searchParams, isSignedIn, openSignIn, openSignUp]);
+  }, [searchParams, isSignedIn, openSignIn, openSignUp, navigate]);
 
-  const handleSignOut = async () => {
-    try {
-      if (typeof signOut === 'function') {
-        await signOut();
-      }
-    } catch (_) {}
-    navigate('/');
-  };
-
-  // Product Showcase state: 'demo' | 'parser' | 'portfolio' | 'ats'
+  // Product Showcase state right in the Hero: 'demo' | 'parser' | 'ats' | 'portfolio'
   const [activeTab, setActiveTab] = useState('demo');
 
   // ATS Playground state
@@ -141,21 +160,9 @@ export default function LandingPage() {
   const currentRole = ATS_DEMO_ROLES[selectedRoleIndex];
   const [activeKeywords, setActiveKeywords] = useState(currentRole.initialMatched);
 
-  // FAQ Accordion state
-  const [openFaq, setOpenFaq] = useState(null);
-
-  // Scroll detection for navbar popping effect
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   const toggleKeyword = (kw) => {
     if (activeKeywords.includes(kw)) {
-      setActiveKeywords(activeKeywords.filter(k => k !== kw));
+      setActiveKeywords(activeKeywords.filter((k) => k !== kw));
     } else {
       setActiveKeywords([...activeKeywords, kw]);
     }
@@ -169,886 +176,758 @@ export default function LandingPage() {
   const atsScore = Math.round((activeKeywords.length / currentRole.keywords.length) * 100);
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 selection:bg-indigo-500/30 selection:text-indigo-600 dark:selection:text-white font-sans antialiased overflow-x-hidden transition-colors duration-200">
-      {/* Background subtle radial ambient gradients */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[550px] bg-gradient-to-b from-indigo-500/10 dark:from-indigo-500/12 via-violet-500/5 to-transparent blur-3xl opacity-70" />
-        <div className="absolute top-[40%] right-[-10%] w-[500px] h-[500px] bg-emerald-500/5 blur-3xl opacity-40" />
-      </div>
+    <div className="min-h-screen bg-[#ffffff] dark:bg-[#0a0d14] text-[#0f1419] dark:text-[#e9edf3] selection:bg-[#1a4be0]/15 dark:selection:bg-[#5ab9fc]/25 selection:text-[#1a4be0] dark:selection:text-[#e9edf3] antialiased overflow-x-hidden">
+      {/* Fixed Navigation Header (borderless translucent top surface) */}
+      <header className="fixed top-0 inset-x-0 z-50 h-[72px] bg-[#ffffff]/90 dark:bg-[#0a0d14]/90 backdrop-blur-md">
+        <div className="max-w-[1280px] h-full mx-auto px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-4">
+          <a
+            href="#top"
+            className="sr-only focus:not-sr-only focus:absolute focus:left-5 focus:top-4 focus:px-3 focus:py-2 focus:rounded-lg focus:bg-[#1a4be0] dark:focus:bg-[#5ab9fc] focus:text-white dark:focus:text-[#0a0d14] focus:text-sm focus:font-medium"
+          >
+            Skip to content
+          </a>
 
-      {/* --- OVAL SHAPED FLOATING PILL NAVBAR WITH POPPING OUT EFFECT --- */}
-      <div className="fixed top-3 sm:top-5 inset-x-0 mx-auto z-50 w-[95%] max-w-5xl transition-all duration-300">
-        <header
-          className={`relative transition-all duration-300 backdrop-blur-2xl ${
-            mobileMenuOpen ? 'rounded-2xl sm:rounded-3xl' : 'rounded-full'
-          } ${
-            isScrolled
-              ? 'bg-white/90 dark:bg-zinc-950/90 border border-zinc-200/90 dark:border-zinc-700/80 shadow-[0_16px_40px_-10px_rgba(0,0,0,0.12),0_0_0_1px_rgba(0,0,0,0.06)] dark:shadow-[0_16px_40px_-10px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.14)] scale-[0.99]'
-              : 'bg-white/80 dark:bg-zinc-900/80 border border-zinc-200/70 dark:border-zinc-700/60 shadow-[0_12px_36px_-6px_rgba(0,0,0,0.08),0_0_0_1px_rgba(0,0,0,0.04)] dark:shadow-[0_12px_36px_-6px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.1)] hover:shadow-xl'
-          }`}
-        >
-          <div className="h-14 sm:h-16 px-3.5 sm:px-6 flex items-center justify-between">
-            {/* Logo - Navigates to Landing Page */}
-            <Link to="/" className="flex items-center gap-2 group shrink-0" title="InstaRepo Home">
-              <InstaRepoLogo className="w-7 h-7 sm:w-8 sm:h-8" />
-              <span className="font-extrabold tracking-tight text-zinc-900 dark:text-white text-base sm:text-lg">InstaRepo</span>
-            </Link>
+          {/* Left: Logo Wordmark */}
+          <Link to="/" className="flex items-center gap-2.5 shrink-0" title="InstaRepo Home">
+            <InstaRepoLogo className="w-7 h-7" />
+            <span className="text-[19px] font-medium tracking-[-0.02em] text-[#0f1419] dark:text-[#e9edf3]">
+              InstaRepo
+            </span>
+          </Link>
 
-            {/* Desktop Simplified Nav Links: Features, Compare, FAQs */}
-            <nav className="hidden md:flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300 font-semibold">
-              <a
-                href="#features"
-                className="px-4 py-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-all"
-              >
-                Features
-              </a>
-              <a
-                href="#comparison"
-                className="px-4 py-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-all"
-              >
-                Compare
-              </a>
-              <a
-                href="#faq"
-                className="px-4 py-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-all"
-              >
-                FAQs
-              </a>
+          {/* Center: Clean 1-Word Nav Links */}
+          <nav className="hidden md:flex items-center gap-8 text-[15px] font-medium text-[#525a69] dark:text-[#8891a1]">
+            <a href="#features" className="taste-link hover:text-[#0f1419] dark:hover:text-[#e9edf3] transition-colors">
+              Features
+            </a>
+            <a href="#ats-simulator" className="taste-link hover:text-[#0f1419] dark:hover:text-[#e9edf3] transition-colors">
+              Simulator
+            </a>
+            <a href="#comparison" className="taste-link hover:text-[#0f1419] dark:hover:text-[#e9edf3] transition-colors">
+              Compare
+            </a>
+            <a href="#faq" className="taste-link hover:text-[#0f1419] dark:hover:text-[#e9edf3] transition-colors">
+              FAQs
+            </a>
+          </nav>
+
+          {/* Right: Theme + Auth Controls */}
+          <div className="hidden md:flex items-center gap-3 shrink-0">
+            <ThemeToggle />
+
+            <SignedIn>
+              <div className="flex items-center gap-3">
+                <Link
+                  to="/dashboard"
+                  onMouseEnter={() => prefetchRoute('/dashboard')}
+                  onFocus={() => prefetchRoute('/dashboard')}
+                  className="taste-btn h-11 px-5 rounded-xl bg-[#1a4be0] dark:bg-[#5ab9fc] text-white dark:text-[#0a0d14] text-[15px] font-medium inline-flex items-center gap-2"
+                >
+                  <span>Open Dashboard</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <UserButton afterSignOutUrl="/" />
+              </div>
+            </SignedIn>
+
+            <SignedOut>
+              <div className="flex items-center gap-2">
+                <SignInButton mode="modal" forceRedirectUrl="/dashboard" fallbackRedirectUrl="/dashboard">
+                  <button
+                    type="button"
+                    className="taste-btn h-11 px-4 rounded-xl text-[15px] font-medium text-[#525a69] dark:text-[#8891a1] hover:text-[#0f1419] dark:hover:text-[#e9edf3] cursor-pointer"
+                  >
+                    Sign in
+                  </button>
+                </SignInButton>
+                <SignUpButton mode="modal" forceRedirectUrl="/dashboard" fallbackRedirectUrl="/dashboard">
+                  <button
+                    type="button"
+                    className="taste-btn h-11 px-5 rounded-xl bg-[#1a4be0] dark:bg-[#5ab9fc] text-white dark:text-[#0a0d14] text-[15px] font-medium inline-flex items-center gap-2 cursor-pointer"
+                  >
+                    <span>Get Started</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </SignUpButton>
+              </div>
+            </SignedOut>
+          </div>
+
+          {/* Mobile Controls */}
+          <div className="flex md:hidden items-center gap-2">
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-expanded={mobileMenuOpen}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="h-11 w-11 rounded-xl bg-[#f4f6f9] dark:bg-[#131824] flex items-center justify-center text-[#0f1419] dark:text-[#e9edf3] cursor-pointer"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Full-Width Sheet */}
+        {mobileMenuOpen && (
+          <div className="md:hidden fixed inset-x-0 top-[72px] bottom-0 bg-[#ffffff] dark:bg-[#0a0d14] px-5 py-6 flex flex-col justify-between z-40 overflow-y-auto">
+            <nav className="space-y-2">
+              {[
+                { href: '#features', label: 'Features' },
+                { href: '#ats-simulator', label: 'Simulator' },
+                { href: '#comparison', label: 'Compare' },
+                { href: '#faq', label: 'FAQs' }
+              ].map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="h-14 px-4 rounded-xl bg-[#f4f6f9] dark:bg-[#131824] flex items-center justify-between text-base font-medium text-[#0f1419] dark:text-[#e9edf3]"
+                >
+                  <span>{item.label}</span>
+                  <ArrowRight className="w-4 h-4 text-[#525a69] dark:text-[#8891a1]" />
+                </a>
+              ))}
             </nav>
 
-            {/* Right Action / Auth: Sign In, Sign Out, or Register */}
-            <div className="hidden md:flex items-center gap-3">
-              <ThemeToggle />
-
+            <div className="pt-6 flex flex-col gap-3">
               <SignedIn>
-                <div className="flex items-center gap-2.5">
-                  <Link
-                    to="/dashboard"
-                    onMouseEnter={() => prefetchRoute('/dashboard')}
-                    onFocus={() => prefetchRoute('/dashboard')}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 text-xs sm:text-sm font-bold hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-all shadow-md hover:scale-[1.02]"
-                  >
-                    Dashboard <ArrowRight className="w-4 h-4" />
-                  </Link>
-                  <UserButton afterSignOutUrl="/" />
-                </div>
+                <Link
+                  to="/dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="h-12 w-full rounded-xl bg-[#1a4be0] dark:bg-[#5ab9fc] text-white dark:text-[#0a0d14] font-medium text-base flex items-center justify-center gap-2"
+                >
+                  <span>Open Dashboard</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
               </SignedIn>
-
               <SignedOut>
-                <div className="flex items-center gap-2">
-                  <SignInButton mode="modal" forceRedirectUrl="/dashboard" fallbackRedirectUrl="/dashboard">
-                    <button
-                      type="button"
-                      className="text-xs sm:text-sm font-semibold text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white px-3.5 py-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                    >
-                      Sign In
-                    </button>
-                  </SignInButton>
-                  <SignUpButton mode="modal" forceRedirectUrl="/dashboard" fallbackRedirectUrl="/dashboard">
-                    <button
-                      type="button"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold transition-all shadow-sm hover:scale-[1.02] cursor-pointer"
-                    >
-                      Register
-                    </button>
-                  </SignUpButton>
-                </div>
+                <SignInButton mode="modal" forceRedirectUrl="/dashboard" fallbackRedirectUrl="/dashboard">
+                  <button
+                    type="button"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="h-12 w-full rounded-xl bg-[#f4f6f9] dark:bg-[#131824] text-[#0f1419] dark:text-[#e9edf3] font-medium text-base cursor-pointer"
+                  >
+                    Sign in
+                  </button>
+                </SignInButton>
+                <SignUpButton mode="modal" forceRedirectUrl="/dashboard" fallbackRedirectUrl="/dashboard">
+                  <button
+                    type="button"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="h-12 w-full rounded-xl bg-[#1a4be0] dark:bg-[#5ab9fc] text-white dark:text-[#0a0d14] font-medium text-base cursor-pointer"
+                  >
+                    Get Started Free
+                  </button>
+                </SignUpButton>
               </SignedOut>
             </div>
-
-            {/* Mobile Hamburger */}
-            <div className="flex items-center gap-1.5 sm:gap-2 md:hidden">
-              <ThemeToggle />
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-1.5 sm:p-2 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                aria-label="Toggle Menu"
-              >
-                {mobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
-              </button>
-            </div>
           </div>
+        )}
+      </header>
 
-          {/* Mobile Popout Menu */}
-          {mobileMenuOpen && (
-            <div className="md:hidden border-t border-zinc-200 dark:border-zinc-800/80 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-2xl rounded-b-2xl sm:rounded-b-3xl px-5 py-5 space-y-3 shadow-2xl transition-colors">
-              <a
-                href="#features"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-base font-semibold text-zinc-700 dark:text-zinc-200 hover:text-indigo-600 dark:hover:text-white py-2"
-              >
-                Features
-              </a>
-              <a
-                href="#comparison"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-base font-semibold text-zinc-700 dark:text-zinc-200 hover:text-indigo-600 dark:hover:text-white py-2"
-              >
-                Compare
-              </a>
-              <a
-                href="#faq"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-base font-semibold text-zinc-700 dark:text-zinc-200 hover:text-indigo-600 dark:hover:text-white py-2"
-              >
-                FAQs
-              </a>
-              <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800 flex flex-col gap-3">
-                <SignedIn>
-                  <Link
-                    to="/dashboard"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="w-full text-center py-3 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 font-bold text-sm shadow-md"
+      <main id="top">
+        {/* --- HERO WITH LIVE DEMO AT THE STARTING OF THE PAGE --- */}
+        <section className="pt-[112px] pb-16 lg:pt-[128px] lg:pb-24 min-h-[min(100svh,880px)] flex items-center">
+          <div className="max-w-[1280px] w-full mx-auto px-5 sm:px-8 lg:px-12 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left Column (5 cols): Claim, Fact, Lead, Actions */}
+            <div className="lg:col-span-5 space-y-6 animate-hero-rise">
+              <p className="text-[13px] font-mono-code font-medium text-[#1a4be0] dark:text-[#5ab9fc]">
+                14+ A4 resume styles · PDF, DOCX & LaTeX · Web portfolio
+              </p>
+
+              <h1 className="text-[40px] sm:text-[50px] lg:text-[58px] font-medium tracking-[-0.04em] leading-[1.05] text-[#0f1419] dark:text-[#e9edf3]">
+                Build your resume and portfolio in minutes.
+              </h1>
+
+              <p className="text-[17px] sm:text-[18px] text-[#525a69] dark:text-[#8891a1] leading-[1.55] max-w-[42ch]">
+                Upload an existing resume or enter your experience once to export single-page ATS PDFs, Word docs, raw LaTeX, and a live personal website.
+              </p>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                {isSignedIn ? (
+                  <button
+                    type="button"
+                    onClick={() => navigate('/dashboard')}
+                    onMouseEnter={() => prefetchRoute('/dashboard')}
+                    onFocus={() => prefetchRoute('/dashboard')}
+                    className="taste-btn h-11 px-6 rounded-xl bg-[#1a4be0] dark:bg-[#5ab9fc] text-white dark:text-[#0a0d14] text-base font-medium inline-flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    Go to Dashboard
-                  </Link>
-                  <div className="flex items-center justify-center py-1">
-                    <UserButton afterSignOutUrl="/" />
-                  </div>
-                </SignedIn>
-                <SignedOut>
-                  <SignInButton mode="modal" forceRedirectUrl="/dashboard" fallbackRedirectUrl="/dashboard">
-                    <button
-                      type="button"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-center py-2.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-sm font-semibold cursor-pointer"
-                    >
-                      Sign In
-                    </button>
-                  </SignInButton>
+                    <span>Open Dashboard</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                ) : (
                   <SignUpButton mode="modal" forceRedirectUrl="/dashboard" fallbackRedirectUrl="/dashboard">
                     <button
                       type="button"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-center py-3 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-md cursor-pointer"
+                      className="taste-btn h-11 px-6 rounded-xl bg-[#1a4be0] dark:bg-[#5ab9fc] text-white dark:text-[#0a0d14] text-base font-medium inline-flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      Register (Create Free Account)
+                      <span>Get Started Free</span>
+                      <ArrowRight className="w-4 h-4" />
                     </button>
                   </SignUpButton>
-                </SignedOut>
-              </div>
-            </div>
-          )}
-        </header>
-      </div>
+                )}
 
-      {/* --- HERO SECTION --- */}
-      <section className="relative z-10 pt-28 pb-12 sm:pt-36 sm:pb-16 md:pt-44 md:pb-24 text-center px-4 max-w-5xl mx-auto">
-        <Reveal>
-          {/* Announcement Pill */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-zinc-100 dark:bg-zinc-800/80 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700/70 mb-5 sm:mb-6 shadow-xs max-w-full">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-            <span className="truncate">Create your Resume & Portfolio in one place</span>
-          </div>
-        </Reveal>
-
-        <Reveal delay={100}>
-          {/* Hero Headline */}
-          <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-zinc-900 dark:text-white mb-4 sm:mb-6 leading-[1.2] max-w-4xl mx-auto">
-            Build your resume and portfolio in minutes.
-          </h1>
-        </Reveal>
-
-        <Reveal delay={200}>
-          {/* Subtitle */}
-          <p className="text-sm sm:text-base md:text-lg text-zinc-600 dark:text-zinc-300 max-w-2xl mx-auto mb-6 sm:mb-8 font-normal leading-relaxed">
-            Create clean, ATS-ready resumes and a personal portfolio website from your work experience and projects.
-          </p>
-        </Reveal>
-
-        <Reveal delay={300}>
-          {/* Action CTAs */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto">
-            {isSignedIn ? (
-              <button
-                type="button"
-                onClick={() => navigate('/dashboard')}
-                onMouseEnter={() => prefetchRoute('/dashboard')}
-                onFocus={() => prefetchRoute('/dashboard')}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm sm:text-base transition-all shadow-xl hover:shadow-indigo-500/30 hover:scale-[1.02] cursor-pointer"
-              >
-                <span>Open Dashboard</span>
-                <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
-              </button>
-            ) : (
-              <SignUpButton mode="modal" forceRedirectUrl="/dashboard" fallbackRedirectUrl="/dashboard">
-                <button
-                  type="button"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm sm:text-base transition-all shadow-xl hover:shadow-indigo-500/30 hover:scale-[1.02] cursor-pointer"
+                <a
+                  href="#features"
+                  className="taste-btn h-11 px-6 rounded-xl bg-[#f4f6f9] dark:bg-[#131824] text-[#0f1419] dark:text-[#e9edf3] text-base font-medium inline-flex items-center justify-center gap-2"
                 >
-                  <span>Get Started Free</span>
-                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
-                </button>
-              </SignUpButton>
-            )}
-            <a
-              href="#showcase"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 sm:py-3.5 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 font-semibold text-sm sm:text-base hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white transition-all shadow-md"
-            >
-              <Play className="w-4 h-4 fill-current text-indigo-600 dark:text-indigo-400" />
-              Watch Demo
-            </a>
-          </div>
-
-          <p className="text-xs sm:text-sm font-medium text-zinc-500 dark:text-zinc-400 mt-5 sm:mt-6">
-            ✓ PDF & LaTeX Downloads &nbsp;·&nbsp; ✓ Web Portfolio &nbsp;·&nbsp; ✓ Free to Use
-          </p>
-        </Reveal>
-      </section>
-
-      {/* --- SHOWCASE / PRODUCT APP WINDOW WITH REVEAL --- */}
-      <section id="showcase" className="relative z-10 max-w-5xl mx-auto px-4 pb-24">
-        <Reveal delay={150}>
-          <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800/90 bg-white dark:bg-zinc-950/80 shadow-2xl overflow-hidden backdrop-blur-sm transition-colors">
-            {/* Window Header */}
-            <div className="h-14 border-b border-zinc-200 dark:border-zinc-800/80 px-3 sm:px-5 flex items-center justify-between gap-2 bg-zinc-100/70 dark:bg-zinc-900/60 overflow-x-auto custom-scrollbar">
-              {/* macOS Window Controls */}
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="w-3.5 h-3.5 rounded-full bg-rose-500/80" />
-                <span className="w-3.5 h-3.5 rounded-full bg-amber-500/80" />
-                <span className="w-3.5 h-3.5 rounded-full bg-emerald-500/80" />
-                <span className="ml-2 text-xs font-mono text-zinc-500 hidden md:inline">instarepo.app/builder</span>
-              </div>
-
-              {/* Feature Tabs */}
-              <div className="flex items-center gap-1 bg-zinc-200/70 dark:bg-zinc-900/90 p-1 rounded-full border border-zinc-300/60 dark:border-zinc-800 text-[11px] sm:text-xs shrink-0">
-                <button
-                  onClick={() => setActiveTab('demo')}
-                  className={`px-3.5 py-1.5 rounded-full font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
-                    activeTab === 'demo'
-                      ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                  }`}
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>Live Demo</span>
-                </button>
-                <button
-                  onClick={() => setActiveTab('parser')}
-                  className={`px-3.5 py-1.5 rounded-full font-semibold transition-colors cursor-pointer ${
-                    activeTab === 'parser'
-                      ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                  }`}
-                >
-                  Resume Builder
-                </button>
-                <button
-                  onClick={() => setActiveTab('ats')}
-                  className={`px-3.5 py-1.5 rounded-full font-semibold transition-colors cursor-pointer ${
-                    activeTab === 'ats'
-                      ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                  }`}
-                >
-                  ATS Matcher
-                </button>
-                <button
-                  onClick={() => setActiveTab('portfolio')}
-                  className={`px-3.5 py-1.5 rounded-full font-semibold transition-colors cursor-pointer ${
-                    activeTab === 'portfolio'
-                      ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                  }`}
-                >
-                  Portfolio
-                </button>
+                  <span>Explore Features</span>
+                </a>
               </div>
             </div>
 
-            {/* Window Body: Product Demo GIF Showcase & Walkthrough */}
-            <div className="relative min-h-[360px] sm:min-h-[480px] bg-zinc-50 dark:bg-zinc-950 flex flex-col justify-between">
-              {activeTab === 'demo' ? (
-                <div className="relative w-full bg-zinc-950 flex flex-col items-center justify-center overflow-hidden">
-                  <img
-                    src="/demo.gif"
-                    alt="InstaRepo AI Resume Builder & Portfolio Generator Live Demo"
-                    className="w-full h-auto object-cover object-top block"
-                    loading="eager"
-                  />
-                  <div className="w-full bg-zinc-900/95 border-t border-zinc-800 px-4 py-2.5 flex items-center justify-between text-xs font-mono text-zinc-400">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                      <span className="text-zinc-200 font-semibold">Live Product Walkthrough</span>
-                    </div>
-                    <span className="hidden sm:inline text-zinc-500">Auto-looping Demo Recording</span>
+            {/* Right Column (7 cols): Live Product Demo at the Starting of the Page */}
+            <div className="lg:col-span-7">
+              <div className="rounded-2xl bg-[#f4f6f9] dark:bg-[#131824] p-2 sm:p-3 overflow-hidden shadow-lg">
+                {/* Inline Tab Switcher */}
+                <div className="flex flex-wrap items-center justify-between gap-2 px-2 pb-2.5">
+                  <span className="text-[12px] font-mono-code text-[#525a69] dark:text-[#8891a1]">
+                    instarepo.me/dashboard
+                  </span>
+                  <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#ffffff] dark:bg-[#0a0d14] text-[12px] font-medium">
+                    {[
+                      { id: 'demo', label: 'Live Demo' },
+                      { id: 'parser', label: 'Resume' },
+                      { id: 'ats', label: 'ATS Match' },
+                      { id: 'portfolio', label: 'Portfolio' }
+                    ].map((tab) => {
+                      const isActive = activeTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setActiveTab(tab.id)}
+                          className={`h-7 px-3 rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ${
+                            isActive
+                              ? 'bg-[#1a4be0] dark:bg-[#5ab9fc] text-white dark:text-[#0a0d14]'
+                              : 'text-[#525a69] dark:text-[#8891a1] hover:text-[#0f1419] dark:hover:text-[#e9edf3]'
+                          }`}
+                        >
+                          {tab.id === 'demo' && (
+                            <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-white dark:bg-[#0a0d14]' : 'bg-emerald-500'}`} />
+                          )}
+                          <span>{tab.label}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
-              ) : (
-                <div className="p-4 sm:p-6 md:p-8 grid md:grid-cols-12 gap-5 sm:gap-6 items-stretch">
-                  {/* Left Column: Interactive Tab Preview */}
-                  <div className="md:col-span-7 bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-4 sm:p-6 flex flex-col justify-between shadow-sm">
-                    {activeTab === 'parser' && (
-                      <div className="space-y-4">
-                        <div className="flex items-center justify-between pb-3.5 border-b border-zinc-200 dark:border-zinc-800">
-                          <div className="flex items-center gap-2 text-sm font-mono text-zinc-600 dark:text-zinc-400">
-                            <FileText className="w-4 h-4 text-emerald-500" />
-                            <span>resume_2026.pdf · 42 KB</span>
-                          </div>
-                          <span className="text-xs font-mono text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-300 dark:border-emerald-500/20 font-bold">
-                            Parsed in 840ms
-                          </span>
-                        </div>
 
-                        <div className="space-y-2.5 text-xs sm:text-sm font-mono">
-                          <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800/60">
-                            <span className="text-zinc-500 dark:text-zinc-400">personal_info: </span>
-                            <span className="text-zinc-900 dark:text-zinc-200 font-semibold">Alex Rivera · Senior Systems Engineer</span>
+                {/* Showcase Content Area */}
+                <div className="rounded-xl overflow-hidden bg-[#0a0d14]">
+                  {activeTab === 'demo' ? (
+                    <img
+                      src="/demo.gif"
+                      alt="InstaRepo Resume Builder and Portfolio Generator Live Demo"
+                      className="w-full h-auto object-cover object-top block"
+                      loading="eager"
+                    />
+                  ) : (
+                    <div className="p-5 sm:p-7 bg-[#ffffff] dark:bg-[#0a0d14] space-y-5 min-h-[320px] flex flex-col justify-between">
+                      {activeTab === 'parser' && (
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between text-sm font-mono-code text-[#525a69] dark:text-[#8891a1]">
+                            <span className="flex items-center gap-2">
+                              <FileText className="w-4 h-4 text-[#1a4be0] dark:text-[#5ab9fc]" />
+                              resume_2026.pdf · 42 KB
+                            </span>
+                            <span className="text-emerald-600 dark:text-emerald-400 font-medium">Parsed in 840ms</span>
                           </div>
-                          <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800/60">
-                            <span className="text-zinc-500 dark:text-zinc-400">experience[0]: </span>
-                            <span className="text-zinc-900 dark:text-zinc-200 font-semibold">Staff Backend Engineer @ Datadog</span>
-                            <p className="text-zinc-600 dark:text-zinc-400 text-xs mt-1.5 font-sans leading-relaxed">
-                              • Built distributed telemetry ingestion processing 1.4M events/sec.
+                          <div className="space-y-3 text-sm font-mono-code">
+                            <div className="p-3.5 rounded-xl bg-[#f4f6f9] dark:bg-[#131824]">
+                              <span className="text-[#525a69] dark:text-[#8891a1]">personal_info: </span>
+                              <span className="text-[#0f1419] dark:text-[#e9edf3] font-medium">Alex Rivera · Senior Systems Engineer</span>
+                            </div>
+                            <div className="p-3.5 rounded-xl bg-[#f4f6f9] dark:bg-[#131824] space-y-1.5">
+                              <div className="text-[#0f1419] dark:text-[#e9edf3] font-medium">Staff Backend Engineer @ Datadog</div>
+                              <p className="text-[#525a69] dark:text-[#8891a1] text-[14px] font-sans">
+                                Built distributed telemetry ingestion processing 1.4M events/sec in Go & Kafka.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {activeTab === 'ats' && (
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between text-sm font-mono-code text-[#525a69] dark:text-[#8891a1]">
+                            <span>Target: Senior Engineer @ Stripe</span>
+                            <span className="text-emerald-600 dark:text-emerald-400 font-medium">94% Match</span>
+                          </div>
+                          <div className="space-y-2.5 text-sm">
+                            <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#f4f6f9] dark:bg-[#131824]">
+                              <span className="font-mono-code font-medium text-[#0f1419] dark:text-[#e9edf3]">Kubernetes & Docker</span>
+                              <span className="text-emerald-600 dark:text-emerald-400 font-mono-code font-medium flex items-center gap-1.5">
+                                <Check className="w-4 h-4" /> Exact match
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#f4f6f9] dark:bg-[#131824]">
+                              <span className="font-mono-code font-medium text-[#0f1419] dark:text-[#e9edf3]">Terraform / IaC</span>
+                              <span className="text-amber-600 dark:text-amber-400 font-mono-code text-[13px] font-medium">Recommended</span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {activeTab === 'portfolio' && (
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between text-sm font-mono-code text-[#525a69] dark:text-[#8891a1]">
+                            <span>Personal Web Portfolio</span>
+                            <span className="text-[#1a4be0] dark:text-[#5ab9fc] font-medium">Static Export Ready</span>
+                          </div>
+                          <div className="p-4 rounded-xl bg-[#f4f6f9] dark:bg-[#131824] space-y-2">
+                            <div className="flex items-center justify-between text-sm">
+                              <span className="font-medium text-[#0f1419] dark:text-[#e9edf3]">alexrivera.me</span>
+                              <span className="font-mono-code text-[13px] text-[#525a69] dark:text-[#8891a1]">200+ themes</span>
+                            </div>
+                            <p className="text-[15px] text-[#525a69] dark:text-[#8891a1] leading-relaxed">
+                              Showcase work highlights, case studies, or optional GitHub projects with dark and light theme modes.
                             </p>
                           </div>
                         </div>
+                      )}
+
+                      <div className="flex items-center justify-between text-[13px] font-mono-code text-[#525a69] dark:text-[#8891a1]">
+                        <span>Single-page A4 & Portfolio Ready</span>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('demo')}
+                          className="text-[#1a4be0] dark:text-[#5ab9fc] font-medium hover:underline cursor-pointer"
+                        >
+                          Back to Live Demo
+                        </button>
                       </div>
-                    )}
-
-                    {activeTab === 'ats' && (
-                      <div className="space-y-4">
-                        <div className="flex items-center justify-between pb-3.5 border-b border-zinc-200 dark:border-zinc-800">
-                          <span className="text-sm font-mono text-zinc-600 dark:text-zinc-400">Target: Senior Engineer @ Stripe</span>
-                          <span className="text-sm font-mono text-emerald-600 dark:text-emerald-400 font-bold">94% ATS Match</span>
-                        </div>
-                        <div className="space-y-2.5 text-sm">
-                          <div className="flex items-center justify-between p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800">
-                            <span className="font-mono font-medium text-zinc-800 dark:text-zinc-200">Kubernetes & Docker</span>
-                            <span className="text-emerald-600 dark:text-emerald-400 font-mono font-bold flex items-center gap-1">
-                              <Check className="w-4 h-4" /> Exact match
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20">
-                            <span className="font-mono font-medium text-amber-800 dark:text-amber-300">Terraform / IaC</span>
-                            <span className="text-amber-700 dark:text-amber-400 font-mono text-xs font-bold">Recommended injection</span>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {activeTab === 'portfolio' && (
-                      <div className="space-y-4">
-                        <div className="flex items-center justify-between pb-3.5 border-b border-zinc-200 dark:border-zinc-800 text-sm font-mono text-zinc-600 dark:text-zinc-400">
-                          <span>Live Developer Portfolio</span>
-                          <span className="text-emerald-600 dark:text-emerald-400 font-bold">Static Export Ready</span>
-                        </div>
-                        <div className="p-5 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2">
-                          <div className="flex items-center justify-between text-sm">
-                            <span className="font-bold text-zinc-900 dark:text-zinc-100">alexrivera.dev</span>
-                            <span className="font-mono text-xs text-zinc-500">200+ theme combinations</span>
-                          </div>
-                          <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                            Auto-synced 8 repositories, live GitHub star tracking, and responsive dark/light mode UI.
-                          </p>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800/80 flex items-center justify-between text-xs font-mono text-zinc-500">
-                      <span>⚡ Multimodal Engine</span>
-                      <span>Zero formatting distortion</span>
-                    </div>
-                  </div>
-
-                  {/* Right Column: Output Metrics */}
-                  <div className="md:col-span-5 flex flex-col justify-between space-y-5">
-                    <div className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 p-6 rounded-2xl space-y-3.5 shadow-sm">
-                      <span className="text-xs sm:text-sm font-mono text-zinc-500 dark:text-zinc-400 font-bold block uppercase tracking-wider">Recruiter & ATS Status</span>
-                      <div className="flex items-baseline gap-3">
-                        <span className="text-4xl sm:text-5xl font-extrabold text-zinc-900 dark:text-white tracking-tight">96%</span>
-                        <span className="text-xs sm:text-sm font-mono font-bold text-emerald-600 dark:text-emerald-400">ATS Pass Likelihood</span>
-                      </div>
-                      <div className="w-full bg-zinc-200 dark:bg-zinc-800 h-2 rounded-full overflow-hidden">
-                        <div className="bg-emerald-500 h-full w-[96%]" />
-                      </div>
-                      <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed pt-1">
-                        Clean single-column structure and semantic keyword density ensure 100% parseability by Greenhouse, Lever, and Workday.
-                      </p>
-                    </div>
-
-                    <div className="p-5 rounded-2xl bg-zinc-100 dark:bg-zinc-900/30 border border-zinc-200 dark:border-zinc-800/60">
-                      <div className="flex items-center justify-between text-xs font-mono text-zinc-600 dark:text-zinc-400 mb-2">
-                        <span className="font-bold">Live Product Walkthrough</span>
-                        <span className="text-emerald-500 font-bold">/demo.gif</span>
-                      </div>
-                      <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                        Switch to the <button type="button" onClick={() => setActiveTab('demo')} className="text-indigo-600 dark:text-indigo-400 underline font-semibold cursor-pointer">Live Demo</button> tab to view the live recording.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </Reveal>
-      </section>
-
-      {/* --- CORE FEATURES --- */}
-      <section id="features" className="max-w-6xl mx-auto px-4 py-20 border-t border-zinc-200 dark:border-zinc-900 transition-colors">
-        <Reveal>
-          <div className="max-w-2xl mb-14">
-            <span className="text-xs sm:text-sm font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Features</span>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white mt-2 mb-3">
-              Everything you need for job applications.
-            </h2>
-            <p className="text-zinc-600 dark:text-zinc-400 text-base sm:text-lg leading-relaxed">
-              Create an ATS-friendly resume and a personal portfolio website from your experience and projects.
-            </p>
-          </div>
-        </Reveal>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {/* Card 1: Resume Engine */}
-          <Reveal delay={100}>
-            <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800/80 hover:border-indigo-400 dark:hover:border-zinc-700 transition-all flex flex-col justify-between h-full shadow-sm hover:shadow-md hover:scale-[1.01]">
-              <div>
-                <div className="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-zinc-800 flex items-center justify-center text-indigo-600 dark:text-indigo-400 mb-5">
-                  <FileText className="w-5 h-5" />
-                </div>
-                <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-2.5">1. Resume Builder</h3>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-5">
-                  Import an existing PDF or fill out your details once. Export clean, ATS-tested resumes ready for recruiters.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800/60 flex items-center justify-between text-xs font-mono font-bold text-zinc-500">
-                <span>LaTeX & PDF</span>
-                <span className="text-indigo-600 dark:text-zinc-300">14+ Templates</span>
-              </div>
-            </div>
-          </Reveal>
-
-          {/* Card 2: Portfolio Engine */}
-          <Reveal delay={200}>
-            <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800/80 hover:border-emerald-400 dark:hover:border-zinc-700 transition-all flex flex-col justify-between h-full shadow-sm hover:shadow-md hover:scale-[1.01]">
-              <div>
-                <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-zinc-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-5">
-                  <Globe className="w-5 h-5" />
-                </div>
-                <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-2.5">2. Portfolio Generator</h3>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-5">
-                  Turn your resume and GitHub repositories into a responsive personal portfolio with interactive project showcases.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800/60 flex items-center justify-between text-xs font-mono font-bold text-zinc-500">
-                <span>GitHub Sync</span>
-                <span className="text-emerald-600 dark:text-zinc-300">200+ Themes</span>
-              </div>
-            </div>
-          </Reveal>
-
-          {/* Card 3: ATS Matcher */}
-          <Reveal delay={300}>
-            <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800/80 hover:border-amber-400 dark:hover:border-zinc-700 transition-all flex flex-col justify-between h-full shadow-sm hover:shadow-md hover:scale-[1.01]">
-              <div>
-                <div className="w-11 h-11 rounded-2xl bg-amber-50 dark:bg-zinc-800 flex items-center justify-center text-amber-600 dark:text-amber-400 mb-5">
-                  <BarChart3 className="w-5 h-5" />
-                </div>
-                <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-2.5">3. ATS Keyword Matcher</h3>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-5">
-                  Compare your resume against any job description in real-time. Instantly see missing keywords and suggestions.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800/60 flex items-center justify-between text-xs font-mono font-bold text-zinc-500">
-                <span>Keyword Check</span>
-                <span className="text-amber-600 dark:text-zinc-300">Instant Score</span>
-              </div>
-            </div>
-          </Reveal>
-
-          {/* Card 4: LaTeX Export */}
-          <Reveal delay={400}>
-            <div className="p-6 rounded-3xl bg-white dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800/80 hover:border-violet-400 dark:hover:border-zinc-700 transition-all flex flex-col justify-between h-full shadow-sm hover:shadow-md hover:scale-[1.01]">
-              <div>
-                <div className="w-11 h-11 rounded-2xl bg-violet-50 dark:bg-zinc-800 flex items-center justify-center text-violet-600 dark:text-violet-400 mb-5">
-                  <FileCode2 className="w-5 h-5" />
-                </div>
-                <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-2.5">4. Export LaTeX & PDF</h3>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-5">
-                  Download clean LaTeX source code (.tex) or standard PDF. Easy to edit, save, or compile on Overleaf.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800/60 flex items-center justify-between text-xs font-mono font-bold text-zinc-500">
-                <span>Overleaf Ready</span>
-                <span className="text-violet-600 dark:text-zinc-300">Clean .tex & PDF</span>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* --- LIVE INTERACTIVE ATS SIMULATOR --- */}
-      <section id="ats-simulator" className="max-w-5xl mx-auto px-4 py-20">
-        <Reveal>
-          <div className="text-center max-w-xl mx-auto mb-12">
-            <span className="text-xs sm:text-sm font-mono font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-500/10 px-3.5 py-1.5 rounded-full border border-emerald-300 dark:border-emerald-500/20">
-              Interactive ATS Test
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white mt-3 mb-2">
-              Test the ATS Matching Engine
-            </h2>
-            <p className="text-zinc-600 dark:text-zinc-400 text-base sm:text-lg">
-              Toggle your skills to see how applicant tracking systems score your resume against real job requirements.
-            </p>
-          </div>
-        </Reveal>
-
-        <Reveal delay={150}>
-          <div className="rounded-2xl sm:rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/30 p-4 sm:p-7 md:p-10 shadow-xl transition-colors">
-            {/* Role Switcher */}
-            <div className="flex flex-wrap gap-2 sm:gap-2.5 mb-5 sm:mb-7 pb-4 sm:pb-6 border-b border-zinc-200 dark:border-zinc-800">
-              {ATS_DEMO_ROLES.map((role, idx) => (
-                <button
-                  key={role.id}
-                  onClick={() => handleRoleChange(idx)}
-                  className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-                    selectedRoleIndex === idx
-                      ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 shadow-md scale-[1.02]'
-                      : 'bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-                  }`}
-                >
-                  {role.title}
-                </button>
-              ))}
-            </div>
-
-            <div className="grid md:grid-cols-12 gap-6 md:gap-8 items-center">
-              {/* Left: Skill Chips */}
-              <div className="md:col-span-8 space-y-5">
-                <div className="flex items-center justify-between text-xs sm:text-sm font-mono text-zinc-600 dark:text-zinc-400 font-semibold">
-                  <span>Job Description Keywords:</span>
-                  <span>Click chip to toggle</span>
-                </div>
-
-                <div className="flex flex-wrap gap-2.5">
-                  {currentRole.keywords.map((kw) => {
-                    const isMatched = activeKeywords.includes(kw);
-                    return (
-                      <button
-                        key={kw}
-                        onClick={() => toggleKeyword(kw)}
-                        className={`px-4 py-2 rounded-full text-xs sm:text-sm font-mono transition-all flex items-center gap-2 border cursor-pointer ${
-                          isMatched
-                            ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-300 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 font-bold'
-                            : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:border-zinc-400'
-                        }`}
-                      >
-                        {isMatched ? <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> : <X className="w-4 h-4 text-zinc-400" />}
-                        <span>{kw}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <p className="text-xs sm:text-sm text-zinc-500 font-mono pt-2 font-medium">
-                  {activeKeywords.length} of {currentRole.keywords.length} target keywords detected in resume
-                </p>
-              </div>
-
-              {/* Right: Score Gauge */}
-              <div className="md:col-span-4 bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 p-7 rounded-3xl text-center space-y-4">
-                <span className="text-xs sm:text-sm font-mono font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">ATS Match Score</span>
-                <div className="text-4xl sm:text-5xl font-bold text-zinc-900 dark:text-white tracking-tight">
-                  {atsScore}%
-                </div>
-                <div className="w-full bg-zinc-200 dark:bg-zinc-800 h-2.5 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full transition-all duration-300 ${
-                      atsScore >= 80 ? 'bg-emerald-500' : atsScore >= 50 ? 'bg-amber-500' : 'bg-red-500'
-                    }`}
-                    style={{ width: `${atsScore}%` }}
-                  />
-                </div>
-                <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed font-medium">
-                  {atsScore >= 80
-                    ? 'Strong match — high likelihood of bypassing recruiter keyword filters.'
-                    : 'Missing critical keywords. Inject them into your project bullets to boost rank.'}
-                </p>
-              </div>
-            </div>
-          </div>
-        </Reveal>
-      </section>
-
-      {/* --- TEMPLATES & PORTFOLIO SHOWCASE --- */}
-      <section id="templates" className="max-w-6xl mx-auto px-4 py-20 border-t border-zinc-200 dark:border-zinc-900 transition-colors">
-        <Reveal>
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
-            <div>
-              <span className="text-xs sm:text-sm font-mono font-bold text-zinc-500 uppercase tracking-wider">Designs & Formats</span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-900 dark:text-white mt-1">
-                Recruiter-tested resumes & responsive portfolios.
-              </h2>
-            </div>
-            <p className="text-zinc-600 dark:text-zinc-400 text-sm sm:text-base max-w-md mt-2 md:mt-0 font-normal leading-relaxed">
-              Built with machine-readable layout rules for ATS scanners, and modern flexbox layouts for web portfolios.
-            </p>
-          </div>
-        </Reveal>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Template 1 */}
-          <Reveal delay={100}>
-            <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-6 space-y-4 h-full shadow-sm">
-              <div className="flex items-center justify-between text-xs sm:text-sm font-mono font-bold">
-                <span className="text-zinc-900 dark:text-zinc-200">Harvard Classic Resume</span>
-                <span className="text-zinc-500">1-Page ATS Standard</span>
-              </div>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                The battle-tested resume standard for tech roles. Clean serif/sans typography, strict horizontal dividers, and dense bullet formatting.
-              </p>
-              <div className="flex items-center gap-2 pt-2 text-xs font-mono font-bold text-zinc-500">
-                <span className="px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">PDF</span>
-                <span className="px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">LaTeX</span>
-                <span className="px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">DOCX</span>
-              </div>
-            </div>
-          </Reveal>
-
-          {/* Template 2 */}
-          <Reveal delay={200}>
-            <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-6 space-y-4 h-full shadow-sm">
-              <div className="flex items-center justify-between text-xs sm:text-sm font-mono font-bold">
-                <span className="text-zinc-900 dark:text-zinc-200">Modern Developer Portfolio</span>
-                <span className="text-emerald-600 dark:text-emerald-400">GitHub Synced</span>
-              </div>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                A live web portfolio generated from your repositories, star counts, and technical skills with instant static deployment.
-              </p>
-              <div className="flex items-center gap-2 pt-2 text-xs font-mono font-bold text-zinc-500">
-                <span className="px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">Web App</span>
-                <span className="px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">HTML/CSS</span>
-                <span className="px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">Live URL</span>
-              </div>
-            </div>
-          </Reveal>
-
-          {/* Template 3 */}
-          <Reveal delay={300}>
-            <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 p-6 space-y-4 h-full shadow-sm">
-              <div className="flex items-center justify-between text-xs sm:text-sm font-mono font-bold">
-                <span className="text-zinc-900 dark:text-zinc-200">Modern Minimalist Resume</span>
-                <span className="text-zinc-500">Geist Monospace</span>
-              </div>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                Engineered for software engineers and systems architects. Highlights project metrics, open-source repositories, and tech stacks.
-              </p>
-              <div className="flex items-center gap-2 pt-2 text-xs font-mono font-bold text-zinc-500">
-                <span className="px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">PDF</span>
-                <span className="px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">LaTeX (.tex)</span>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* --- COMPARISON TABLE --- */}
-      <section id="comparison" className="max-w-5xl mx-auto px-4 py-20 border-t border-zinc-200 dark:border-zinc-900 transition-colors">
-        <Reveal>
-          <div className="text-center max-w-xl mx-auto mb-14">
-            <span className="text-xs sm:text-sm font-mono font-bold text-zinc-500 uppercase tracking-wider">Comparison</span>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white mt-1 mb-2">
-              Why developers choose InstaRepo
-            </h2>
-            <p className="text-zinc-600 dark:text-zinc-400 text-base">
-              The only platform that builds both your ATS-compliant resume and your personal portfolio.
-            </p>
-          </div>
-        </Reveal>
-
-        <Reveal delay={150}>
-          <div className="flex sm:hidden items-center justify-center gap-1.5 text-xs text-zinc-500 font-mono mb-2.5">
-            <span>← Swipe to compare all platforms →</span>
-          </div>
-          <div className="overflow-x-auto pb-4 custom-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
-            <table className="w-full min-w-[620px] text-left text-xs sm:text-sm border border-zinc-200 dark:border-zinc-800 rounded-2xl sm:rounded-3xl overflow-hidden shadow-lg">
-              <thead className="bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 font-mono border-b border-zinc-200 dark:border-zinc-800">
-                <tr>
-                  <th className="p-4 sm:p-5 font-bold">Capability</th>
-                  <th className="p-4 sm:p-5 text-indigo-700 dark:text-white font-extrabold bg-indigo-50/50 dark:bg-zinc-800/70">InstaRepo</th>
-                  <th className="p-4 sm:p-5 text-zinc-500">Canva</th>
-                  <th className="p-4 sm:p-5 text-zinc-500">Overleaf</th>
-                  <th className="p-4 sm:p-5 text-zinc-500">MS Word</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800/80 bg-white dark:bg-zinc-950 font-mono">
-                <tr>
-                  <td className="p-4 sm:p-5 text-zinc-900 dark:text-zinc-300 font-sans font-semibold">Generates Both Resume & Web Portfolio</td>
-                  <td className="p-4 sm:p-5 text-emerald-600 dark:text-emerald-400 bg-indigo-50/20 dark:bg-zinc-900/30 font-bold">✓ Yes, in 1-Click</td>
-                  <td className="p-4 sm:p-5 text-zinc-400">✗ No</td>
-                  <td className="p-4 sm:p-5 text-zinc-400">✗ No</td>
-                  <td className="p-4 sm:p-5 text-zinc-400">✗ No</td>
-                </tr>
-                <tr>
-                  <td className="p-4 sm:p-5 text-zinc-900 dark:text-zinc-300 font-sans font-semibold">Live ATS Keyword Matcher</td>
-                  <td className="p-4 sm:p-5 text-emerald-600 dark:text-emerald-400 bg-indigo-50/20 dark:bg-zinc-900/30 font-bold">✓ Yes, Real-Time</td>
-                  <td className="p-4 sm:p-5 text-zinc-400">✗ No</td>
-                  <td className="p-4 sm:p-5 text-zinc-400">✗ Manual</td>
-                  <td className="p-4 sm:p-5 text-zinc-400">✗ No</td>
-                </tr>
-                <tr>
-                  <td className="p-4 sm:p-5 text-zinc-900 dark:text-zinc-300 font-sans font-semibold">Compilable LaTeX (.tex) Export</td>
-                  <td className="p-4 sm:p-5 text-emerald-600 dark:text-emerald-400 bg-indigo-50/20 dark:bg-zinc-900/30 font-bold">✓ Included</td>
-                  <td className="p-4 sm:p-5 text-zinc-400">✗ No</td>
-                  <td className="p-4 sm:p-5 text-emerald-600 dark:text-emerald-400">✓ Yes</td>
-                  <td className="p-4 sm:p-5 text-zinc-400">✗ No</td>
-                </tr>
-                <tr>
-                  <td className="p-4 sm:p-5 text-zinc-900 dark:text-zinc-300 font-sans font-semibold">GitHub Repo & Star Sync</td>
-                  <td className="p-4 sm:p-5 text-emerald-600 dark:text-emerald-400 bg-indigo-50/20 dark:bg-zinc-900/30 font-bold">✓ 1-Click Sync</td>
-                  <td className="p-4 sm:p-5 text-zinc-400">✗ No</td>
-                  <td className="p-4 sm:p-5 text-zinc-400">✗ No</td>
-                  <td className="p-4 sm:p-5 text-zinc-400">✗ No</td>
-                </tr>
-                <tr>
-                  <td className="p-4 sm:p-5 text-zinc-900 dark:text-zinc-300 font-sans font-semibold">Vector ATS-Safe PDF</td>
-                  <td className="p-4 sm:p-5 text-emerald-600 dark:text-emerald-400 bg-indigo-50/20 dark:bg-zinc-900/30 font-bold">✓ Guaranteed</td>
-                  <td className="p-4 sm:p-5 text-red-500">✗ Risky tables</td>
-                  <td className="p-4 sm:p-5 text-emerald-600 dark:text-emerald-400">✓ Clean</td>
-                  <td className="p-4 sm:p-5 text-amber-500">⚠ Inconsistent</td>
-                </tr>
-                <tr>
-                  <td className="p-4 sm:p-5 text-zinc-900 dark:text-zinc-300 font-sans font-semibold">Free Tier Availability</td>
-                  <td className="p-4 sm:p-5 text-emerald-600 dark:text-emerald-400 bg-indigo-50/20 dark:bg-zinc-900/30 font-bold">✓ 100% Free</td>
-                  <td className="p-4 sm:p-5 text-amber-500">Freemium paywall</td>
-                  <td className="p-4 sm:p-5 text-emerald-600 dark:text-emerald-400">Free</td>
-                  <td className="p-4 sm:p-5 text-zinc-400">Paid ($69/yr)</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </Reveal>
-      </section>
-
-      {/* --- FAQ SECTION --- */}
-      <section id="faq" className="max-w-3xl mx-auto px-4 py-20 border-t border-zinc-200 dark:border-zinc-900 transition-colors">
-        <Reveal>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white mb-8 text-center">
-            Frequently Asked Questions
-          </h2>
-        </Reveal>
-
-        <div className="space-y-4">
-          {[
-            {
-              q: 'Can I really generate both a resume and a web portfolio?',
-              a: 'Yes! InstaRepo ingests your career profile and GitHub repositories once. From that single dataset, it generates both recruiter-ready ATS resumes (PDF and LaTeX) and an interactive web portfolio website you can deploy directly.'
-            },
-            {
-              q: 'How does the ATS keyword matcher work?',
-              a: 'Our engine extracts tokens and semantic embeddings from your resume and compares them against target job descriptions. It verifies exact matches, variant tech stacks (e.g. Postgres vs PostgreSQL), and flags missing essential requirements without hallucinating.'
-            },
-            {
-              q: 'Can I export raw LaTeX code for Overleaf?',
-              a: 'Yes. You can download pure .tex files with a single click, completely styled with standard packages (geometry, hyperref, enumitem) ready to compile in Overleaf, TeXShop, or CLI pdflatex.'
-            },
-            {
-              q: 'How does the GitHub portfolio generator work?',
-              a: 'You enter your public GitHub username. InstaRepo fetches your pinned repositories, star counts, primary languages, and auto-generates a clean, responsive portfolio you can deploy anywhere.'
-            },
-            {
-              q: 'Is my resume data kept private?',
-              a: 'Yes. We do not sell user resumes or use your career data for public model training. Your data is strictly parsed to populate your personal account.'
-            }
-          ].map((item, idx) => {
-            const isOpen = openFaq === idx;
-            return (
-              <Reveal key={idx} delay={idx * 60}>
-                <div className="border border-zinc-200 dark:border-zinc-800 rounded-2xl bg-white dark:bg-zinc-900/30 overflow-hidden transition-colors shadow-xs">
-                  <button
-                    onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="w-full text-left px-6 py-5 flex items-center justify-between text-base font-bold text-zinc-900 dark:text-zinc-200 hover:text-indigo-600 dark:hover:text-white cursor-pointer"
-                  >
-                    <span>{item.q}</span>
-                    <ChevronDown
-                      className={`w-5 h-5 text-zinc-400 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-indigo-600 dark:text-zinc-200' : ''
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="px-6 pb-5 pt-1 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed border-t border-zinc-100 dark:border-zinc-800/60 font-normal">
-                      {item.a}
                     </div>
                   )}
                 </div>
-              </Reveal>
-            );
-          })}
-        </div>
-      </section>
+              </div>
+            </div>
+          </div>
+        </section>
 
-      {/* --- BOTTOM CTA --- */}
-      <section className="border-t border-zinc-200 dark:border-zinc-900 py-16 sm:py-24 px-4 transition-colors">
-        <Reveal>
-          <div className="max-w-3xl mx-auto text-center space-y-6 sm:space-y-7">
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white">
-              Build your resume and portfolio today.
-            </h2>
-            <p className="text-zinc-600 dark:text-zinc-400 text-sm sm:text-base md:text-lg max-w-xl mx-auto leading-relaxed">
-              Free to use. Export clean LaTeX, test your ATS score, and deploy your personal portfolio in under 2 minutes.
-            </p>
-            <div className="pt-2 flex justify-center">
+        {/* --- FEATURES (2x2 GRID, SPACED WITHOUT DIVIDER LINES) --- */}
+        <section id="features" className="py-16 lg:py-24">
+          <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+            <Reveal>
+              <div className="max-w-2xl space-y-3">
+                <p className="text-[13px] font-mono-code font-medium text-[#1a4be0] dark:text-[#5ab9fc]">
+                  Core Tools
+                </p>
+                <h2 className="text-[30px] sm:text-[42px] font-medium tracking-[-0.03em] leading-[1.1] text-[#0f1419] dark:text-[#e9edf3]">
+                  Four tools built around one career profile.
+                </h2>
+                <p className="text-[17px] text-[#525a69] dark:text-[#8891a1] leading-relaxed">
+                  Keep your experience, projects, and skills in sync without re-formatting documents for every application.
+                </p>
+              </div>
+            </Reveal>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              {[
+                {
+                  icon: FileText,
+                  title: 'Build ATS-ready resumes',
+                  desc: 'Upload a PDF or fill out structured sections once. Reorder sections live and export print-ready single-page A4 resumes.',
+                  metaLeft: 'PDF & DOCX',
+                  metaRight: '14+ Font Styles'
+                },
+                {
+                  icon: Globe,
+                  title: 'Generate personal web portfolios',
+                  desc: 'Turn your experience, projects, case studies, or GitHub repositories into a responsive portfolio website exported as clean HTML.',
+                  metaLeft: 'HTML & Optional GitHub Sync',
+                  metaRight: '200+ Theme Combinations'
+                },
+                {
+                  icon: BarChart3,
+                  title: 'Check ATS keyword coverage',
+                  desc: 'Paste any job description to see matched keywords, missing stack terms, and actionable edits before submitting.',
+                  metaLeft: 'Keyword Analysis',
+                  metaRight: 'Real-Time Score'
+                },
+                {
+                  icon: FileCode2,
+                  title: 'Export compilable LaTeX',
+                  desc: 'Download raw .tex source files styled with clean standard packages ready for Overleaf or local pdflatex.',
+                  metaLeft: 'Overleaf Ready',
+                  metaRight: 'Clean .tex Source'
+                }
+              ].map((feature, idx) => (
+                <Reveal key={feature.title} delay={idx * 70}>
+                  <div className="taste-card h-full p-7 sm:p-8 rounded-2xl bg-[#f4f6f9] dark:bg-[#131824] flex flex-col justify-between gap-8">
+                    <div className="space-y-4">
+                      <div className="w-10 h-10 rounded-xl bg-[#ffffff] dark:bg-[#0a0d14] flex items-center justify-center text-[#1a4be0] dark:text-[#5ab9fc]">
+                        <feature.icon className="w-5 h-5" />
+                      </div>
+                      <h3 className="text-[20px] font-medium tracking-[-0.01em] text-[#0f1419] dark:text-[#e9edf3]">
+                        {feature.title}
+                      </h3>
+                      <p className="text-[16px] text-[#525a69] dark:text-[#8891a1] leading-relaxed">
+                        {feature.desc}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between text-[13px] font-mono-code">
+                      <span className="text-[#525a69] dark:text-[#8891a1]">{feature.metaLeft}</span>
+                      <span className="text-[#1a4be0] dark:text-[#5ab9fc] font-medium">{feature.metaRight}</span>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* --- INTERACTIVE ATS SIMULATOR --- */}
+        <section id="ats-simulator" className="py-16 lg:py-24">
+          <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 space-y-10">
+            <Reveal>
+              <div className="max-w-2xl space-y-3">
+                <p className="text-[13px] font-mono-code font-medium text-[#1a4be0] dark:text-[#5ab9fc]">
+                  Interactive Check
+                </p>
+                <h2 className="text-[30px] sm:text-[42px] font-medium tracking-[-0.03em] leading-[1.1] text-[#0f1419] dark:text-[#e9edf3]">
+                  Test keyword coverage live.
+                </h2>
+                <p className="text-[17px] text-[#525a69] dark:text-[#8891a1] leading-relaxed">
+                  Select a target role and toggle skills below to see how keyword matching shifts your score.
+                </p>
+              </div>
+            </Reveal>
+
+            <Reveal delay={90}>
+              <div className="rounded-2xl bg-[#f4f6f9] dark:bg-[#131824] p-6 sm:p-9 space-y-8">
+              {/* Role Selector */}
+              <div className="flex flex-wrap gap-2.5">
+                {ATS_DEMO_ROLES.map((role, idx) => (
+                  <button
+                    key={role.id}
+                    type="button"
+                    onClick={() => handleRoleChange(idx)}
+                    className={`taste-btn h-10 px-4 rounded-xl text-[14px] font-medium cursor-pointer ${
+                      selectedRoleIndex === idx
+                        ? 'bg-[#1a4be0] dark:bg-[#5ab9fc] text-white dark:text-[#0a0d14]'
+                        : 'bg-[#ffffff] dark:bg-[#0a0d14] text-[#525a69] dark:text-[#8891a1] hover:text-[#0f1419] dark:hover:text-[#e9edf3]'
+                    }`}
+                  >
+                    {role.title}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid md:grid-cols-12 gap-8 items-start">
+                {/* Skill Chips */}
+                <div className="md:col-span-8 space-y-4">
+                  <div className="flex items-center justify-between text-[13px] font-mono-code text-[#525a69] dark:text-[#8891a1]">
+                    <span>Target Role Keywords ({currentRole.company})</span>
+                    <span>Click chip to toggle</span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2.5">
+                    {currentRole.keywords.map((kw) => {
+                      const isMatched = activeKeywords.includes(kw);
+                      return (
+                        <button
+                          key={kw}
+                          type="button"
+                          onClick={() => toggleKeyword(kw)}
+                          className={`taste-btn h-10 px-3.5 rounded-xl text-[14px] font-mono-code inline-flex items-center gap-2 cursor-pointer ${
+                            isMatched
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-medium'
+                              : 'bg-[#ffffff] dark:bg-[#0a0d14] text-[#525a69] dark:text-[#8891a1]'
+                          }`}
+                        >
+                          {isMatched ? (
+                            <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                          ) : (
+                            <X className="w-4 h-4 text-[#525a69] dark:text-[#8891a1]" />
+                          )}
+                          <span>{kw}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <p className="text-[13px] font-mono-code text-[#525a69] dark:text-[#8891a1] pt-1">
+                    {activeKeywords.length} of {currentRole.keywords.length} keywords matched
+                  </p>
+                </div>
+
+                {/* Score Readout */}
+                <div className="md:col-span-4 p-6 rounded-2xl bg-[#ffffff] dark:bg-[#0a0d14] space-y-4">
+                  <span className="text-[13px] font-mono-code text-[#525a69] dark:text-[#8891a1] block">
+                    ATS Match Score
+                  </span>
+                  <div className="text-5xl font-medium tracking-tight text-[#0f1419] dark:text-[#e9edf3]">
+                    {atsScore}%
+                  </div>
+                  <div className="w-full bg-[#f4f6f9] dark:bg-[#131824] h-2 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full transition-all duration-300 ${
+                        atsScore >= 80 ? 'bg-emerald-500' : atsScore >= 50 ? 'bg-amber-500' : 'bg-rose-500'
+                      }`}
+                      style={{ width: `${atsScore}%` }}
+                    />
+                  </div>
+                  <p className="text-[15px] text-[#525a69] dark:text-[#8891a1] leading-relaxed">
+                    {atsScore >= 80
+                      ? 'Strong keyword coverage aligned with this job description.'
+                      : 'Add the missing terms above into your project descriptions to raise your match.'}
+                  </p>
+                </div>
+              </div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* --- FORMATS & COMPARISON --- */}
+        <section id="comparison" className="py-16 lg:py-24">
+          <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 space-y-16">
+            {/* 3 Format Cards */}
+            <div className="space-y-8">
+              <Reveal>
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                  <div className="space-y-2">
+                    <p className="text-[13px] font-mono-code font-medium text-[#1a4be0] dark:text-[#5ab9fc]">
+                      Output Formats
+                    </p>
+                    <h2 className="text-[30px] sm:text-[42px] font-medium tracking-[-0.03em] leading-[1.1] text-[#0f1419] dark:text-[#e9edf3]">
+                      Recruiter-safe resumes and web portfolios.
+                    </h2>
+                  </div>
+                  <p className="text-[16px] text-[#525a69] dark:text-[#8891a1] max-w-md">
+                    Structured for applicant tracking parsers and clean across mobile and desktop viewports.
+                  </p>
+                </div>
+              </Reveal>
+
+              <div className="grid md:grid-cols-3 gap-6">
+                {[
+                  {
+                    name: 'Harvard Classic Resume',
+                    badge: '1-Page A4',
+                    desc: 'Strict single-column typography, clear section hierarchy, and compact high-density spacing.',
+                    tags: ['PDF', 'LaTeX', 'DOCX']
+                  },
+                  {
+                    name: 'Personal Web Portfolio',
+                    badge: 'Responsive Web',
+                    desc: 'Live project and career showcase built from your experience, work samples, and optional GitHub sync.',
+                    tags: ['Web App', 'HTML/CSS', 'Live URL']
+                  },
+                  {
+                    name: 'Minimalist Professional Resume',
+                    badge: 'Custom Fonts',
+                    desc: 'Choose from Inter, IBM Plex, EB Garamond, Source Serif 4, Merriweather, or mono font pairings.',
+                    tags: ['PDF', 'DOCX', 'LaTeX']
+                  }
+                ].map((tpl, idx) => (
+                  <Reveal key={tpl.name} delay={idx * 70}>
+                    <div className="taste-card h-full p-6 rounded-2xl bg-[#f4f6f9] dark:bg-[#131824] flex flex-col justify-between gap-6">
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between gap-2 text-[13px] font-mono-code">
+                          <span className="text-[#0f1419] dark:text-[#e9edf3] font-medium">{tpl.name}</span>
+                          <span className="text-[#1a4be0] dark:text-[#5ab9fc]">{tpl.badge}</span>
+                        </div>
+                        <p className="text-[15px] text-[#525a69] dark:text-[#8891a1] leading-relaxed">
+                          {tpl.desc}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap gap-2 text-[13px] font-mono-code">
+                        {tpl.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="px-2.5 py-1 rounded-lg bg-[#ffffff] dark:bg-[#0a0d14] text-[#525a69] dark:text-[#8891a1]"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+
+            {/* Platform Comparison Table (Clean Surface Cards & Subtle Alternating Rows) */}
+            <Reveal delay={80}>
+              <div className="space-y-6">
+                <div className="space-y-2">
+                  <h3 className="text-[24px] sm:text-[28px] font-medium tracking-[-0.02em] text-[#0f1419] dark:text-[#e9edf3]">
+                    How InstaRepo compares
+                  </h3>
+                  <p className="text-[16px] text-[#525a69] dark:text-[#8891a1]">
+                    Built specifically for both ATS resume exports and personal portfolio websites across every field.
+                  </p>
+                </div>
+
+                <div className="overflow-x-auto rounded-2xl bg-[#f4f6f9] dark:bg-[#131824] p-2 sm:p-3">
+                  <table className="w-full min-w-[640px] text-left text-[15px] border-collapse">
+                    <thead className="text-[13px] font-mono-code text-[#525a69] dark:text-[#8891a1]">
+                      <tr>
+                        <th className="p-4 sm:p-5 font-medium">Capability</th>
+                        <th className="p-4 sm:p-5 font-medium text-[#1a4be0] dark:text-[#5ab9fc] bg-[#ffffff] dark:bg-[#0a0d14] rounded-t-xl">
+                          InstaRepo
+                        </th>
+                        <th className="p-4 sm:p-5 font-medium">Canva</th>
+                        <th className="p-4 sm:p-5 font-medium">Overleaf</th>
+                        <th className="p-4 sm:p-5 font-medium">MS Word</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[
+                        ['Resume & Web Portfolio', 'Yes, 1-Click', 'No', 'No', 'No'],
+                        ['ATS Keyword Matcher', 'Yes, Real-Time', 'No', 'Manual', 'No'],
+                        ['Compilable LaTeX (.tex)', 'Included', 'No', 'Yes', 'No'],
+                        ['GitHub Repo & Star Sync', '1-Click Sync', 'No', 'No', 'No'],
+                        ['ATS-Safe Vector PDF', 'Guaranteed', 'Risky tables', 'Clean', 'Inconsistent'],
+                        ['Free Availability', 'Free', 'Freemium', 'Free', 'Paid']
+                      ].map(([cap, insta, canva, overleaf, word], rowIdx) => (
+                        <tr
+                          key={cap}
+                          className={rowIdx % 2 === 1 ? 'bg-[#ffffff]/50 dark:bg-[#0a0d14]/40' : ''}
+                        >
+                          <td className="p-4 sm:p-5 font-medium text-[#0f1419] dark:text-[#e9edf3]">{cap}</td>
+                          <td className={`p-4 sm:p-5 font-mono-code text-[14px] font-medium text-emerald-600 dark:text-emerald-400 bg-[#ffffff] dark:bg-[#0a0d14] ${rowIdx === 5 ? 'rounded-b-xl' : ''}`}>
+                            {insta}
+                          </td>
+                          <td className="p-4 sm:p-5 font-mono-code text-[14px] text-[#525a69] dark:text-[#8891a1]">{canva}</td>
+                          <td className="p-4 sm:p-5 font-mono-code text-[14px] text-[#525a69] dark:text-[#8891a1]">{overleaf}</td>
+                          <td className="p-4 sm:p-5 font-mono-code text-[14px] text-[#525a69] dark:text-[#8891a1]">{word}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* --- FAQ (OPEN CARDS WITHOUT DIVIDER LINES) --- */}
+        <section id="faq" className="py-16 lg:py-24">
+          <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            <Reveal className="lg:col-span-4 space-y-3">
+              <p className="text-[13px] font-mono-code font-medium text-[#1a4be0] dark:text-[#5ab9fc]">
+                Questions
+              </p>
+              <h2 className="text-[30px] sm:text-[38px] font-medium tracking-[-0.03em] leading-[1.1] text-[#0f1419] dark:text-[#e9edf3]">
+                Frequently asked questions.
+              </h2>
+              <p className="text-[16px] text-[#525a69] dark:text-[#8891a1] leading-relaxed">
+                Straight answers about exports, ATS parsing, and data privacy.
+              </p>
+            </Reveal>
+
+            <div className="lg:col-span-8 grid gap-4">
+              {FAQ_ITEMS.map((item, idx) => (
+                <Reveal key={item.q} delay={idx * 50}>
+                  <div className="p-6 rounded-2xl bg-[#f4f6f9] dark:bg-[#131824] space-y-2">
+                    <h3 className="text-[18px] font-medium text-[#0f1419] dark:text-[#e9edf3]">
+                      {item.q}
+                    </h3>
+                    <p className="text-[16px] text-[#525a69] dark:text-[#8891a1] leading-relaxed max-w-[62ch]">
+                      {item.a}
+                    </p>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* --- CLOSING STATEMENT & FOOTER --- */}
+      <footer className="py-16 lg:py-20 bg-[#f4f6f9] dark:bg-[#131824]">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 space-y-16">
+          {/* Closing Call to Action */}
+          <Reveal>
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+            <div className="max-w-2xl space-y-3">
+              <h2 className="text-[32px] sm:text-[48px] font-medium tracking-[-0.03em] leading-[1.08] text-[#0f1419] dark:text-[#e9edf3]">
+                Build your resume and portfolio today.
+              </h2>
+              <p className="text-[17px] text-[#525a69] dark:text-[#8891a1]">
+                Free to use. Export clean LaTeX, test your ATS score, and ship your portfolio in minutes.
+              </p>
+            </div>
+
+            <div>
               {isSignedIn ? (
                 <button
                   type="button"
                   onClick={() => navigate('/dashboard')}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 sm:px-8 py-3.5 sm:py-4 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm sm:text-base transition-all shadow-xl hover:shadow-indigo-500/30 hover:scale-[1.02] cursor-pointer"
+                  className="taste-btn h-12 px-7 rounded-xl bg-[#1a4be0] dark:bg-[#5ab9fc] text-white dark:text-[#0a0d14] font-medium text-base inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <span>Go to Dashboard</span>
-                  <ArrowRight className="w-5 h-5" />
+                  <span>Open Dashboard</span>
+                  <ArrowRight className="w-4 h-4" />
                 </button>
               ) : (
                 <SignUpButton mode="modal" forceRedirectUrl="/dashboard" fallbackRedirectUrl="/dashboard">
                   <button
                     type="button"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 sm:px-8 py-3.5 sm:py-4 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm sm:text-base transition-all shadow-xl hover:shadow-indigo-500/30 hover:scale-[1.02] cursor-pointer"
+                    className="taste-btn h-12 px-7 rounded-xl bg-[#1a4be0] dark:bg-[#5ab9fc] text-white dark:text-[#0a0d14] font-medium text-base inline-flex items-center gap-2 cursor-pointer"
                   >
                     <span>Get Started Free</span>
-                    <ArrowRight className="w-5 h-5" />
+                    <ArrowRight className="w-4 h-4" />
                   </button>
                 </SignUpButton>
               )}
             </div>
           </div>
-        </Reveal>
-      </section>
+          </Reveal>
 
-      {/* --- MINIMAL FOOTER --- */}
-      <footer className="border-t border-zinc-200 dark:border-zinc-900 py-8 sm:py-10 px-4 text-xs sm:text-sm font-medium text-zinc-500 dark:text-zinc-400 transition-colors">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6 text-center md:text-left">
-          <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 sm:gap-3">
-            <div className="flex items-center gap-2">
-              <InstaRepoLogo className="w-6 h-6" />
-              <span className="text-zinc-900 dark:text-zinc-200 font-bold font-sans">InstaRepo</span>
-              <span>© {new Date().getFullYear()}</span>
+          {/* Bottom Attribution & Links */}
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-[14px] text-[#525a69] dark:text-[#8891a1]">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
+              <div className="flex items-center gap-2">
+                <InstaRepoLogo className="w-6 h-6" />
+                <span className="font-medium text-[#0f1419] dark:text-[#e9edf3]">InstaRepo</span>
+                <span>© {new Date().getFullYear()}</span>
+              </div>
+              <span className="hidden sm:inline opacity-40">·</span>
+              <span>
+                Developed by{" "}
+                <a
+                  href="https://gsaikowshik.is-a.dev/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="taste-link font-medium text-[#0f1419] dark:text-[#e9edf3]"
+                >
+                  GANDIKOTA SAIKOWSHIK
+                </a>
+              </span>
             </div>
-            <span className="hidden sm:inline text-zinc-300 dark:text-zinc-700">•</span>
-            <span>
-              Developed by{" "}
-              <a
-                href="https://gsaikowshik.is-a.dev/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-zinc-900 dark:text-zinc-100 font-semibold hover:underline transition-colors"
-              >
-                GANDIKOTA SAIKOWSHIK
-              </a>
-            </span>
-          </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-7">
-            <Link to="/privacy" className="hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors">Privacy</Link>
-            <Link to="/terms" className="hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors">Terms</Link>
-            <Link to="/support" className="hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors">Support</Link>
-            <a
-              href="https://github.com"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors flex items-center gap-1.5"
-            >
-              GitHub <ExternalLink className="w-4 h-4" />
-            </a>
+            <div className="flex flex-wrap items-center justify-center gap-6 font-medium">
+              <Link to="/privacy" className="taste-link hover:text-[#0f1419] dark:hover:text-[#e9edf3] transition-colors">
+                Privacy
+              </Link>
+              <Link to="/terms" className="taste-link hover:text-[#0f1419] dark:hover:text-[#e9edf3] transition-colors">
+                Terms
+              </Link>
+              <SignedIn>
+                <Link to="/dashboard/support" className="taste-link hover:text-[#0f1419] dark:hover:text-[#e9edf3] transition-colors">
+                  Support
+                </Link>
+              </SignedIn>
+              <SignedOut>
+                <SignInButton
+                  mode="modal"
+                  forceRedirectUrl="/dashboard/support"
+                  fallbackRedirectUrl="/dashboard/support"
+                >
+                  <button
+                    type="button"
+                    className="taste-link hover:text-[#0f1419] dark:hover:text-[#e9edf3] transition-colors cursor-pointer"
+                  >
+                    Support
+                  </button>
+                </SignInButton>
+              </SignedOut>
+            </div>
           </div>
         </div>
       </footer>

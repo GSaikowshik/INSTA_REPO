@@ -150,178 +150,159 @@ const DashboardOverview = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 font-sans text-zinc-900 dark:text-zinc-100 pb-12 animate-section-enter">
-      
-      {/* Radiant Bento Welcome Hero */}
-      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-indigo-900/90 via-zinc-900 to-zinc-950 text-white p-5 sm:p-8 border border-indigo-500/30 shadow-[0_20px_50px_rgba(79,70,229,0.18)]">
-        {/* Subtle Ambient Radial Lighting */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-indigo-500/20 via-violet-500/15 to-transparent rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 backdrop-blur-md">
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+    <div className="max-w-[1280px] mx-auto space-y-8 text-[#0f1419] dark:text-[#e9edf3] pb-12 animate-section-enter">
+      {/* Clean Workspace Header Banner */}
+      <div className="rounded-xl bg-[#f4f6f9] dark:bg-[#131824] p-6 sm:p-8 border border-[#0f1419]/12 dark:border-[#e9edf3]/12">
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+          <div className="space-y-2.5 max-w-2xl">
+            <div className="inline-flex items-center gap-2 text-[13px] font-mono-code font-medium text-[#1a4be0] dark:text-[#5ab9fc]">
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
               <span>Workspace Active</span>
             </div>
 
-            <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white flex flex-wrap items-center gap-2">
-              <span>Welcome back,</span>
-              <span className="bg-gradient-to-r from-indigo-200 via-white to-emerald-200 bg-clip-text text-transparent">
-                {userName}
-              </span>
+            <h1 className="text-[28px] sm:text-[36px] font-medium tracking-[-0.03em] leading-[1.1] text-[#0f1419] dark:text-[#e9edf3]">
+              Welcome back, {userName}
             </h1>
 
-            <p className="text-sm sm:text-base text-zinc-300 font-normal leading-relaxed">
-              Manage your resumes, web portfolios, and application documents in one clean workspace.
+            <p className="text-[16px] text-[#525a69] dark:text-[#8891a1] leading-relaxed">
+              Manage your resumes, web portfolios, and application documents from one unified profile.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               to="/dashboard/resume"
-              className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-2xl flex items-center gap-2 transition-all shadow-lg shadow-indigo-600/30 cursor-pointer hover:scale-105 active:scale-95"
+              className="taste-btn h-11 px-5 rounded-xl bg-[#1a4be0] dark:bg-[#5ab9fc] text-white dark:text-[#0a0d14] text-sm font-medium inline-flex items-center gap-2 cursor-pointer"
             >
-              <Plus className="w-4 h-4 text-indigo-200" />
+              <Plus className="w-4 h-4" />
               <span>Create Resume</span>
             </Link>
 
             <Link
               to="/dashboard/portfolio"
-              className="bg-zinc-800/90 hover:bg-zinc-700/90 text-white border border-zinc-700/80 text-xs sm:text-sm font-bold px-5 py-3 rounded-2xl flex items-center gap-2 transition-all shadow-md backdrop-blur-md cursor-pointer hover:scale-105 active:scale-95"
+              className="taste-btn h-11 px-5 rounded-xl bg-[#ffffff] dark:bg-[#0a0d14] text-[#0f1419] dark:text-[#e9edf3] border border-[#0f1419]/12 dark:border-[#e9edf3]/12 text-sm font-medium inline-flex items-center gap-2 cursor-pointer"
             >
-              <Sparkles className="w-4 h-4 text-emerald-400" />
+              <Sparkles className="w-4 h-4 text-[#1a4be0] dark:text-[#5ab9fc]" />
               <span>Generate Portfolio</span>
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Dynamic Telemetry KPI Bento Grid */}
+      {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        
         {/* KPI 1: Career Readiness / ATS Match */}
-        <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200/80 dark:border-zinc-800/80 p-5 rounded-2xl shadow-xs hover:shadow-md transition-all flex flex-col justify-between group hover:border-indigo-500/40">
+        <div className="taste-card bg-[#f4f6f9] dark:bg-[#131824] border border-[#0f1419]/10 dark:border-[#e9edf3]/10 p-5 rounded-xl flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <span className="text-[13px] font-mono-code font-medium text-[#525a69] dark:text-[#8891a1]">
               ATS Score Index
             </span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
+            <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <div className="mt-4 flex items-baseline justify-between">
-            <div className="text-3xl font-black text-zinc-900 dark:text-white">
+          <div className="flex items-baseline justify-between">
+            <div className="text-3xl font-medium tracking-tight text-[#0f1419] dark:text-[#e9edf3]">
               {skillCount > 3 ? '94%' : '78%'}
             </div>
-            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md font-mono">
+            <span className="text-[13px] font-medium text-emerald-600 dark:text-emerald-400 font-mono-code">
               Ready
             </span>
           </div>
-          <div className="w-full bg-zinc-100 dark:bg-zinc-800 h-1.5 rounded-full mt-3 overflow-hidden">
-            <div className="bg-gradient-to-r from-emerald-500 to-indigo-500 h-full rounded-full w-[94%]" />
+          <div className="w-full bg-[#0f1419]/10 dark:bg-[#e9edf3]/10 h-1.5 rounded-full overflow-hidden">
+            <div className="bg-[#1a4be0] dark:bg-[#5ab9fc] h-full rounded-full w-[94%]" />
           </div>
         </div>
 
         {/* KPI 2: Active Resumes */}
-        <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200/80 dark:border-zinc-800/80 p-5 rounded-2xl shadow-xs hover:shadow-md transition-all flex flex-col justify-between group hover:border-indigo-500/40">
+        <div className="taste-card bg-[#f4f6f9] dark:bg-[#131824] border border-[#0f1419]/10 dark:border-[#e9edf3]/10 p-5 rounded-xl flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <span className="text-[13px] font-mono-code font-medium text-[#525a69] dark:text-[#8891a1]">
               Saved Resumes
             </span>
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-              <FileText className="w-4 h-4" />
-            </div>
+            <FileText className="w-4 h-4 text-[#1a4be0] dark:text-[#5ab9fc]" />
           </div>
-          <div className="mt-4 flex items-baseline justify-between">
-            <div className="text-3xl font-black text-zinc-900 dark:text-white">
+          <div className="flex items-baseline justify-between">
+            <div className="text-3xl font-medium tracking-tight text-[#0f1419] dark:text-[#e9edf3]">
               {savedResumes.length}
             </div>
-            <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 rounded-md font-mono">
-              Database Sync
+            <span className="text-[13px] font-medium text-[#1a4be0] dark:text-[#5ab9fc] font-mono-code">
+              Synced
             </span>
           </div>
           <Link
             to="/dashboard/resume"
-            className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline mt-3 inline-flex items-center gap-1"
+            className="text-[13px] font-medium text-[#1a4be0] dark:text-[#5ab9fc] hover:underline inline-flex items-center gap-1"
           >
             <span>Open Resume Editor</span>
-            <ArrowRight className="w-3 h-3" />
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
         {/* KPI 3: Web Portfolios Configured */}
-        <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200/80 dark:border-zinc-800/80 p-5 rounded-2xl shadow-xs hover:shadow-md transition-all flex flex-col justify-between group hover:border-emerald-500/40">
+        <div className="taste-card bg-[#f4f6f9] dark:bg-[#131824] border border-[#0f1419]/10 dark:border-[#e9edf3]/10 p-5 rounded-xl flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              Adaptive Portfolios
+            <span className="text-[13px] font-mono-code font-medium text-[#525a69] dark:text-[#8891a1]">
+              Web Portfolios
             </span>
-            <div className="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
-              <Code2 className="w-4 h-4" />
-            </div>
+            <Code2 className="w-4 h-4 text-[#1a4be0] dark:text-[#5ab9fc]" />
           </div>
-          <div className="mt-4 flex items-baseline justify-between">
-            <div className="text-3xl font-black text-zinc-900 dark:text-white">
+          <div className="flex items-baseline justify-between">
+            <div className="text-3xl font-medium tracking-tight text-[#0f1419] dark:text-[#e9edf3]">
               {savedPortfolios.length || '200'}
             </div>
-            <span className="text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/40 px-2 py-0.5 rounded-md font-mono">
-              Vibes Matrix
+            <span className="text-[13px] font-medium text-[#525a69] dark:text-[#8891a1] font-mono-code">
+              Themes
             </span>
           </div>
           <Link
             to="/dashboard/portfolio"
-            className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline mt-3 inline-flex items-center gap-1"
+            className="text-[13px] font-medium text-[#1a4be0] dark:text-[#5ab9fc] hover:underline inline-flex items-center gap-1"
           >
-            <span>Explore 200 Aesthetics</span>
-            <ArrowRight className="w-3 h-3" />
+            <span>Explore Themes</span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        {/* KPI 4: Profile Depth (Skills & Experience) */}
-        <div className="bg-white dark:bg-zinc-900/60 border border-zinc-200/80 dark:border-zinc-800/80 p-5 rounded-2xl shadow-xs hover:shadow-md transition-all flex flex-col justify-between group hover:border-amber-500/40">
+        {/* KPI 4: Profile Depth */}
+        <div className="taste-card bg-[#f4f6f9] dark:bg-[#131824] border border-[#0f1419]/10 dark:border-[#e9edf3]/10 p-5 rounded-xl flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            <span className="text-[13px] font-mono-code font-medium text-[#525a69] dark:text-[#8891a1]">
               Verified Skills
             </span>
-            <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-              <Zap className="w-4 h-4" />
-            </div>
+            <Zap className="w-4 h-4 text-amber-500" />
           </div>
-          <div className="mt-4 flex items-baseline justify-between">
-            <div className="text-3xl font-black text-zinc-900 dark:text-white">
-              {skillCount} <span className="text-xs font-medium text-zinc-500">Categories</span>
+          <div className="flex items-baseline justify-between">
+            <div className="text-3xl font-medium tracking-tight text-[#0f1419] dark:text-[#e9edf3]">
+              {skillCount}
             </div>
-            <span className="text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-md font-mono">
+            <span className="text-[13px] font-medium text-[#525a69] dark:text-[#8891a1] font-mono-code">
               {projCount} Projects
             </span>
           </div>
           <Link
             to="/dashboard/profile"
-            className="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline mt-3 inline-flex items-center gap-1"
+            className="text-[13px] font-medium text-[#1a4be0] dark:text-[#5ab9fc] hover:underline inline-flex items-center gap-1"
           >
             <span>Manage Profile Hub</span>
-            <ArrowRight className="w-3 h-3" />
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
-
       </div>
 
-      {/* Main Dual Assets Grid: Resumes & Portfolios */}
+      {/* Main Assets Grid: Resumes & Portfolios */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        
         {/* Left Column: Recent Resumes */}
-        <div className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800/80 rounded-3xl p-6 shadow-sm dark:shadow-lg space-y-5 transition-colors">
-          <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800/80 pb-4">
+        <div className="bg-[#f4f6f9] dark:bg-[#131824] border border-[#0f1419]/10 dark:border-[#e9edf3]/10 rounded-xl p-6 space-y-5">
+          <div className="flex items-center justify-between border-b border-[#0f1419]/10 dark:border-[#e9edf3]/10 pb-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-lg bg-[#ffffff] dark:bg-[#0a0d14] border border-[#0f1419]/10 dark:border-[#e9edf3]/10 text-[#1a4be0] dark:text-[#5ab9fc] flex items-center justify-center">
                 <FileText className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-base sm:text-lg font-extrabold text-zinc-900 dark:text-zinc-100">Recent Resumes</h2>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">ATS optimized & vector export ready</p>
+                <h2 className="text-lg font-medium text-[#0f1419] dark:text-[#e9edf3]">Recent Resumes</h2>
+                <p className="text-[13px] text-[#525a69] dark:text-[#8891a1]">ATS-compliant & LaTeX export ready</p>
               </div>
             </div>
-            <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-3 py-1 rounded-full border border-indigo-200 dark:border-indigo-800/50">
+            <span className="text-[13px] font-mono-code font-medium text-[#1a4be0] dark:text-[#5ab9fc]">
               {savedResumes.length} Saved
             </span>
           </div>
@@ -330,27 +311,27 @@ const DashboardOverview = () => {
             {isLoadingResumes ? (
               <CardSkeleton count={2} className="h-20" />
             ) : savedResumes.length === 0 ? (
-              <div className="py-10 text-center space-y-3 border-2 border-dashed border-zinc-200 dark:border-zinc-800 rounded-2xl p-6">
-                <p className="text-sm text-zinc-500 dark:text-zinc-400">No resumes saved yet. Create your first resume to see it here.</p>
+              <div className="py-10 text-center space-y-3 border border-dashed border-[#0f1419]/15 dark:border-[#e9edf3]/15 rounded-xl p-6 bg-[#ffffff] dark:bg-[#0a0d14]">
+                <p className="text-sm text-[#525a69] dark:text-[#8891a1]">No resumes saved yet. Create your first resume to see it here.</p>
                 <Link
                   to="/dashboard/resume"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-xl bg-indigo-600 text-white shadow-xs hover:bg-indigo-500 transition-colors"
+                  className="taste-btn inline-flex items-center gap-1.5 text-sm font-medium px-4 py-2 rounded-xl bg-[#1a4be0] dark:bg-[#5ab9fc] text-white dark:text-[#0a0d14]"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-4 h-4" />
                   <span>Create Resume</span>
                 </Link>
               </div>
             ) : (
               savedResumes.map((res) => (
-                <div 
+                <div
                   key={res.id}
-                  className="flex items-center justify-between p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 hover:border-indigo-400 dark:hover:border-indigo-500/50 transition-all group"
+                  className="flex items-center justify-between p-4 rounded-xl bg-[#ffffff] dark:bg-[#0a0d14] border border-[#0f1419]/10 dark:border-[#e9edf3]/10 hover:border-[#1a4be0]/40 dark:hover:border-[#5ab9fc]/40 transition-colors"
                 >
                   <div className="space-y-1 min-w-0 flex-1 pr-3">
-                    <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate block group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                    <span className="text-sm font-medium text-[#0f1419] dark:text-[#e9edf3] truncate block">
                       {res.title || "Untitled Resume"}
                     </span>
-                    <p className="text-xs text-zinc-500 font-mono">
+                    <p className="text-[13px] text-[#525a69] dark:text-[#8891a1] font-mono-code">
                       {formatDate(res.updated_at || res.created_at)}
                     </p>
                   </div>
@@ -359,7 +340,7 @@ const DashboardOverview = () => {
                     <button
                       type="button"
                       onClick={() => navigate(`/dashboard/resume?id=${res.id}`)}
-                      className="px-3.5 py-1.5 bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-zinc-800 dark:text-zinc-200 hover:text-indigo-600 dark:hover:text-indigo-300 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                      className="taste-btn px-3.5 py-1.5 bg-[#f4f6f9] dark:bg-[#131824] border border-[#0f1419]/12 dark:border-[#e9edf3]/12 text-[#0f1419] dark:text-[#e9edf3] text-xs font-medium rounded-lg flex items-center gap-1.5 cursor-pointer"
                     >
                       <Edit className="w-3.5 h-3.5" />
                       <span>Edit</span>
@@ -368,7 +349,7 @@ const DashboardOverview = () => {
                       type="button"
                       onClick={() => handleDeleteResume(res.id)}
                       title="Delete Resume"
-                      className="p-2 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl transition-colors cursor-pointer"
+                      className="p-2 text-[#525a69] dark:text-[#8891a1] hover:text-rose-600 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -379,19 +360,19 @@ const DashboardOverview = () => {
           </div>
         </div>
 
-        {/* Right Column: Favorite Portfolios */}
-        <div className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800/80 rounded-3xl p-6 shadow-sm dark:shadow-lg space-y-5 transition-colors">
-          <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800/80 pb-4">
+        {/* Right Column: Saved Portfolios */}
+        <div className="bg-[#f4f6f9] dark:bg-[#131824] border border-[#0f1419]/10 dark:border-[#e9edf3]/10 rounded-xl p-6 space-y-5">
+          <div className="flex items-center justify-between border-b border-[#0f1419]/10 dark:border-[#e9edf3]/10 pb-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-lg bg-[#ffffff] dark:bg-[#0a0d14] border border-[#0f1419]/10 dark:border-[#e9edf3]/10 text-[#1a4be0] dark:text-[#5ab9fc] flex items-center justify-center">
                 <Code2 className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-base sm:text-lg font-extrabold text-zinc-900 dark:text-zinc-100">Saved Portfolios</h2>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">200 Adaptive Aesthetics Engine</p>
+                <h2 className="text-lg font-medium text-[#0f1419] dark:text-[#e9edf3]">Saved Portfolios</h2>
+                <p className="text-[13px] text-[#525a69] dark:text-[#8891a1]">200+ theme configurations</p>
               </div>
             </div>
-            <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-full border border-emerald-200 dark:border-emerald-800/50">
+            <span className="text-[13px] font-mono-code font-medium text-emerald-600 dark:text-emerald-400">
               {savedPortfolios.length} Configured
             </span>
           </div>
@@ -400,13 +381,13 @@ const DashboardOverview = () => {
             {isLoadingPortfolios ? (
               <CardSkeleton count={2} className="h-20" />
             ) : savedPortfolios.length === 0 ? (
-              <div className="py-10 text-center space-y-3 border-2 border-dashed border-zinc-200 dark:border-zinc-800 rounded-2xl p-6">
-                <p className="text-sm text-zinc-500 dark:text-zinc-400">No portfolios saved yet. Generate a web portfolio to see it here.</p>
+              <div className="py-10 text-center space-y-3 border border-dashed border-[#0f1419]/15 dark:border-[#e9edf3]/15 rounded-xl p-6 bg-[#ffffff] dark:bg-[#0a0d14]">
+                <p className="text-sm text-[#525a69] dark:text-[#8891a1]">No portfolios saved yet. Generate a web portfolio to see it here.</p>
                 <Link
                   to="/dashboard/portfolio"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-xl bg-emerald-600 text-white shadow-xs hover:bg-emerald-500 transition-colors"
+                  className="taste-btn inline-flex items-center gap-1.5 text-sm font-medium px-4 py-2 rounded-xl bg-[#1a4be0] dark:bg-[#5ab9fc] text-white dark:text-[#0a0d14]"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-4 h-4" />
                   <span>Generate Portfolio</span>
                 </Link>
               </div>
@@ -414,15 +395,15 @@ const DashboardOverview = () => {
               savedPortfolios.map((port) => {
                 const themeName = port.theme_config?.theme?.name || port.theme_config?.themeId || 'Tailwind Preset';
                 return (
-                  <div 
+                  <div
                     key={port.id}
-                    className="flex items-center justify-between p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 hover:border-emerald-400 dark:hover:border-emerald-500/50 transition-all group"
+                    className="flex items-center justify-between p-4 rounded-xl bg-[#ffffff] dark:bg-[#0a0d14] border border-[#0f1419]/10 dark:border-[#e9edf3]/10 hover:border-[#1a4be0]/40 dark:hover:border-[#5ab9fc]/40 transition-colors"
                   >
                     <div className="space-y-1 min-w-0 flex-1 pr-3">
-                      <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate block group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                      <span className="text-sm font-medium text-[#0f1419] dark:text-[#e9edf3] truncate block">
                         {port.title || "Untitled Portfolio"}
                       </span>
-                      <p className="text-xs text-zinc-500 font-mono">
+                      <p className="text-[13px] text-[#525a69] dark:text-[#8891a1] font-mono-code">
                         Theme: {themeName}
                       </p>
                     </div>
@@ -431,16 +412,16 @@ const DashboardOverview = () => {
                       <button
                         type="button"
                         onClick={() => navigate(`/dashboard/portfolio?id=${port.id}`)}
-                        className="px-3.5 py-1.5 bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-zinc-800 dark:text-zinc-200 hover:text-emerald-600 dark:hover:text-emerald-300 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                        className="taste-btn px-3.5 py-1.5 bg-[#f4f6f9] dark:bg-[#131824] border border-[#0f1419]/12 dark:border-[#e9edf3]/12 text-[#0f1419] dark:text-[#e9edf3] text-xs font-medium rounded-lg flex items-center gap-1.5 cursor-pointer"
                       >
                         <Edit className="w-3.5 h-3.5" />
-                        <span>Edit / Open</span>
+                        <span>Open</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeletePortfolio(port.id)}
                         title="Delete Portfolio"
-                        className="p-2 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl transition-colors cursor-pointer"
+                        className="p-2 text-[#525a69] dark:text-[#8891a1] hover:text-rose-600 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -451,22 +432,19 @@ const DashboardOverview = () => {
             )}
           </div>
         </div>
-
       </div>
 
       {/* Central Profile Data Hub */}
-      <div className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800/80 rounded-3xl p-7 shadow-sm dark:shadow-lg space-y-6 transition-colors">
-        <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800/80 pb-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-bold">
-              <Database className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base sm:text-lg font-extrabold text-zinc-900 dark:text-zinc-100">Central Profile Data Hub</h2>
-              <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
-                Single source of truth. Updates automatically propagate across all resumes, cover letters, and web portfolios.
-              </p>
-            </div>
+      <div className="bg-[#f4f6f9] dark:bg-[#131824] border border-[#0f1419]/10 dark:border-[#e9edf3]/10 rounded-xl p-6 sm:p-7 space-y-6">
+        <div className="flex items-center gap-3.5 border-b border-[#0f1419]/10 dark:border-[#e9edf3]/10 pb-4">
+          <div className="w-10 h-10 rounded-lg bg-[#ffffff] dark:bg-[#0a0d14] border border-[#0f1419]/10 dark:border-[#e9edf3]/10 flex items-center justify-center text-[#1a4be0] dark:text-[#5ab9fc]">
+            <Database className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-lg font-medium text-[#0f1419] dark:text-[#e9edf3]">Central Profile Data Hub</h2>
+            <p className="text-sm text-[#525a69] dark:text-[#8891a1]">
+              Single source of truth synced across resumes, cover letters, and web portfolios.
+            </p>
           </div>
         </div>
 
@@ -474,24 +452,24 @@ const DashboardOverview = () => {
           {dataHubCategories.map((cat, idx) => {
             const Icon = cat.icon;
             return (
-              <div 
+              <div
                 key={idx}
-                className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200/80 dark:border-zinc-800/80 hover:border-indigo-400 dark:hover:border-indigo-500/50 flex flex-col justify-between space-y-4 transition-all hover:scale-[1.02] shadow-2xs group"
+                className="taste-card p-4 rounded-xl bg-[#ffffff] dark:bg-[#0a0d14] border border-[#0f1419]/10 dark:border-[#e9edf3]/10 flex flex-col justify-between space-y-4"
               >
                 <div className="flex items-center justify-between">
-                  <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                  <div className="w-8 h-8 rounded-lg bg-[#f4f6f9] dark:bg-[#131824] text-[#1a4be0] dark:text-[#5ab9fc] flex items-center justify-center">
                     <Icon className="w-4 h-4" />
                   </div>
-                  <span className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-200 font-mono">
+                  <span className="text-[13px] font-medium text-[#0f1419] dark:text-[#e9edf3] font-mono-code">
                     {loading ? '...' : cat.count} {cat.label}
                   </span>
                 </div>
 
                 <div>
-                  <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{cat.title}</h3>
+                  <h3 className="text-sm font-medium text-[#0f1419] dark:text-[#e9edf3]">{cat.title}</h3>
                   <Link
                     to="/dashboard/resume"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline mt-2 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#1a4be0] dark:text-[#5ab9fc] hover:underline mt-2"
                   >
                     <span>Edit Records</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -503,109 +481,74 @@ const DashboardOverview = () => {
         </div>
       </div>
 
-      {/* Workspace Tools Dock */}
+      {/* Workspace Tools */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-base sm:text-lg font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <Layers className="w-5 h-5 text-indigo-500" />
-            <span>Workspace Application Tools</span>
+          <h2 className="text-lg font-medium text-[#0f1419] dark:text-[#e9edf3] flex items-center gap-2">
+            <Layers className="w-5 h-5 text-[#1a4be0] dark:text-[#5ab9fc]" />
+            <span>Workspace Tools</span>
           </h2>
-          <span className="text-xs font-mono text-zinc-500">4 Active Engines</span>
+          <span className="text-[13px] font-mono-code text-[#525a69] dark:text-[#8891a1]">4 Active Tools</span>
         </div>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          
-          {/* Tool 1: AI Resume Builder */}
-          <Link
-            to="/dashboard/resume"
-            className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800/80 hover:border-indigo-500/60 hover:bg-zinc-50 dark:hover:bg-zinc-900/80 transition-all duration-200 rounded-3xl p-6 shadow-sm dark:shadow-lg flex flex-col justify-between group hover:scale-[1.02]"
-          >
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/20 flex items-center justify-center font-bold">
-                <FileText className="w-6 h-6" />
-              </div>
-              <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:group-hover:text-white transition-colors">
-                AI Resume Builder
-              </h3>
-              <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed font-normal">
-                Parse PDF/Image resumes with Gemini AI, modular section editor, and high-impact vector export.
-              </p>
-            </div>
-            <div className="mt-5 flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition-transform">
-              <span>Launch Builder</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </div>
-          </Link>
-
-          {/* Tool 2: Portfolio Generator */}
-          <Link
-            to="/dashboard/portfolio"
-            className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800/80 hover:border-emerald-500/60 hover:bg-zinc-50 dark:hover:bg-zinc-900/80 transition-all duration-200 rounded-3xl p-6 shadow-sm dark:shadow-lg flex flex-col justify-between group hover:scale-[1.02]"
-          >
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 flex items-center justify-center font-bold">
-                <Code2 className="w-6 h-6" />
-              </div>
-              <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-white transition-colors">
-                Portfolio Generator
-              </h3>
-              <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed font-normal">
-                200 unique aesthetic templates, interactive terminal, dock navigation, and standalone HTML export.
-              </p>
-            </div>
-            <div className="mt-5 flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 group-hover:translate-x-1 transition-transform">
-              <span>Launch Generator</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </div>
-          </Link>
-
-          {/* Tool 3: Cover Letter Writer */}
-          <Link
-            to="/dashboard/cover-letter"
-            className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800/80 hover:border-purple-500/60 hover:bg-zinc-50 dark:hover:bg-zinc-900/80 transition-all duration-200 rounded-3xl p-6 shadow-sm dark:shadow-lg flex flex-col justify-between group hover:scale-[1.02]"
-          >
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-500/20 flex items-center justify-center font-bold">
-                <Mail className="w-6 h-6" />
-              </div>
-              <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-purple-600 dark:group-hover:text-white transition-colors">
-                Cover Letter Writer
-              </h3>
-              <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed font-normal">
-                Tailor targeted cover letters to specific job descriptions with automated AI alignment.
-              </p>
-            </div>
-            <div className="mt-5 flex items-center gap-1.5 text-xs font-bold text-purple-600 dark:text-purple-400 group-hover:translate-x-1 transition-transform">
-              <span>Launch Writer</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </div>
-          </Link>
-
-          {/* Tool 4: ATS Score Evaluator */}
-          <Link
-            to="/dashboard/ats"
-            className="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800/80 hover:border-amber-500/60 hover:bg-zinc-50 dark:hover:bg-zinc-900/80 transition-all duration-200 rounded-3xl p-6 shadow-sm dark:shadow-lg flex flex-col justify-between group hover:scale-[1.02]"
-          >
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-500/20 flex items-center justify-center font-bold">
-                <CheckCircle2 className="w-6 h-6" />
-              </div>
-              <h3 className="text-base font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-amber-600 dark:group-hover:text-white transition-colors">
-                ATS Score Evaluator
-              </h3>
-              <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed font-normal">
-                Strict keyword scanner, formatting inspection, and real-time gap analysis against job descriptions.
-              </p>
-            </div>
-            <div className="mt-5 flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400 group-hover:translate-x-1 transition-transform">
-              <span>Launch Evaluator</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </div>
-          </Link>
-
+          {[
+            {
+              to: '/dashboard/resume',
+              icon: FileText,
+              title: 'AI Resume Builder',
+              desc: 'Parse PDF/Image resumes, edit modular sections, and export clean PDF or LaTeX.',
+              cta: 'Launch Builder'
+            },
+            {
+              to: '/dashboard/portfolio',
+              icon: Code2,
+              title: 'Portfolio Generator',
+              desc: '200 theme combinations, GitHub repo sync, and standalone HTML export.',
+              cta: 'Launch Generator'
+            },
+            {
+              to: '/dashboard/cover-letter',
+              icon: Mail,
+              title: 'Cover Letter Writer',
+              desc: 'Generate tailored cover letters matched directly to job descriptions.',
+              cta: 'Launch Writer'
+            },
+            {
+              to: '/dashboard/ats',
+              icon: CheckCircle2,
+              title: 'ATS Score Evaluator',
+              desc: 'Run keyword checks, formatting inspection, and gap analysis.',
+              cta: 'Launch Evaluator'
+            }
+          ].map((tool) => {
+            const ToolIcon = tool.icon;
+            return (
+              <Link
+                key={tool.to}
+                to={tool.to}
+                className="taste-card bg-[#f4f6f9] dark:bg-[#131824] border border-[#0f1419]/10 dark:border-[#e9edf3]/10 hover:border-[#1a4be0]/45 dark:hover:border-[#5ab9fc]/45 rounded-xl p-6 flex flex-col justify-between"
+              >
+                <div className="space-y-3">
+                  <div className="w-10 h-10 rounded-lg bg-[#ffffff] dark:bg-[#0a0d14] border border-[#0f1419]/10 dark:border-[#e9edf3]/10 text-[#1a4be0] dark:text-[#5ab9fc] flex items-center justify-center">
+                    <ToolIcon className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-base font-medium text-[#0f1419] dark:text-[#e9edf3]">
+                    {tool.title}
+                  </h3>
+                  <p className="text-sm text-[#525a69] dark:text-[#8891a1] leading-relaxed">
+                    {tool.desc}
+                  </p>
+                </div>
+                <div className="mt-5 flex items-center gap-1.5 text-[13px] font-medium text-[#1a4be0] dark:text-[#5ab9fc]">
+                  <span>{tool.cta}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </div>
-
     </div>
   );
 };

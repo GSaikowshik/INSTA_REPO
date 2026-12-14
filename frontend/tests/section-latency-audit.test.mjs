@@ -44,7 +44,7 @@ test('AUDIT LOADING STATE: UniqueLoadingState Aesthetic & Keyframes', async (t) 
   const content = fs.readFileSync(loadingStatePath, 'utf8');
 
   await t.test('Verifies Dual Orbital Rings and Frosted Hub', () => {
-    assert.ok(content.includes('rounded-full border-2 border-indigo-500/20'), 'Must contain outer orbiting ring');
+    assert.ok(content.includes('rounded-full border-2 border-[#1a4be0]/20'), 'Must contain outer orbiting ring');
     assert.ok(content.includes('rounded-full border-2 border-zinc-200'), 'Must contain counter-rotating inner ring');
     assert.ok(content.includes('rounded-2xl bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md'), 'Must contain frosted center hub');
     assert.ok(content.includes('/favicon.png'), 'Must display branded InstaRepo logo in hub');
@@ -127,9 +127,9 @@ test('AUDIT SECTION TRANSITION IMPLEMENTATION: App.jsx & Layouts', async (t) => 
   const layoutPath = path.resolve(srcDir, 'components/InstaRepoDashboardLayout.jsx');
   const layoutContent = fs.readFileSync(layoutPath, 'utf8');
 
-  await t.test('App.jsx replaces generic PageLoader spinner with UniqueLoadingState', () => {
-    assert.ok(appContent.includes('<UniqueLoadingState variant="fullscreen"'), 'App.jsx PageLoader must render UniqueLoadingState fullscreen');
-    assert.ok(!appContent.includes('border-3 border-indigo-500 border-t-transparent rounded-full animate-spin'), 'Old generic spinner must be removed');
+  await t.test('App.jsx loads LandingPage eagerly without fullscreen startup overlay', () => {
+    assert.ok(appContent.includes("import LandingPage from './pages/LandingPage'"), 'LandingPage should be imported eagerly for instant initial render');
+    assert.ok(!appContent.includes('sectionName="InstaRepo Workspace"'), 'Startup fullscreen workspace loader must be removed');
   });
 
   await t.test('InstaRepoDashboardLayout wraps <Outlet /> in Suspense and .animate-section-enter', () => {

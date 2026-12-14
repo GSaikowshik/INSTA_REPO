@@ -1,128 +1,151 @@
-
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { SignedIn, SignedOut, SignInButton } from '@clerk/clerk-react';
 import { FileText, ArrowLeft, Mail } from 'lucide-react';
+import ThemeToggle from '../components/ThemeToggle';
 
 const TermsConditions = () => {
-  return (
-    <div className="bg-zinc-50 text-zinc-900 min-h-screen font-sans">
-      
-      {/* Header */}
-      <header className="h-14 border-b border-zinc-200 bg-white sticky top-0 z-50 px-4 sm:px-8 flex items-center justify-between shadow-xs">
-        <Link to="/" className="flex items-center gap-2.5">
-          <img src="/favicon.png" alt="InstaRepo Logo" className="w-6 h-6 rounded-md object-contain" />
-          <span className="font-semibold text-sm text-zinc-900 tracking-tight">InstaRepo</span>
-        </Link>
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
-        <Link
-          to="/"
-          className="text-xs font-medium text-zinc-600 hover:text-zinc-900 transition-colors flex items-center gap-1"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Home</span>
-        </Link>
+  return (
+    <div className="min-h-screen flex flex-col bg-[#ffffff] dark:bg-[#0a0d14] text-[#0f1419] dark:text-[#e9edf3]">
+      {/* Fixed Header */}
+      <header className="h-[72px] border-b border-[#0f1419]/12 dark:border-[#e9edf3]/12 bg-[#ffffff] dark:bg-[#0a0d14] sticky top-0 z-50">
+        <div className="max-w-[1280px] h-full mx-auto px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center gap-2.5">
+            <img src="/favicon.png" alt="InstaRepo Logo" className="w-7 h-7 rounded-lg object-contain" />
+            <span className="font-medium text-[19px] tracking-[-0.02em] text-[#0f1419] dark:text-[#e9edf3]">InstaRepo</span>
+          </Link>
+
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <Link
+              to="/"
+              className="taste-btn h-10 px-4 rounded-xl border border-[#0f1419]/12 dark:border-[#e9edf3]/12 bg-[#f4f6f9] dark:bg-[#131824] text-sm font-medium text-[#0f1419] dark:text-[#e9edf3] inline-flex items-center gap-1.5"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Home</span>
+            </Link>
+          </div>
+        </div>
       </header>
 
-      {/* Main Container */}
-      <main className="max-w-3xl mx-auto py-8 sm:py-12 px-4 sm:px-6 space-y-8">
-        <div className="border-b border-zinc-200 pb-6 space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-zinc-700 text-[11px] font-medium">
-            <FileText className="w-3.5 h-3.5 text-zinc-700" />
-            <span>Legal Documentation</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-semibold text-zinc-900 tracking-tight">
-            Terms of Service
-          </h1>
-          <p className="text-xs text-zinc-500 font-mono">
-            Last Updated: August 2026 &bull; Effective Immediately
-          </p>
-        </div>
-
-        <article className="space-y-6 text-xs text-zinc-600 leading-relaxed">
-          
-          <section className="space-y-2">
-            <h2 className="text-sm font-semibold text-zinc-900">1. Acceptance of Terms</h2>
-            <p>
-              By accessing or using the <strong>InstaRepo</strong> platform, website, or API services, you agree to be bound by these Terms of Service. 
-              If you do not agree to all terms, you may not access or use our services.
-            </p>
-          </section>
-
-          <section className="space-y-2">
-            <h2 className="text-sm font-semibold text-zinc-900">2. User Responsibilities & Ownership</h2>
-            <p>
-              You retain 100% full ownership rights to all original resume content, project data, and media assets uploaded to InstaRepo. 
-              You represent and warrant that you possess all necessary rights and permissions to submit such data.
-            </p>
-          </section>
-
-          <section className="space-y-2">
-            <h2 className="text-sm font-semibold text-zinc-900">3. Service Availability</h2>
-            <p>
-              InstaRepo services are provided on an "as-is" and "as-available" basis. 
-              While we strive for 99.9% uptime and reliability, we do not guarantee uninterrupted access or error-free execution during system maintenance or upstream API provider updates.
-            </p>
-          </section>
-
-          <section className="space-y-2">
-            <h2 className="text-sm font-semibold text-zinc-900">4. Limitation of Liability</h2>
-            <p>
-              In no event shall InstaRepo, its developers, or affiliates be liable for any indirect, incidental, or consequential damages resulting from your reliance on generated resumes, portfolio repos, or automated ATS score outputs.
-            </p>
-          </section>
-
-          <section className="space-y-2">
-            <h2 className="text-sm font-semibold text-zinc-900">5. Contact Information</h2>
-            <p>
-              If you have any questions regarding these Terms of Service, please reach out to our team at:
-            </p>
-            <div className="bg-white border border-zinc-200 rounded-md p-4 text-xs font-mono text-zinc-800 flex items-center gap-2">
-              <Mail className="w-4 h-4 text-zinc-500" />
-              <a 
-                href="https://mail.google.com/mail/?view=cm&fs=1&to=saikowshikgandikota@gmail.com&su=InstaRepo%20Terms%20Inquiry"
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="hover:underline font-semibold"
-              >
-                saikowshikgandikota@gmail.com
-              </a>
+      {/* Main Content */}
+      <main className="flex-1 max-w-[1280px] w-full mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
+        <div className="max-w-3xl space-y-10">
+          <div className="border-b border-[#0f1419]/12 dark:border-[#e9edf3]/12 pb-8 space-y-3">
+            <div className="inline-flex items-center gap-2 text-[13px] font-mono-code font-medium text-[#1a4be0] dark:text-[#5ab9fc]">
+              <FileText className="w-4 h-4" />
+              <span>Legal Documentation</span>
             </div>
-          </section>
+            <h1 className="text-[32px] sm:text-[42px] font-medium tracking-[-0.03em] leading-[1.1] text-[#0f1419] dark:text-[#e9edf3]">
+              Terms of Service
+            </h1>
+            <p className="text-[14px] text-[#525a69] dark:text-[#8891a1] font-mono-code">
+              Last Updated: August 2026 · Effective Immediately
+            </p>
+          </div>
 
-        </article>
+          <article className="space-y-8 text-[16px] text-[#525a69] dark:text-[#8891a1] leading-relaxed">
+            <section className="space-y-2.5">
+              <h2 className="text-[20px] font-medium text-[#0f1419] dark:text-[#e9edf3]">1. Acceptance of Terms</h2>
+              <p>
+                By accessing or using the <strong className="font-medium text-[#0f1419] dark:text-[#e9edf3]">InstaRepo</strong> platform, website, or API services, you agree to be bound by these Terms of Service.
+                If you do not agree to all terms, you may not access or use our services.
+              </p>
+            </section>
+
+            <section className="space-y-2.5">
+              <h2 className="text-[20px] font-medium text-[#0f1419] dark:text-[#e9edf3]">2. User Responsibilities & Ownership</h2>
+              <p>
+                You retain 100% full ownership rights to all original resume content, project data, and media assets uploaded to InstaRepo.
+                You represent and warrant that you possess all necessary rights and permissions to submit such data.
+              </p>
+            </section>
+
+            <section className="space-y-2.5">
+              <h2 className="text-[20px] font-medium text-[#0f1419] dark:text-[#e9edf3]">3. Service Availability</h2>
+              <p>
+                InstaRepo services are provided on an "as-is" and "as-available" basis.
+                While we aim for high uptime and reliability, we do not guarantee uninterrupted access during system maintenance or upstream provider updates.
+              </p>
+            </section>
+
+            <section className="space-y-2.5">
+              <h2 className="text-[20px] font-medium text-[#0f1419] dark:text-[#e9edf3]">4. Limitation of Liability</h2>
+              <p>
+                In no event shall InstaRepo, its developers, or affiliates be liable for any indirect, incidental, or consequential damages resulting from your reliance on generated resumes, portfolio repositories, or automated ATS score outputs.
+              </p>
+            </section>
+
+            <section className="space-y-3">
+              <h2 className="text-[20px] font-medium text-[#0f1419] dark:text-[#e9edf3]">5. Contact Information</h2>
+              <p>
+                If you have any questions regarding these Terms of Service, reach out to our team at:
+              </p>
+              <div className="bg-[#f4f6f9] dark:bg-[#131824] border border-[#0f1419]/12 dark:border-[#e9edf3]/12 rounded-xl p-4 text-[14px] font-mono-code text-[#0f1419] dark:text-[#e9edf3] inline-flex items-center gap-2.5">
+                <Mail className="w-4 h-4 text-[#1a4be0] dark:text-[#5ab9fc]" />
+                <a
+                  href="https://mail.google.com/mail/?view=cm&fs=1&to=saikowshikgandikota@gmail.com&su=InstaRepo%20Terms%20Inquiry"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="taste-link font-medium"
+                >
+                  saikowshikgandikota@gmail.com
+                </a>
+              </div>
+            </section>
+          </article>
+        </div>
       </main>
 
       {/* Footer */}
-      <footer className="w-full py-6 px-4 md:px-8 border-t border-slate-200 bg-white mt-auto">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500">
-          
-          {/* Left/Top Section: Brand & Copyright */}
-          <div className="flex flex-col md:flex-row items-center gap-1 md:gap-2 text-center md:text-left">
-            <span className="font-bold text-slate-900">InstaRepo</span>
-            <span className="hidden md:inline text-slate-300">•</span>
-            <span className="max-w-[280px] md:max-w-none text-balance">
+      <footer className="border-t border-[#0f1419]/12 dark:border-[#e9edf3]/12 bg-[#ffffff] dark:bg-[#0a0d14] mt-auto">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 py-8 flex flex-col md:flex-row items-center justify-between gap-4 text-[14px] text-[#525a69] dark:text-[#8891a1]">
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 text-center md:text-left">
+            <span className="font-medium text-[#0f1419] dark:text-[#e9edf3]">InstaRepo</span>
+            <span className="hidden md:inline opacity-40">·</span>
+            <span>
               &copy; {new Date().getFullYear()} Developed by{" "}
-              <a 
-                href="https://gsaikowshik.is-a.dev/" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="text-blue-500 hover:text-blue-600 hover:underline font-semibold transition-colors"
+              <a
+                href="https://gsaikowshik.is-a.dev/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="taste-link text-[#1a4be0] dark:text-[#5ab9fc] font-medium"
               >
                 GANDIKOTA SAIKOWSHIK
               </a>
-              . All rights reserved.
             </span>
           </div>
 
-          {/* Right/Bottom Section: Links */}
-          <div className="flex flex-wrap justify-center gap-4 md:gap-6 mt-2 md:mt-0 font-medium">
-            <Link to="/privacy" className="hover:text-slate-900 transition-colors">Privacy Policy</Link>
-            <Link to="/dashboard/support" className="hover:text-slate-900 transition-colors">Support</Link>
+          <div className="flex flex-wrap justify-center gap-6 font-medium">
+            <Link to="/privacy" className="taste-link hover:text-[#0f1419] dark:hover:text-[#e9edf3] transition-colors">
+              Privacy Policy
+            </Link>
+            <SignedIn>
+              <Link to="/dashboard/support" className="taste-link hover:text-[#0f1419] dark:hover:text-[#e9edf3] transition-colors">
+                Support
+              </Link>
+            </SignedIn>
+            <SignedOut>
+              <SignInButton
+                mode="modal"
+                forceRedirectUrl="/dashboard/support"
+                fallbackRedirectUrl="/dashboard/support"
+              >
+                <button
+                  type="button"
+                  className="taste-link hover:text-[#0f1419] dark:hover:text-[#e9edf3] transition-colors cursor-pointer"
+                >
+                  Support
+                </button>
+              </SignInButton>
+            </SignedOut>
           </div>
-
         </div>
       </footer>
-
     </div>
   );
 };
